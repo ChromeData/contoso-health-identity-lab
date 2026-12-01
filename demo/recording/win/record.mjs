@@ -325,6 +325,76 @@ async function runLog(id, name, job) {
   return r;
 }
 
+// ---- captured screens: fill the picture (2026-12-01) ---------------------------------
+// A captured screen fills the whole 16:9 picture, as a live page does: no
+// black bars, no macOS menu bar, no browser tabs or address bar.
+// - A Mac full-screen capture (1920 x 1242, from the Mac cockpit) has the
+//   menu bar and Chrome's tab and address bars in its top 136 px: they are cut.
+// - The rest is cut to 16:9 (`anchor`: 0 keeps the top, 0.5 the middle) and
+//   scaled to 1920 x 1080.
+// - The Mac cockpit of 2026-11 drew its labels in orange (#F06A35-like) on
+//   the page it captured. The owner asked for no orange, so on a Mac capture
+//   those pixels are made neutral: the label fill becomes the dark pill, the
+//   ring a dark line, its glow light grey. Only that hue range (8-26 degrees,
+//   strong colour) is changed, and the glow only next to it; AWS's own amber
+//   (36 degrees) and red buttons are kept. A page's own orange UI (OrangeHRM)
+//   is never a Mac capture here and is not changed.
+const FILL_STILL = async ({ anchor }) => {
+  const img = document.images[0];
+  if (!img) return 'not an image';
+  await img.decode().catch(() => {});
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  const sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(img, 0, 0);
+  const p = sg.getImageData(5, 100, 1, 1).data;
+  const mac = W === 1920 && H === 1242 && Math.abs(p[0] - 61) + Math.abs(p[1] - 61) + Math.abs(p[2] - 61) < 12;
+  const top = mac ? 136 : 0, R = 16 / 9;
+  let sx = 0, sy = top, sw = W, sh = H - top;
+  if (sw / sh > R) { const w = Math.round(sh * R); sx = Math.round((sw - w) / 2); sw = w; }
+  else { const h = Math.round(sw / R); sy = top + Math.round((sh - h) * anchor); sh = h; }
+  const OW = 1920, OH = 1080;
+  const out = document.createElement('canvas'); out.width = OW; out.height = OH;
+  const g = out.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high';
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, OW, OH);
+  let changed = 0;
+  if (mac) {
+    const id = g.getImageData(0, 0, OW, OH), d = id.data, n = OW * OH;
+    const hsv = (i) => { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), c = mx - mn;
+      let h = 0; if (c) h = mx === r ? 60 * (((gg - b) / c) % 6) : mx === gg ? 60 * ((b - r) / c + 2) : 60 * ((r - gg) / c + 4); if (h < 0) h += 360;
+      return [h, mx ? c / mx : 0, mx]; };
+    const hot = new Uint8Array(n);
+    for (let k = 0; k < n; k++) { const [h, s, v] = hsv(k * 4); if (h >= 8 && h <= 26 && s > 0.2 && v > 150) hot[k] = 1; }
+    // the glow and the anti-aliased edge: up to 8 px from a label pixel
+    const near = new Uint8Array(n), tmp = new Uint8Array(n), RAD = 8;
+    for (let y = 0; y < OH; y++) { let last = -1e9; for (let x = 0; x < OW; x++) { if (hot[y * OW + x]) last = x; if (x - last <= RAD) tmp[y * OW + x] = 1; } last = 1e9; for (let x = OW - 1; x >= 0; x--) { if (hot[y * OW + x]) last = x; if (last - x <= RAD) tmp[y * OW + x] = 1; } }
+    for (let x = 0; x < OW; x++) { let last = -1e9; for (let y = 0; y < OH; y++) { if (tmp[y * OW + x]) last = y; if (y - last <= RAD) near[y * OW + x] = 1; } last = 1e9; for (let y = OH - 1; y >= 0; y--) { if (tmp[y * OW + x]) last = y; if (last - y <= RAD) near[y * OW + x] = 1; } }
+    for (let k = 0; k < n; k++) {
+      const i = k * 4;
+      if (hot[k]) { const a = Math.min(1, hsv(i)[1] / 0.78), v = Math.round(255 - a * (255 - 34)); d[i] = d[i + 1] = d[i + 2] = v; changed++; }
+      else if (near[k]) { const [h, s] = hsv(i); if (h >= 5 && h <= 45 && s > 0.05) { const L = Math.round(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = L; changed++; } }
+    }
+    g.putImageData(id, 0, 0);
+  }
+  out.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;display:block';
+  const st = document.createElement('style'); st.textContent = 'html,body{margin:0!important;background:#fff!important;overflow:hidden!important}body>img{display:none!important}';
+  document.head.appendChild(st); document.body.appendChild(out);
+  return `${W}x${H}${mac ? ' (Mac capture: top 136 px cut)' : ''} -> ${sw}x${sh} at ${sx},${sy}${mac ? `; ${changed} label pixels made neutral` : ''}`;
+};
+// A captured video fills the picture the same way (cut to 16:9, no controls).
+const FILL_VIDEO = async ({ at, anchor }) => {
+  const v = document.querySelector('video');
+  if (!v) throw new Error('no video on the page');
+  const st = document.createElement('style');
+  st.textContent = `html,body{margin:0!important;background:#000!important;overflow:hidden!important}video{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:50% ${anchor * 100}%!important}`;
+  document.head.appendChild(st);
+  v.controls = false; v.muted = true;
+  if (v.readyState < 1) await new Promise((r) => v.addEventListener('loadedmetadata', r, { once: true }));
+  await new Promise((r) => { v.addEventListener('seeked', r, { once: true }); v.currentTime = at; });
+  await v.play();
+  // the picture is on screen before the camera rolls (no white first frame)
+  await new Promise((r) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => r()) : setTimeout(r, 300)));
+};
+
 // ---- actions (the engine's act(), dry) ----------------------------------------------
 const WRITE = new Set(['cloudsync.restart', 'pod', 'code.type', 'code.save', 'code.commit', 'code.push', 'gh.createPr', 'gh.merge', 'gh.closePr', 'gh.runWorkflow', 'tap.signin', 'staff.signin',
   'drill.ensure', 'preview.approve', 'preview.contain', 'preview.secondCheck', 'identity.signin', 'pim.deactivate', 'hr.hire', 'hr.leave']);
@@ -452,14 +522,15 @@ async function act(a, s) {
       if (!/^file:/.test(a.url)) throw new Error('web.show is for local captured screens (a file:// address in steps.mjs)');
       await front('browser');
       await B.open(a.url, { settle: a.settle ?? 300 });
-      await B.page.evaluate(() => { if (/^image\//.test(document.contentType) && !document.getElementById('__ck_fit')) { const st = document.createElement('style'); st.id = '__ck_fit'; st.textContent = 'html,body{background:#0d1117!important}img{max-width:100vw!important;max-height:100vh!important;width:auto!important;height:auto!important;object-fit:contain;cursor:default!important}'; document.head.appendChild(st); } }).catch(() => {});
+      const r = await B.page.evaluate(FILL_STILL, { anchor: a.anchor ?? 0 });
+      log(`[${s.id}] still: ${r}`);
       await cam.show(B.page);
       break;
     }
     case 'web.video': {
       await front('browser');
       await B.open(a.url, { settle: 600 });
-      await B.page.evaluate(async (at) => { const v = document.querySelector('video'); if (!v) throw new Error('no video on the page'); v.muted = true; v.currentTime = at || 0; await v.play(); }, a.at || 0);
+      await B.page.evaluate(FILL_VIDEO, { at: a.at || 0, anchor: a.anchor ?? 0.5 });
       await cam.show(B.page);
       break;
     }
@@ -513,9 +584,11 @@ async function act(a, s) {
   }
 }
 
-// Time on screen for a line (silent clips: the caption must be read).
+// Time on screen for a line (silent clips: the caption must be read). The
+// cap is 26 s: since the lab guide left the clips (2026-12-01), a step can
+// carry the line of a guide step next to it.
 const words = (s) => s.say.join(' ').split(/\s+/).filter(Boolean).length;
-const holdMs = (s) => Math.round(Math.max(3500, Math.min(16000, words(s) / 2.7 * 1000)) * PACE);
+const holdMs = (s) => Math.round(Math.max(3500, Math.min(26000, words(s) / 2.7 * 1000)) * PACE);
 
 async function runStep(s, report) {
   const standIn = !!((s.cloud || s.previewStandIn) && s.standIn);
