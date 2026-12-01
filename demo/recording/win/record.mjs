@@ -172,7 +172,7 @@ class HiddenBrowser extends Browser {
 
 // ---- what the steps need (the engine's init, read only) ---------------------------
 const v2 = { ws: path.join(ROOT, 'v2', 'contoso-demo-v2.code-workspace') };
-for (const k of ['hr', 'ad', 'okta', 'pam', 'k8skv', 'kvleak', 'bastion', 'adfs', 'cicd', 'azlp', 'ssm', 'snow']) v2[k] = path.join(ROOT, '.v2', k);
+for (const k of ['hr', 'ad', 'okta', 'pam', 'k8skv', 'kvleak', 'bastion', 'adfs', 'cicd', 'azlp', 'ssm', 'snow', 'detect']) v2[k] = path.join(ROOT, '.v2', k);
 for (const [k, d] of Object.entries(v2)) if (!fs.existsSync(d)) { console.error(`missing ${d} (${k}): run "node win/setup.mjs" first`); process.exit(1); }
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const c = { mode: 'dry', today: localDate(), hr: path.join(DEMO, 'hr'), bp: path.join(DEMO, 'blueprints'), bpBranch: 'origin/main (read only)',

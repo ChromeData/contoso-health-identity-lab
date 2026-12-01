@@ -14,7 +14,8 @@
     { "name": "ServiceNow depth (PR #254, read only)", "path": "../.v2/snow" },
     { "name": "Captures (evidence, read only)", "path": "../../captures" },
     { "name": "Segments (scripts)", "path": "../../segments" },
-    { "name": "The lab at main (read only)", "path": "../.v2/ssm" }
+    { "name": "The lab at main (read only)", "path": "../.v2/ssm" },
+    { "name": "Detection proof (read only)", "path": "../.v2/detect" }
   ],
   "settings": {
     "window.zoomLevel": 0,

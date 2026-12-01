@@ -89,6 +89,11 @@ _ROWS = [
      "A Sentinel incident asks a named approver in Teams. After the approval, a playbook revokes the sessions and disables the account.",
      "N22-contain-an-account", None, True,
      "The approval card in Teams, the decision on the card, the playbook code: revoke, mark, disable.", "E40, E41"),
+    # Added 2026-12-01 as chapter 24 (a fixed number, the 10th field), so chapters 19 to 23 keep their numbers.
+    (4, "Prove the alarms work", "Six rules never fired. Tests found one broken rule.",
+     "Six Sentinel rules never fired. Five pass their tests and stay quiet on the real logs. The Kerberoasting rule failed on rows in the real log shape, and the fix is in the repo, not deployed.",
+     "N24-prove-the-alarms-work", None, False,
+     "The six rules with 0 alerts, the test cases and their run, the real rows, the Kerberoasting defect and its fix.", "", 24),
     # ---- Platform as code
     (5, "Change access with code", "A Terraform change goes from commit to pull request to plan.",
      "A Terraform change moves AWS access from nurses to cloud engineers, from commit to pull request to plan.",
@@ -118,12 +123,24 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def _numbered(rows):
+    """(number, row). A row with a 10th field keeps that number; the other rows count 1, 2, 3 in list order."""
+    k = 0
+    for row in rows:
+        if len(row) == 10:
+            yield row[9], row[:9]
+        else:
+            k += 1
+            yield k, row
+
+
 CHAPTERS = [
     dict(n=i, group=GROUPS[g], title=title, summary=summary, line=line, clip=clip, length=length,
          needs_trial=trial, show=show, evidence=evidence, loop=f"{i:02d}-{_slug(title)}",
          anchor=f"{i}-{_slug(title)}")
-    for i, (g, title, summary, line, clip, length, trial, show, evidence) in enumerate(_ROWS, 1)
+    for i, (g, title, summary, line, clip, length, trial, show, evidence) in _numbered(_ROWS)
 ]
+assert len({c["n"] for c in CHAPTERS}) == len(CHAPTERS), "two chapters have the same number"
 
 # Clips recorded again with the hidden recorder (demo/publish_clips.py writes this file):
 # clip name -> {"date", "length", "steps"}. A clip listed here has its length from the new file.

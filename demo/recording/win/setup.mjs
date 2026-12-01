@@ -39,10 +39,14 @@ link(path.join(os.homedir(), 'contoso-health-identity-lab'), LAB);
 // ---- 2. read-only checkouts (lib/teardown.mjs V2_BRANCHES) ----------------------
 const BRANCHES = { hr: 'feat/hr-form-inbound', ad: 'harden/ad-tiering', okta: 'feat/okta-depth', pam: 'feat/microsoft-native-pam', k8skv: 'feat/k8s-keyvault',
   kvleak: 'feat/keyvault-state-leak', bastion: 'feat/bastion-session-recording', adfs: 'adfs/dc01-run-and-connect-health', cicd: 'feat/pipeline-secrets-keyvault',
-  azlp: 'feat/azure-least-privilege', ssm: 'main', snow: 'feat/servicenow-depth' };
+  azlp: 'feat/azure-least-privilege', ssm: 'main', snow: 'feat/servicenow-depth', detect: 'evidence/detection-proof' };
 function checkout(dir, branch) {
   let ref = `origin/${branch}`;
-  try { git(['fetch', '-q', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]); } catch { ref = 'origin/main'; }   // merged and deleted: main has it
+  try { git(['fetch', '-q', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]); }
+  catch {
+    // Not on GitHub: a local branch that is not pushed yet (N24, 2026-12-01), else merged and deleted: main has it.
+    try { git(['rev-parse', '-q', '--verify', `refs/heads/${branch}`]); ref = branch; } catch { ref = 'origin/main'; }
+  }
   if (!fs.existsSync(path.join(dir, '.git'))) git(['worktree', 'add', '-q', '--detach', dir, ref]);
   else git(['checkout', '-q', '--detach', ref], dir);
   say(`checkout ${path.basename(dir)}: ${ref} ${git(['log', '--format=%h', '-1'], dir)}`);

@@ -148,6 +148,16 @@ LINKS = {
         "decision": [("ADR 0017: containment only after a person approves", ADR + "0017-approval-gated-identity-containment.md")],
         "runbook": [("Compromised identity", "lab/docs/runbooks/compromised-identity.md")],
     },
+    "N24-prove-the-alarms-work": {
+        "code": [("The Kerberoasting rule (fixed)", "lab/kql/kerberoast-rc4-service-ticket.kql"),
+                 ("Its Splunk twin", "lab/splunk/detections/kerberoast-rc4-service-ticket.spl"), ("All the rules", "lab/kql/README.md")],
+        "test": [("The KQL test harness", "lab/monitoring/kusto-harness/README.md"),
+                 ("The Kerberoasting cases", "lab/monitoring/kusto-harness/cases/kerberoast-rc4-service-ticket.json")],
+        "evidence": [("The detection proof", EV + "detection-proof/20261201T051529Z/README.md"),
+                     ("The fix, tested", EV + "detection-proof/20261201T051529Z/fix-in-repo/README.md"),
+                     ("Field note 11: the lesson", "lab/docs/field-notes.md")],
+        "decision": [],
+    },
     # ---- Platform as code
     "N01-the-blueprints": {
         "code": [("The changed file", TF + "modules/entitlement/variables.tf"), ("The plan workflow", ".github/workflows/terraform-plan.yml"),
