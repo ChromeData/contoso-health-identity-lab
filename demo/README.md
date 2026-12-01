@@ -1,6 +1,6 @@
 # Demo: the clips and how they are made
 
-The [README](../README.md) shows the lab in 23 chapters. Each chapter has one line, one silent loop,
+The [README](../README.md) shows the lab in 24 chapters. Each chapter has one line, one silent loop,
 and a link to the full clip.
 
 | File | Purpose |

@@ -31,8 +31,10 @@ def readme():
         "# Contoso Health Identity Lab", "",
         "**IAM and PAM lab · Microsoft Entra ID · identity as code**", "",
         "Michael Williams · Microsoft SC-300 · CyberArk Guardian, Sentry, Defender", "",
-        "I built an identity platform for a fictional hospital with 5,000 employees. It runs in a real",
-        "Microsoft Entra tenant, and all of it is code. The clips follow one new employee, Sam Rivera, from",
+        # The tenant dates: capture log E08 (the trials started 2026-10-26 and ended 2026-11-26).
+        "I built an identity platform for a fictional hospital with 5,000 employees. It ran in a real",
+        f"Microsoft Entra tenant from 2026-10-26 to {TRIAL_END}, when the trials ended. All of it is code, and",
+        "the code, the tests and the evidence are here. The clips follow one new employee, Sam Rivera, from",
         "hire to departure. **In the first measured leaver run, for nurse Dana Okafor, Active Directory",
         "disabled the account in 7 seconds and Entra in less than 3 minutes.**", "",
         f"The {len(CHAPTERS)} chapters show the lab in operation. Each chapter has its own page: a short clip, and links",

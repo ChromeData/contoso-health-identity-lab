@@ -4,12 +4,13 @@
 
 Michael Williams · Microsoft SC-300 · CyberArk Guardian, Sentry, Defender
 
-I built an identity platform for a fictional hospital with 5,000 employees. It runs in a real
-Microsoft Entra tenant, and all of it is code. The clips follow one new employee, Sam Rivera, from
+I built an identity platform for a fictional hospital with 5,000 employees. It ran in a real
+Microsoft Entra tenant from 2026-10-26 to 2026-11-26, when the trials ended. All of it is code, and
+the code, the tests and the evidence are here. The clips follow one new employee, Sam Rivera, from
 hire to departure. **In the first measured leaver run, for nurse Dana Okafor, Active Directory
 disabled the account in 7 seconds and Entra in less than 3 minutes.**
 
-The 23 chapters show the lab in operation. Each chapter has its own page: a short clip, and links
+The 24 chapters show the lab in operation. Each chapter has its own page: a short clip, and links
 to the code, the test, the evidence and the decision behind it.
 
 | Part | Chapter | Summary |
@@ -32,6 +33,7 @@ to the code, the test, the evidence and the decision behind it.
 | Detect and respond | [16. Detection in Sentinel](demo/chapters/16-detection-in-sentinel.md) | A rule in code opens an incident. |
 | Detect and respond | [17. Detection in Splunk](demo/chapters/17-detection-in-splunk.md) | The same rules run in a second SIEM. |
 | Detect and respond | [18. Contain a compromised account](demo/chapters/18-contain-a-compromised-account.md) | A person approves in Teams. A playbook disables the account. |
+| Detect and respond | [24. Prove the alarms work](demo/chapters/24-prove-the-alarms-work.md) | Six rules never fired. Tests found one broken rule. |
 | Platform as code | [19. Change access with code](demo/chapters/19-change-access-with-code.md) | A Terraform change goes from commit to pull request to plan. |
 | Platform as code | [20. Checks on the code](demo/chapters/20-checks-on-the-code.md) | Scanners that must fail on a bad file. |
 | Platform as code | [21. The lab in VS Code and GitHub](demo/chapters/21-the-lab-in-vs-code-and-github.md) | The code, the pipeline, and the approval. |
