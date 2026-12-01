@@ -19,4 +19,4 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 18. Contain a compromised account](18-contain-a-compromised-account.md) · [All chapters](../../README.md) · [20. Checks on the code →](20-checks-on-the-code.md)
+[← 24. Prove the alarms work](24-prove-the-alarms-work.md) · [All chapters](../../README.md) · [20. Checks on the code →](20-checks-on-the-code.md)

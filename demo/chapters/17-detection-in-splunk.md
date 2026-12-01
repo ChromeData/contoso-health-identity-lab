@@ -6,7 +6,7 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ![Detection in Splunk](../loops/17-detection-in-splunk.webp)
 
-[Full clip, 0:42](../videos/N07-the-second-camera.mp4)
+[Full clip, 0:47](../videos/N07-the-second-camera.mp4)
 
 ## Where it lives
 

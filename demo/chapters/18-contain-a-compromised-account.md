@@ -20,4 +20,4 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 17. Detection in Splunk](17-detection-in-splunk.md) · [All chapters](../../README.md) · [19. Change access with code →](19-change-access-with-code.md)
+[← 17. Detection in Splunk](17-detection-in-splunk.md) · [All chapters](../../README.md) · [24. Prove the alarms work →](24-prove-the-alarms-work.md)
