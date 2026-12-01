@@ -1087,9 +1087,8 @@ export function stepsV2(c) {
 
     // ================================================================= N18
     // Conditional Access and MFA (README chapter 7; capture-log E12, E30). Read only.
-    { id: 'n18-rules', piece: 18, say: S('Conditional Access is the set of sign-in rules. It checks every sign-in: who, from where, and how the person proved it.'),
-      do: [M('lab:10')] },
-    { id: 'n18-code', piece: 18, say: S('The rules are Terraform code. Two safety rules sit at the top. Every policy excludes the emergency accounts. And every policy starts in report-only mode.'),
+    // 2026-12-01: no lab guide in the clips (the owner). A guide step's line moved to the real screen next to it.
+    { id: 'n18-code', piece: 18, say: S('Conditional Access is the set of sign-in rules. It checks every sign-in: who, from where, and how the person proved it. The rules are Terraform code. Two safety rules sit at the top. Every policy excludes the emergency accounts. And every policy starts in report-only mode.'),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: CAMAIN, line: lineOf(CAMAIN, /^# SAFETY: every policy excludes break-glass/), endLine: lineOf(CAMAIN, /^# SAFETY: every policy excludes break-glass/) + 2, highlight: true }] },
     { id: 'n18-states', piece: 18, say: S('This list sets the state of each policy. Enabled means enforced. Report-only means the policy logs what it would block, and blocks nothing.'),
       do: [{ do: 'code.file', file: TFVARS, line: lineOf(TFVARS, /^ca_policy_states = \{/), endLine: lineOf(TFVARS, /^\s*CA021\s*=/), highlight: true }] },
@@ -1097,10 +1096,8 @@ export function stepsV2(c) {
       do: [{ do: 'web.open', url: `${GH}/pull/79`, settle: 5000 }, { do: 'web.highlight', target: [{ re: 'CA001: report-only to enabled', nth: 0 }, { re: 'report-only to enabled', nth: 0 }], tag: 'One policy, one pull request' }] },
     { id: 'n18-portal', piece: 18, say: S('In Entra, the same policies show with their state. Ten are on.'),   // live read 2026-11-16: 12 policies, 10 enabled (CA061, the clinic app, came on 2026-11-08), 2 report-only
       do: [{ do: 'web.open', url: CAPOL, settle: 8000 }, { do: 'web.highlight', target: [{ re: 'CA001 - Require MFA for all users', row: true }, { re: '^CA001', nth: 0 }], tag: 'On: enforced' }] },
-    { id: 'n18-reportonly', piece: 18, say: S('Two stay in report-only mode: CA002 and CA021. Both need a hardware key for each admin first, and the lab has none.'),
+    { id: 'n18-reportonly', piece: 18, say: S('Two stay in report-only mode: CA002 and CA021. Both need a hardware key for each admin first, and the lab has none. Why these rules? A stolen password alone must not open an account. HIPAA requires that each person is proven.'),
       do: [{ do: 'web.highlight', target: [{ re: '^CA002', row: true }, { re: '^CA002', nth: 0 }], tag: 'Report-only: logs, blocks nothing' }] },
-    { id: 'n18-why', piece: 18, say: S('Why these rules? A stolen password alone must not open an account. HIPAA requires that each person is proven.'),
-      do: [M('tile:CAPR')] },
 
     // ================================================================= N19
     // Break-glass accounts (README chapter 8; capture-log E49, ADR 0003). Files only: no sign-in.
