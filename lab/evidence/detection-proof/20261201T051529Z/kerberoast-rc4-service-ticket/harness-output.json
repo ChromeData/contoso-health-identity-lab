@@ -1,0 +1,178 @@
+{
+ "rule": "kerberoast-rc4-service-ticket",
+ "from": "../harness-workspace/results.json",
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "notAScheduledRule": true,
+ "ruleFileSha256": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3",
+ "cases": [
+  {
+   "id": "kerberoast-rc4-service-ticket/rc4-sweep-three-services",
+   "kind": "positive",
+   "label": "RC4 tickets for three user SPNs from one requester: a sweep, High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:36.475634Z",
+     "Severity": "High",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 3,
+     "Services": [
+      "svc-sql01",
+      "svc-iis-app",
+      "svc-backup"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 3,
+     "FirstSeen": "2026-12-01T05:01:36.475634Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/tier0-spn-single-ticket",
+   "kind": "positive",
+   "label": "One RC4 ticket for the Tier-0 SPN svc-legacy-da: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:38.696999Z",
+     "Severity": "High",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-legacy-da"
+     ],
+     "Tier0Roasted": true,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T05:01:38.696999Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/single-ordinary-spn",
+   "kind": "positive",
+   "label": "One RC4 ticket for an ordinary SPN: Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:39.829199Z",
+     "Severity": "Medium",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-sql01"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T05:01:39.829199Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/aes-sweep",
+   "kind": "negative",
+   "label": "The same three services with AES256 (0x12) tickets",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:positive-alice-gets-an-rc4-0x17-ticket-for-svc-sql01",
+   "kind": "positive",
+   "label": "positive: alice gets an RC4 (0x17) ticket for svc-sql01",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:51:45.080612Z",
+     "Severity": "Medium",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-sql01"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T04:51:45.080612Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-an-aes256-0x12-ticket",
+   "kind": "negative",
+   "label": "negative: an AES256 (0x12) ticket",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-rc4-for-a-computer-account-s-spn-file01-random-key",
+   "kind": "negative",
+   "label": "negative: RC4 for a computer account's SPN (FILE01$ - random key)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-krbtgt-ticket",
+   "kind": "negative",
+   "label": "negative: a krbtgt ticket",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-request-the-kdc-refused-status-0xe",
+   "kind": "negative",
+   "label": "negative: a request the KDC refused (Status 0xe)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-computer-account-asking-ws01",
+   "kind": "negative",
+   "label": "negative: a computer account asking (WS01$)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}

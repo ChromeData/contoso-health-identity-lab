@@ -1,0 +1,72 @@
+{
+ "what": "kusto-harness cases run on the Log Analytics query engine (loga-idlab), read-only, rows bound by let",
+ "notAScheduledRule": true,
+ "started": "2026-12-01T05:23:25Z",
+ "finished": "2026-12-01T05:23:53Z",
+ "result": "FAIL",
+ "counts": {
+  "PASS": 3,
+  "FAIL": 2,
+  "ERROR": 0,
+  "SKIPPED": 0
+ },
+ "rules": {
+  "kerberoast-rc4-service-ticket": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3"
+ },
+ "caseFiles": {
+  "kerberoast-rc4-service-ticket": "c66a45cc5448bbe3ee8bdfd435a6320dea0b070e924cfac5118bb5a988e45155"
+ },
+ "cases": [
+  {
+   "id": "kerberoast-rc4-service-ticket/extra:real-shape-rc4-one-user-spn",
+   "kind": "positive",
+   "label": "Real shape: one RC4 (0x17) ticket for the user SPN svc-sql01, values only in EventData: should be Medium",
+   "status": "FAIL",
+   "rowCount": 0,
+   "rows": [],
+   "failures": [
+    "positive case returned no rows",
+    "expected 1 row(s), got 0"
+   ]
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/extra:real-shape-rc4-sweep-three-services",
+   "kind": "positive",
+   "label": "Real shape: RC4 tickets for three user SPNs from one requester: should be High",
+   "status": "FAIL",
+   "rowCount": 0,
+   "rows": [],
+   "failures": [
+    "positive case returned no rows",
+    "expected 1 row(s), got 0"
+   ]
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/extra:real-shape-aes-machine-account",
+   "kind": "negative",
+   "label": "Real shape: an AES256 (0x12) ticket for a computer account, like all 597 real DC01 4769 rows",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/extra:real-shape-rc4-computer-account-spn",
+   "kind": "negative",
+   "label": "Real shape: an RC4 ticket for a computer account's SPN (random key, not roastable)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/extra:real-shape-rc4-refused",
+   "kind": "negative",
+   "label": "Real shape: an RC4 request the KDC refused (Status 0xe): no ticket issued",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}

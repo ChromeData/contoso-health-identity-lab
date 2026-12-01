@@ -1,0 +1,74 @@
+[
+ {
+  "rule": "pim-group-member-added-outside-pim",
+  "displayName": "Contoso ITDR - Member added to a privileged group outside PIM",
+  "enabled": true,
+  "severity": "High",
+  "queryFrequency": "PT5M",
+  "queryPeriod": "PT1H",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-11-05T19:25:32.8894033Z",
+  "createIncident": true
+ },
+ {
+  "rule": "legacy-auth",
+  "displayName": "Contoso - Legacy authentication attempts",
+  "enabled": true,
+  "severity": "Low",
+  "queryFrequency": "PT1H",
+  "queryPeriod": "P1D",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-10-27T04:52:28.3957426Z",
+  "createIncident": true
+ },
+ {
+  "rule": "blocked-country-signin",
+  "displayName": "Contoso - Sign-in from a blocked / watched country",
+  "enabled": true,
+  "severity": "Medium",
+  "queryFrequency": "PT5M",
+  "queryPeriod": "PT1H",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-10-27T04:52:28.9083024Z",
+  "createIncident": true
+ },
+ {
+  "rule": "dcsync-replication-request",
+  "displayName": "Contoso ITDR - DCSync (replication requested by a non-DC account)",
+  "enabled": true,
+  "severity": "High",
+  "queryFrequency": "PT5M",
+  "queryPeriod": "PT1H",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-11-05T02:59:28.2703078Z",
+  "createIncident": true
+ },
+ {
+  "rule": "kerberoast-rc4-service-ticket",
+  "displayName": "Contoso ITDR - Kerberoasting (RC4 service tickets for user SPNs)",
+  "enabled": true,
+  "severity": "Medium",
+  "queryFrequency": "PT5M",
+  "queryPeriod": "PT1H",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-11-05T02:59:28.6517951Z",
+  "createIncident": true
+ },
+ {
+  "rule": "device-code-signin",
+  "displayName": "Contoso ITDR - Device-code flow sign-in (device code phishing)",
+  "enabled": true,
+  "severity": "Medium",
+  "queryFrequency": "PT5M",
+  "queryPeriod": "PT1H",
+  "triggerOperator": "GreaterThan",
+  "triggerThreshold": 0,
+  "lastModifiedUtc": "2026-10-29T01:40:14.6052337Z",
+  "createIncident": true
+ }
+]

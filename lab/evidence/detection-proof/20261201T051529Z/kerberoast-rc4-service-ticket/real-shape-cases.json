@@ -1,0 +1,57 @@
+{
+  "rule": "kerberoast-rc4-service-ticket",
+  "about": "Rows in the shape that the real DC01 4769 events have in loga-idlab (read 2026-12-01, 597 real rows): the SecurityEvent columns ServiceName, Status, TargetUserName and IpAddress are empty, and the values are only in EventData. The existing cases fill those columns, so they cannot show this. Synthetic rows; RFC 1918 address; lab's fictional users.",
+  "defaults": {
+    "SecurityEvent": {
+      "EventID": 4769, "Computer": "DC01.corp.test.local", "TimeGenerated": "ago:20m"
+    }
+  },
+  "cases": [
+    {
+      "id": "real-shape-rc4-one-user-spn",
+      "kind": "positive",
+      "label": "Real shape: one RC4 (0x17) ticket for the user SPN svc-sql01, values only in EventData: should be Medium",
+      "tables": {"SecurityEvent": [
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"TargetDomainName\">CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">svc-sql01</Data><Data Name=\"TicketOptions\">0x40810000</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0x0</Data></EventData>"}
+      ]},
+      "expect": [{"Severity": "Medium", "Account": "alice", "AccountDomain": "CORP.TEST.LOCAL", "Services": ["svc-sql01"], "SourceIp": "10.0.1.20", "Tier0Roasted": false}],
+      "expectRows": 1
+    },
+    {
+      "id": "real-shape-rc4-sweep-three-services",
+      "kind": "positive",
+      "label": "Real shape: RC4 tickets for three user SPNs from one requester: should be High",
+      "tables": {"SecurityEvent": [
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">svc-sql01</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0x0</Data></EventData>"},
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">svc-iis-app</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0x0</Data></EventData>"},
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">svc-backup</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0x0</Data></EventData>"}
+      ]},
+      "expect": [{"Severity": "High", "ServiceCount": 3, "Tickets": 3, "Account": "alice"}],
+      "expectRows": 1
+    },
+    {
+      "id": "real-shape-aes-machine-account",
+      "kind": "negative",
+      "label": "Real shape: an AES256 (0x12) ticket for a computer account, like all 597 real DC01 4769 rows",
+      "tables": {"SecurityEvent": [
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">WS01$@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">DC01$</Data><Data Name=\"TicketEncryptionType\">0x12</Data><Data Name=\"IpAddress\">::ffff:10.0.1.21</Data><Data Name=\"Status\">0x0</Data></EventData>"}
+      ]}
+    },
+    {
+      "id": "real-shape-rc4-computer-account-spn",
+      "kind": "negative",
+      "label": "Real shape: an RC4 ticket for a computer account's SPN (random key, not roastable)",
+      "tables": {"SecurityEvent": [
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">FILE01$</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0x0</Data></EventData>"}
+      ]}
+    },
+    {
+      "id": "real-shape-rc4-refused",
+      "kind": "negative",
+      "label": "Real shape: an RC4 request the KDC refused (Status 0xe): no ticket issued",
+      "tables": {"SecurityEvent": [
+        {"EventData": "<EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"TargetUserName\">alice@CORP.TEST.LOCAL</Data><Data Name=\"ServiceName\">svc-sql01</Data><Data Name=\"TicketEncryptionType\">0x17</Data><Data Name=\"IpAddress\">::ffff:10.0.1.20</Data><Data Name=\"Status\">0xe</Data></EventData>"}
+      ]}
+    }
+  ]
+}

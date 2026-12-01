@@ -1,0 +1,227 @@
+{
+ "rule": "dcsync-replication-request",
+ "from": "../harness-workspace/results.json",
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "notAScheduledRule": true,
+ "ruleFileSha256": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+ "cases": [
+  {
+   "id": "dcsync-replication-request/three-requests-one-row",
+   "kind": "positive",
+   "label": "Three replication requests by mallory in 30 min (secretsdump): one row, Requests 3, RightsUsed is the set of every GUID seen",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:11:54.126454Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 3,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:51:54.126454Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/filtered-set-right",
+   "kind": "positive",
+   "label": "DS-Replication-Get-Changes-In-Filtered-Set alone (89e95b76-...) is one of the three rights",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:55.18563Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "89e95b76-444d-4c62-991a-0facbeda640c"
+     ],
+     "FirstSeen": "2026-12-01T05:01:55.18563Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/upper-case-guid-mixed-case-account",
+   "kind": "positive",
+   "label": "The GUID logged in upper case and the account as 'Mallory': has_any is case-insensitive, Account is lower-cased",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:57.66529Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131F6AD-9C07-11D1-F79F-00C04FC2DCD2"
+     ],
+     "FirstSeen": "2026-12-01T05:01:57.66529Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/two-accounts-two-rows",
+   "kind": "positive",
+   "label": "mallory and tier0-admin-01 each request replication once: one row per account",
+   "status": "PASS",
+   "rowCount": 2,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:02:01.13018Z",
+     "Severity": "High",
+     "Account": "tier0-admin-01",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1105",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T05:02:01.13018Z"
+    },
+    {
+     "TimeGenerated": "2026-12-01T05:02:01.13018Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T05:02:01.13018Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/empty-properties",
+   "kind": "negative",
+   "label": "A 4662 with AccessMask 0x100 but an empty Properties field names no right",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/second-dc-not-in-dchosts",
+   "kind": "negative",
+   "label": "The same request logged by DC02, which DcHosts does not list (the rule watches DC01 only)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/older-than-lookback",
+   "kind": "negative",
+   "label": "A replication request 2 h ago is outside the 1 h look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:positive-mallory-uses-ds-replication-get-changes-all-on-the-domain",
+   "kind": "positive",
+   "label": "positive: mallory uses DS-Replication-Get-Changes-All on the domain",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:05.387457Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:52:05.387457Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:positive-both-replication-rights-in-one-request",
+   "kind": "positive",
+   "label": "positive: both replication rights in one request",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:06.324728Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:52:06.324728Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-dc-to-dc-replication-by-the-dc-s-machine-account",
+   "kind": "negative",
+   "label": "negative: DC-to-DC replication by the DC's machine account",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-a-property-read-accessmask-0x10-not-a-control-access-right",
+   "kind": "negative",
+   "label": "negative: a property READ (AccessMask 0x10), not a control-access right",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-a-different-control-access-right-reset-password",
+   "kind": "negative",
+   "label": "negative: a different control-access right (Reset Password)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}

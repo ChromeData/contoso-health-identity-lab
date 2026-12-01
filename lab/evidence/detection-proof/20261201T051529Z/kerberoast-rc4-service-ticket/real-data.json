@@ -1,0 +1,90 @@
+{
+ "rule": "kerberoast-rc4-service-ticket",
+ "note": "Read-only queries on the real rows still in loga-idlab (30-day retention; ingestion stopped 2026-11-26). Counts and category values only. 'B' = the deployed query, look-back widened to 31 days, then counted: the rows Sentinel would have alerted on.",
+ "inputEventsInRealData": [
+  {
+   "Enc": "0x12",
+   "Status": "",
+   "MachineOrKrbtgt": false,
+   "ServiceNameEmpty": true,
+   "Rows": 597
+  }
+ ],
+ "deployedQueryWidenedCount": [
+  {
+   "Count": 0
+  }
+ ],
+ "retentionWindow": [
+  {
+   "Table": "SecurityEvent",
+   "Rows": 28174,
+   "First": "2026-11-05T08:15:50.7766215Z",
+   "Last": "2026-11-10T04:00:08.9639673Z"
+  },
+  {
+   "Table": "AuditLogs",
+   "Rows": 40505,
+   "First": "2026-11-01T05:16:56.11051Z",
+   "Last": "2026-11-26T02:13:34.960668Z"
+  },
+  {
+   "Table": "SigninLogs",
+   "Rows": 5088,
+   "First": "2026-11-05T02:00:27.6100403Z",
+   "Last": "2026-11-22T00:17:11.0407533Z"
+  },
+  {
+   "Table": "AADNonInteractiveUserSignInLogs",
+   "Rows": 25833,
+   "First": "2026-11-01T18:08:08.9831613Z",
+   "Last": "2026-11-24T17:26:18.8302134Z"
+  }
+ ],
+ "columnsOfReal4769Rows": [
+  {
+   "Rows": 597,
+   "HostIsDc01": 597,
+   "Col_ServiceName": 0,
+   "Col_Status": 0,
+   "Col_TargetUserName": 0,
+   "Col_IpAddress": 0,
+   "Col_EventData": 597,
+   "Xml_ServiceName": 597,
+   "Xml_Status": 597,
+   "Xml_Status0": 597,
+   "Xml_Enc": 597,
+   "Xml_TargetUserName": 597,
+   "Xml_IpAddress": 597,
+   "Xml_ServiceIsMachineOrKrbtgt": 597,
+   "EncValues": "[\"0x12\"]"
+  }
+ ],
+ "currentRuleVsCandidateFix": {
+  "currentRule31d": [
+   {
+    "Rows": 0,
+    "Tickets": 0
+   }
+  ],
+  "candidateFix31d": [
+   {
+    "Rows": 0,
+    "Tickets": 0
+   }
+  ],
+  "currentRuleOpen31d": [
+   {
+    "Rows": 0,
+    "Tickets": 0
+   }
+  ],
+  "candidateFixOpen31d": [
+   {
+    "Rows": 10,
+    "Tickets": 597
+   }
+  ]
+ },
+ "about": "open = the RC4, machine-account and krbtgt filters taken out"
+}

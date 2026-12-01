@@ -1,0 +1,186 @@
+{
+ "rule": "blocked-country-signin",
+ "from": "../harness-workspace/results.json",
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "notAScheduledRule": true,
+ "ruleFileSha256": "7ebdf6e71e752e5e0996cc262e5ad45c8a074cab949e14fba70530fed8c1213b",
+ "cases": [
+  {
+   "id": "blocked-country-signin/success-from-block-list-is-ca-gap",
+   "kind": "positive",
+   "label": "A SUCCESSFUL sign-in from KP that CA004 did not block",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:33.971087Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "KP",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "SUCCEEDED - CA gap",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/blocked-by-ca",
+   "kind": "positive",
+   "label": "CA004 blocks a sign-in from IR (still a row, Outcome Blocked by CA)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:37.209063Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "IR",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Blocked by CA",
+     "Blocked": true,
+     "ConditionalAccessStatus": "failure",
+     "BlockingPolicies": [
+      "CA004 - Block high-risk countries"
+     ],
+     "ResultType": "53003",
+     "ResultDescription": "Access has been blocked by Conditional Access policies.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/watch-list-success",
+   "kind": "positive",
+   "label": "A successful sign-in from RU (watch list, CA does not block)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:38.462789Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "RU",
+     "ListType": "watch",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Succeeded - watch list",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/first-factor-failure-empty-ca-list",
+   "kind": "positive",
+   "label": "A wrong password from SY: CA never ran and ConditionalAccessPolicies is []",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:39.752331Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "SY",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Failed first factor - CA not reached",
+     "Blocked": false,
+     "ConditionalAccessStatus": "notApplied",
+     "BlockingPolicies": [],
+     "ResultType": "50126",
+     "ResultDescription": "Invalid username or password or Invalid on-premise username or password.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/other-failure-needs-review",
+   "kind": "positive",
+   "label": "An MFA interrupt (50074) from CN: the password may be valid",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:42.734225Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "CN",
+     "ListType": "watch",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Other failure - review (password may be valid)",
+     "Blocked": false,
+     "ConditionalAccessStatus": "notApplied",
+     "BlockingPolicies": [],
+     "ResultType": "50074",
+     "ResultDescription": "Strong Authentication is required.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/country-from-location-fallback",
+   "kind": "positive",
+   "label": "LocationDetails has no countryOrRegion: the Location column (CU) decides",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:44.5326Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "CU",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "SUCCEEDED - CA gap",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/domestic-sign-in",
+   "kind": "negative",
+   "label": "A US sign-in is on neither list",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/older-than-lookback",
+   "kind": "negative",
+   "label": "A KP success 2 h ago is outside the 1 h look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}
