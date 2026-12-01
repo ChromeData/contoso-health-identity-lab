@@ -6,7 +6,7 @@ Privileged access · [Contoso Health Identity Lab](../../README.md)
 
 ![Harden Active Directory](../loops/11-harden-active-directory.webp)
 
-[Full clip, 1:34](../videos/N12-hardening-ad.mp4)
+[Full clip, 1:32](../videos/N12-hardening-ad.mp4)
 
 ## Where it lives
 
