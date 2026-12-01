@@ -509,7 +509,8 @@ export const PIECES_V2 = [
   { n: 5, slug: 'N05-the-master-key', title: 'The master key', status: 'built', autoRetake: true, stops: ['privileged'], sessions: [], reset: 'pim',
     after: [{ do: 'pim.deactivate', group: 'PIM-Tier1-Helpdesk', upn: 'adm-raj.patel@contosohealthlab.onmicrosoft.com', liveOnly: true }] },
   { n: 6, slug: 'N06-the-cameras', title: 'The cameras (Sentinel)', status: 'built', autoRetake: true, stops: ['detect'], sessions: ['entra'], reset: null },
-  { n: 7, slug: 'N07-the-second-camera', title: 'The second camera (Splunk)', status: 'built', stops: ['detect'], sessions: ['splunk'], autoRetake: true, reset: null },
+  // The Windows PC shows N07's search result from an earlier run (no Splunk sign-in): see n07-run.
+  { n: 7, slug: 'N07-the-second-camera', title: 'The second camera (Splunk)', status: 'built', stops: ['detect'], sessions: process.platform === 'win32' ? [] : ['splunk'], autoRetake: true, reset: null },
   { n: 8, slug: 'N08-leaving', title: 'Leaving', status: 'built', stops: ['leaver'], sessions: ['entra'], autoRetake: true, reset: null },
   { n: 9, slug: 'N09-the-logbook', title: 'The logbook', status: 'built', stops: ['proof'], sessions: ['entra'], autoRetake: true, reset: null },
   { n: 10, slug: 'N10-microsoft-features', title: 'The Microsoft features showcase', status: 'built', stops: ['joiner', 'signin', 'privileged'], sessions: ['entra'], autoRetake: true, reset: null },
@@ -528,6 +529,8 @@ export const PIECES_V2 = [
   { n: 20, slug: 'N20-the-employee-changes-jobs', title: 'The employee changes jobs', status: 'built', stops: ['joiner'], sessions: [], autoRetake: true, reset: null },
   { n: 21, slug: 'N21-service-accounts', title: 'Service accounts and robots', status: 'built', stops: ['privileged'], sessions: [], autoRetake: true, reset: null },
   { n: 22, slug: 'N22-contain-an-account', title: 'Contain a compromised account', status: 'built', autoRetake: true, stops: ['detect'], sessions: ['entra', 'staff', 'teams'], reset: null },
+  // 2026-12-01: README chapter 24. Files only (the detection proof, branch evidence/detection-proof, read only in .v2/detect).
+  { n: 24, slug: 'N24-prove-the-alarms-work', title: 'Prove the alarms work', status: 'built', stops: ['detect'], sessions: [], autoRetake: true, reset: null },
 ];
 
 // c.hire: who is hired in N02 and leaves in N08. Live: Sam Rivera, Cloud
@@ -558,6 +561,14 @@ export function stepsV2(c) {
   const NHISUM = onMain('lab/evidence/nhi/20261105T101425Z/nhi-summary.json');
   const APPPOLICY = onMain('lab/scripts/powershell/post-apply/Set-AppGovernancePolicy.ps1');
   const CONTAIN = onMain('lab/monitoring/playbook-contain.json');
+  // N24: the detection proof, read only (.v2/detect follows branch evidence/detection-proof, then main once it is merged).
+  const DET = (f) => v2f('detect', f);
+  const DP = (f) => DET(`lab/evidence/detection-proof/20261201T051529Z/${f}`);
+  const KQLRM = DET('lab/kql/README.md');
+  const DCCASES = DET('lab/monitoring/kusto-harness/cases/dcsync-replication-request.json');
+  const KRBKQL = DET('lab/kql/kerberoast-rc4-service-ticket.kql');
+  const KRBSPL = DET('lab/splunk/detections/kerberoast-rc4-service-ticket.spl');
+  const FIXRM = DP('fix-in-repo/README.md');
   const CAPOL = `${E}Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies`;
   const BASTION = (f) => `file://${path.join(V2.demo, 'captures', 'bastion', '2026-11-07', f)}`;
   // N02/N08: the captured OrangeHRM run (2026-11-07, E170-E173) and OrangeHRM itself.
@@ -568,6 +579,9 @@ export function stepsV2(c) {
   const SAMSIGNIN = path.join(V2.demo, 'captures', 'sam-signin-2026-11-07', 'sam-first-signin.json');
   const DRILLEV = (f) => `file://${path.join(V2.demo, 'captures', 'drill-2026-11-05', f)}`;
   const SAMHR = (f) => `file://${path.join(V2.demo, 'captures', 'orangehrm-sam-2026-11-07', f)}`;
+  // N07/N09 (2026-12-01): frames of the published clips of 2026-11-17 and 2026-11-15, for pages that no longer answer.
+  const SPLUNKEARLIER = (f) => `file://${path.join(V2.demo, 'captures', 'n07-splunk-pim-rule-2026-11-17', f)}`;
+  const STOREEARLIER = (f) => `file://${path.join(V2.demo, 'captures', 'n09-evidence-store-2026-11-15', f)}`;
   const OHRMEV = (f) => `file://${OHRMEV_F(f)}`;
   const OHRM_LIST = 'http://127.0.0.1:8585/web/index.php/pim/viewEmployeeList';
   const GHR = 'https://github.com/ChromeData/contoso-health-identity-lab';
@@ -835,7 +849,7 @@ export function stepsV2(c) {
     // (lab/splunk/query-as-operator.mjs). The line says what is true there.
     // 2026-12-01: no lab guide in the clips; the guide step's line (n07-strip) moved here.
     { id: 'n07-rule', piece: 7, say: S("Here is the same rule in SPL, Splunk's search language. Each KQL rule has an SPL twin.", process.platform === 'win32'
-      ? 'A script turns the SPL files into Splunk settings and loads them. This Splunk runs on my own computer. A replay copies the tenant\'s logs into it from Azure.'
+      ? 'A script turns the SPL files into Splunk settings and loads them. This Splunk runs on my own computer. A replay copied the tenant\'s logs into it from Azure.'
       : 'A script turns the SPL files into Splunk settings and loads them. This Splunk runs on my Mac. Every five minutes it pulls the tenant\'s logs from Azure.'),
       do: [{ do: 'code.open', ws: DEMO_WS }, { do: 'code.stop', stop: 'detect' }, { do: 'code.file', file: bp('lab/splunk/detections/pim-activation.spl'), line: 73, endLine: 74, highlight: true }] },
     { id: 'n07-run', piece: 7, say: S("It finds Raj's activation too. Twenty-two rules ran here at recording, and each one fired on test events."),
@@ -844,12 +858,14 @@ export function stepsV2(c) {
       // within the hour has his row. A preview activates nothing, so it shows
       // the live search and its count, labelled.
       previewStandIn: true,
-      standIn: [{ do: 'web.open', url: SPLUNK_PIM, settle: 8000 }, { do: 'web.highlight', target: { re: '^\\d[\\d,]* (events?|results?)\\b', nth: 0 }, tag: 'The same rule, on the live log' }],
-      // The Windows PC's Splunk is a new one: the test events (22 rules, E61)
-      // ran in the Mac's. Its rows are the tenant's own, and the row in the
-      // rule's hour is the read-only presenter's activation for this recording.
+      // The Windows PC (2026-12-01): the tenant's audit logs stopped reaching Log Analytics at the trial
+      // end (2026-11-26), so the rule's one-hour search finds 0 events now. The PC shows the frame of
+      // its earlier run (2026-11-17, the read-only presenter's activation), labelled as earlier.
+      standIn: process.platform === 'win32'
+        ? [{ do: 'web.show', url: SPLUNKEARLIER('01-pim-rule-one-event.png') }, banner('Earlier run: 2026-11-17')]
+        : [{ do: 'web.open', url: SPLUNK_PIM, settle: 8000 }, { do: 'web.highlight', target: { re: '^\\d[\\d,]* (events?|results?)\\b', nth: 0 }, tag: 'The same rule, on the live log' }],
       previewSay: S(process.platform === 'win32'
-        ? "This is the same rule, run on the tenant's own log. It finds a real activation from the last hour: the read-only account that records this video."
+        ? "This is from an earlier run, on November seventeenth. The same rule ran on the tenant's own log. It found a real activation in its hour: the read-only account that records these videos. The logs stopped on November twenty-sixth, so a search now finds nothing."
         : "This is the same rule, run on the live log. Twenty-two rules ran here at recording, and each one fired on test events.") },
     { id: 'n07-both', piece: 7, say: S('Most hospitals run one SIEM. Building both shows the rules move with the hospital, whichever tool it owns.'), do: [] },
     { id: 'n07-table', piece: 7, say: S('This table lists twenty-four rules and what each one catches. Five more rules came later.'),   // lab/kql has 29 rule files (24 until 2026-11-07)
@@ -894,7 +910,14 @@ export function stepsV2(c) {
       do: [{ do: 'web.clickIf', target: { re: 'SHA-?256|fingerprint', nth: 0 } }, { do: 'web.highlight', target: [{ re: 'SHA-?256', nth: 0 }, { re: 'fingerprint', nth: 0 }], tag: 'A fingerprint per file' }],
       signedOut: [{ do: 'gh.log', run: (x) => x.evRun.id, name: 'evidence-pack', from: 'Fingerprints \\(SHA-256\\)', to: '`manifest\\.json`' }] },
     { id: 'n09-store', piece: 9, lineWithAction: true, say: S("Here is the store. It has three folders. The evidence folder holds the packs. The change feed is Azure's own ordered log of every add, change or delete. The logs folder is Azure's older logging; the lab sends its access logs to Log Analytics instead."),
-      do: [{ do: 'web.open', url: EVIDENCE, settle: 9000 }, { do: 'web.highlight', target: { text: 'evidence', exact: true, row: true }, tag: 'The packs' }, { do: 'pause', ms: 5000 }, { do: 'web.highlight', target: { text: '$blobchangefeed', exact: true, row: true }, tag: "Azure's ordered change log" }, { do: 'pause', ms: 5000 }, { do: 'web.highlight', target: { text: '$logs', exact: true, row: true }, tag: 'Older logging (unused)' }] },
+      do: [{ do: 'web.open', url: EVIDENCE, settle: 9000 }, { do: 'web.highlight', target: { text: 'evidence', exact: true, row: true }, tag: 'The packs' }, { do: 'pause', ms: 5000 }, { do: 'web.highlight', target: { text: '$blobchangefeed', exact: true, row: true }, tag: "Azure's ordered change log" }, { do: 'pause', ms: 5000 }, { do: 'web.highlight', target: { text: '$logs', exact: true, row: true }, tag: 'Older logging (unused)' }],
+      // The Windows PC (2026-12-01): the Azure subscription is disabled and the Containers page answers
+      // ContainerOperationFailure (400). The PC shows the frames of the published clip of 2026-11-15, labelled.
+      previewStandIn: process.platform === 'win32',
+      standIn: [{ do: 'web.show', url: STOREEARLIER('01-packs.png') }, banner('Earlier run: 2026-11-15'), { do: 'pause', ms: 5000 },
+        { do: 'web.show', url: STOREEARLIER('02-change-feed.png') }, banner('Earlier run: 2026-11-15'), { do: 'pause', ms: 5000 },
+        { do: 'web.show', url: STOREEARLIER('03-logs.png') }, banner('Earlier run: 2026-11-15')],
+      previewSay: S("This is the store, from an earlier run on November fifteenth. The page does not open now, because the Azure subscription is disabled. It has three folders. The evidence folder holds the packs. The change feed is Azure's own ordered log of every add, change or delete. The logs folder is Azure's older logging; the lab sends its access logs to Log Analytics instead.") },
     // BLOCKER (2026-11-07 dry run): adm-presenter has no blob read on the
     // evidence container ("Showing all 0 items" with an error). Until the
     // owner grants a read-only data role (Storage Blob Data Reader on that
@@ -904,7 +927,10 @@ export function stepsV2(c) {
       do: [{ do: 'web.open', url: (x) => x.evRun.url, settle: 5000 }, { do: 'web.highlight', target: [{ re: 'SUMMARY\\.md', nth: 0 }, { re: 'SHA256SUMS', nth: 0 }, { re: '^Evidence pack filed', nth: 0 }], tag: 'Records, fingerprints, summary' }],
       signedOut: [{ do: 'gh.log', run: (x) => x.evRun.id, name: 'evidence-pack', from: '\\[\\+\\] evidence-packs/.*pim_activation_history\\.json', to: '\\[\\+\\] evidence-packs/.*manifest\\.json' }] },
     { id: 'n09-lock', piece: 9, say: S('The store is set to write-once. In the lab the lock stays in its trial setting, so the lab can be torn down. A hospital locks it for good. So an auditor can check it, instead of taking my word.'),
-      do: [{ do: 'web.open', url: EVIDENCE, settle: 9000 }, { do: 'web.highlight', target: { text: 'evidence', exact: true, row: true }, tag: 'Write once (trial lock: Unlocked)' }] },
+      do: [{ do: 'web.open', url: EVIDENCE, settle: 9000 }, { do: 'web.highlight', target: { text: 'evidence', exact: true, row: true }, tag: 'Write once (trial lock: Unlocked)' }],
+      previewStandIn: process.platform === 'win32',
+      standIn: [{ do: 'web.show', url: STOREEARLIER('04-write-once.png') }, banner('Earlier run: 2026-11-15')],
+      previewSay: S('The same earlier run. The store is set to write-once. In the lab the lock stays in its trial setting, so the lab can be torn down. A hospital locks it for good. So an auditor can check it, instead of taking my word.') },
 
     // ================================================================= N10
     // 2026-12-01: no lab guide in the clips. The title step left; the robots line moved to the owners page.
@@ -1149,5 +1175,40 @@ export function stepsV2(c) {
       do: [{ do: 'code.highlight', file: CONTAIN, line: lineOf(CONTAIN, /"Disable_user": \{/), endLine: lineOf(CONTAIN, /"Disable_user": \{/) + 4 }] },
     { id: 'n22-protected', piece: 22, say: S('The playbook refuses a protected account, such as an emergency account. It reports that to a person and changes nothing.'),
       do: [{ do: 'code.file', file: CONTAIN, line: lineOf(CONTAIN, /"Filter_protected_prefixes": \{/), endLine: lineOf(CONTAIN, /"Filter_protected_prefixes": \{/) + 10, highlight: true }] },
+
+    // ================================================================= N24
+    // Prove the alarms work (README chapter 24, 2026-12-01). Files only: the
+    // detection proof (lab/evidence/detection-proof/20261201T051529Z) and the
+    // fixed Kerberoasting rule. The order of the story is fixed: six rules never
+    // fired; five pass their tests and stay quiet on the real rows; one was
+    // broken on rows in the real log shape, then fixed; the fix is NOT deployed
+    // (the Azure subscription is disabled); no live alert is shown.
+    { id: 'n24-zero', piece: 24, say: S('Six of my Sentinel rules run, but they have never fired. Zero alerts proves nothing.'),
+      do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: KQLRM, line: lineOf(KQLRM, /^\| Legacy authentication attempts \| Y \| 0/), endLine: lineOf(KQLRM, /^\| Member added to a privileged group outside PIM \| Y \| 0/), highlight: true }] },
+    { id: 'n24-off', piece: 24, say: S('The Azure subscription is now disabled, so no new logs reach Sentinel. A live test is not possible.'),
+      do: [{ do: 'code.file', file: DP('tenant-state.json'), line: lineOf(DP('tenant-state.json'), /"azureSubscription"/), endLine: lineOf(DP('tenant-state.json'), /"dataIngestionStatus"/), highlight: true }] },
+    { id: 'n24-same', piece: 24, say: S('First, the rules in Sentinel are the same code as the files in the repo.'),
+      do: [{ do: 'code.file', file: DP('deployed-rule-match.json'), line: lineOf(DP('deployed-rule-match.json'), /"blocked-country-signin"/), endLine: lineOf(DP('deployed-rule-match.json'), /"equalAfterPlaceholderBlanking": true/), highlight: true }] },
+    { id: 'n24-cases', piece: 24, say: S('So I test the code: test events that must fire each rule, and look-alikes that must not.'),
+      do: [{ do: 'code.file', file: DCCASES, line: lineOf(DCCASES, /"id": "three-requests-one-row"/) - 1, endLine: lineOf(DCCASES, /"expectRows": 1/) + 1, highlight: true },
+        { do: 'code.highlight', file: DCCASES, line: lineOf(DCCASES, /"id": "second-dc-not-in-dchosts"/) - 1, endLine: lineOf(DCCASES, /"id": "older-than-lookback"/) - 2 }] },
+    { id: 'n24-run', piece: 24, say: S('The tests run on the real Log Analytics engine, read-only. All 66 pass.'),
+      do: [{ do: 'code.file', file: DP('harness-workspace/run.log'), line: lineOf(DP('harness-workspace/run.log'), /^RESULT PASS/), highlight: true }] },
+    { id: 'n24-dcsync', piece: 24, say: S('Then the real logs that are still kept: 66 replication requests by the domain controller itself. No alert.'),
+      do: [{ do: 'code.file', file: DP('dcsync-replication-request/real-data.json'), line: lineOf(DP('dcsync-replication-request/real-data.json'), /"inputEventsInRealData"/), endLine: lineOf(DP('dcsync-replication-request/real-data.json'), /"deployedQueryWidenedCount"/) + 3, highlight: true }] },
+    { id: 'n24-pim', piece: 24, say: S('26 real PIM activations added people to admin groups. No alert, because PIM made them.'),
+      do: [{ do: 'code.file', file: DP('pim-group-member-added-outside-pim/real-data.json'), line: lineOf(DP('pim-group-member-added-outside-pim/real-data.json'), /"realRowsThatNameAPrivilegedGroupId"/), endLine: lineOf(DP('pim-group-member-added-outside-pim/real-data.json'), /"Identity": "MS-PIM"/) + 1, highlight: true }] },
+    { id: 'n24-empty', piece: 24, say: S('But the Kerberoasting rule reads the Status column. In the real domain controller logs, it is empty in all 597 rows.'),
+      do: [{ do: 'code.file', file: DP('kerberoast-rc4-service-ticket/real-data.json'), line: lineOf(DP('kerberoast-rc4-service-ticket/real-data.json'), /"columnsOfReal4769Rows"/), endLine: lineOf(DP('kerberoast-rc4-service-ticket/real-data.json'), /"EncValues"/), highlight: true }] },
+    { id: 'n24-shape', piece: 24, say: S('I made test events in that real shape. The old rule misses both attacks. My first tests had filled that column.'),
+      do: [{ do: 'code.file', file: DP('kerberoast-rc4-service-ticket/real-shape-vs-current-rule/run.log'), line: 1, endLine: 6, highlight: true }] },
+    { id: 'n24-fix', piece: 24, say: S('The fix reads the value from the event text when the column is empty. The Splunk twin has the same fix.'),
+      do: [{ do: 'code.file', file: KRBKQL, line: lineOf(KRBKQL, /extend ServiceName +=\s*coalesce/), endLine: lineOf(KRBKQL, /extend IpAddress +=\s*coalesce/), highlight: true }, { do: 'pause', ms: 2000 },
+        { do: 'code.file', file: KRBSPL, line: lineOf(KRBSPL, /rex field=EventData "Name=\\"ServiceName/), endLine: lineOf(KRBSPL, /^\| eval ServiceName=if/), highlight: true }] },
+    { id: 'n24-pass', piece: 24, say: S('All 15 Kerberoasting tests now pass. The 597 real tickets still give no alert. The fix is not deployed: the subscription is off.'),
+      do: [{ do: 'code.file', file: FIXRM, line: lineOf(FIXRM, /^\| Run \| Tree \| Cases/), endLine: lineOf(FIXRM, /^- Kerberoasting after the fix/), highlight: true },
+        { do: 'code.highlight', file: FIXRM, line: lineOf(FIXRM, /^\| Rule \| With all filters/), endLine: lineOf(FIXRM, /^So the fixed rule reads the real rows/) }] },
+    { id: 'n24-sum', piece: 24, say: S('Five rules: proven on test events, quiet on real logs. One rule: broken on the real log shape, then fixed. No live alert was shown.'),
+      do: [{ do: 'code.file', file: KQLRM, line: lineOf(KQLRM, /^\| Rule \| Fires on its events\?/), endLine: lineOf(KQLRM, /^\| Member added to a privileged group outside PIM \| Synthetic/), highlight: true }] },
   ];
 }
