@@ -53,8 +53,11 @@ The rule cannot fire on the real DC01 data.
   [`all-cases-vs-candidate-fix/`](kerberoast-rc4-service-ticket/all-cases-vs-candidate-fix/)).
   On the real rows: it reads all 597 tickets, and gives 0 alerts (all are AES
   tickets for computer accounts).
-- The fix is **not** in `lab/kql` and is **not** deployed. To apply it,
-  change the rule, its SPL twin, and the harness cases in one PR.
+- Later the same day the fix went into the repo: the rule, its SPL twin,
+  and the 5 real-shape cases as permanent harness cases. It is **not**
+  deployed, because the Azure subscription is disabled. Full harness
+  totals before and after, and a check of the other DC01 rules for the
+  same defect (none has it): [`fix-in-repo/`](fix-in-repo/README.md).
 
 ## Other checks
 
@@ -75,8 +78,8 @@ The rule cannot fire on the real DC01 data.
 - **vm-dc01 was not started.** A disabled subscription is read-only. The
   harness and the real DC01 rows already in the workspace covered the two
   AD rules.
-- **Kerberoasting** can fire only after the candidate fix (or an equal fix)
-  is in the rule. Until then, a real roast on DC01 gives no alert.
+- **Kerberoasting**: the fix is in the repo, but Sentinel still runs the
+  old rule. Until the fix is deployed, a real roast on DC01 gives no alert.
 - **Scheduling, entity mapping and incidents** were not tested. The harness
   runs the query only.
 - The SPL twins did not run in this work.
