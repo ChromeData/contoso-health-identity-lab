@@ -91,13 +91,16 @@ function highlight(ed, line, endLine, ms) {
   setSoft(ed, [range(line, endLine)], ms);
 }
 // The owner's view (2026-11-06): no red/green diff, the finished file, and a
-// soft warm tint (plus a thin bar) on just the lines being talked about.
+// quiet mark on just the lines being talked about. Since 2026-12-01 the mark
+// is neutral (the owner: no orange): a barely visible grey tint and a thin
+// grey bar at the left, the same on dark and light themes.
+const QUIET = {
+  isWholeLine: true, backgroundColor: 'rgba(140,140,140,0.07)',
+  borderWidth: '0 0 0 2px', borderStyle: 'solid', borderColor: 'rgba(140,140,140,0.8)',
+  overviewRulerColor: 'rgba(140,140,140,0.5)', overviewRulerLane: vscode.OverviewRulerLane.Left,
+};
 function setSoft(ed, ranges, ms) {
-  if (!deco) deco = vscode.window.createTextEditorDecorationType({
-    isWholeLine: true, backgroundColor: 'rgba(255,214,102,0.14)',
-    borderWidth: '0 0 0 3px', borderStyle: 'solid', borderColor: 'rgba(240,170,40,0.75)',
-    overviewRulerColor: 'rgba(240,170,40,0.8)', overviewRulerLane: vscode.OverviewRulerLane.Full,
-  });
+  if (!deco) deco = vscode.window.createTextEditorDecorationType(QUIET);
   for (const e of vscode.window.visibleTextEditors) e.setDecorations(deco, []);
   ed.setDecorations(deco, ranges);
   clearTimeout(decoTimer);
@@ -120,7 +123,7 @@ async function cleanStage() {
 // only the stop id; the files and line ranges come from the local copy of
 // stops.json (readiness/lab-guide), so a link cannot name any other file.
 // Each file opens as its own tab (preview off) in ONE editor group, the key
-// lines get the same soft warm tint as the cockpit (no red/green), and the
+// lines get the same quiet grey mark as the cockpit (no red/green), and the
 // first file ends up focused. Ctrl+Alt+Cmd+] / [ step through the stop's files.
 const STOPS_FILE = path.join(DEMO_ROOT, 'readiness', 'lab-guide', 'stops.json');
 const LIVE_WS = path.join(DEMO_ROOT, 'contoso-demo.code-workspace');
@@ -477,11 +480,7 @@ function activate(ctx) {
   ctx.subscriptions.push(out, vscode.commands.registerCommand('cockpitBridge.status', () => {
     vscode.window.showInformationMessage(server ? `Cockpit bridge on (port ${server.address().port})` : 'Cockpit bridge off in this window (not a Contoso demo workspace)');
   }));
-  stopDeco = vscode.window.createTextEditorDecorationType({
-    isWholeLine: true, backgroundColor: 'rgba(255,214,102,0.14)',
-    borderWidth: '0 0 0 3px', borderStyle: 'solid', borderColor: 'rgba(240,170,40,0.75)',
-    overviewRulerColor: 'rgba(240,170,40,0.8)', overviewRulerLane: vscode.OverviewRulerLane.Full,
-  });
+  stopDeco = vscode.window.createTextEditorDecorationType(QUIET);
   stopBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   const fail = (e) => { out.appendLine(`${new Date().toISOString()} stop FAILED: ${e.message}`); vscode.window.showErrorMessage(`Lab stop: ${e.message}`); };
   ctx.subscriptions.push(stopDeco, stopBar,
