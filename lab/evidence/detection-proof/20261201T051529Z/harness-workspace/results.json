@@ -1,0 +1,1642 @@
+{
+ "what": "kusto-harness cases run on the Log Analytics query engine (loga-idlab), read-only, rows bound by let",
+ "notAScheduledRule": true,
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "result": "PASS",
+ "counts": {
+  "PASS": 66,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIPPED": 0
+ },
+ "rules": {
+  "kerberoast-rc4-service-ticket": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3",
+  "dcsync-replication-request": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+  "device-code-signin": "88635d815f7ca95162cf28f0acd5e9f4e88ac16fff031a755c94ab0f3f824586",
+  "legacy-auth": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+  "blocked-country-signin": "7ebdf6e71e752e5e0996cc262e5ad45c8a074cab949e14fba70530fed8c1213b",
+  "pim-group-member-added-outside-pim": "9388efe76b010928d910d818e2f81183142caebbacca1a5100903e96adab8cc5"
+ },
+ "caseFiles": {
+  "kerberoast-rc4-service-ticket": "c66a45cc5448bbe3ee8bdfd435a6320dea0b070e924cfac5118bb5a988e45155",
+  "dcsync-replication-request": "4259c801a9d0feafb5610fad84d713430d2e7356dcc5100e72ad33071a02f3dc",
+  "device-code-signin": "3b77ec8d9ebec2f44a055d3e38e1a5d9b65ebdb7ed55e95fd0e3016a87eb3565",
+  "legacy-auth": "73d358bdc9fb679dddd0ac57049dd4678ce98a8a040cef9d7cd88a48cd317f89",
+  "blocked-country-signin": "d247f40a8cc65e2a17846efa7336dc9cc8c47b606ad4315abf49915942dd1cc7",
+  "pim-group-member-added-outside-pim": "7bfb3a0843c207e8a9afcafa10fbc3842c0eb1e1e039b23c177e35e47d4d877e"
+ },
+ "cases": [
+  {
+   "id": "kerberoast-rc4-service-ticket/rc4-sweep-three-services",
+   "kind": "positive",
+   "label": "RC4 tickets for three user SPNs from one requester: a sweep, High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:36.475634Z",
+     "Severity": "High",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 3,
+     "Services": [
+      "svc-sql01",
+      "svc-iis-app",
+      "svc-backup"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 3,
+     "FirstSeen": "2026-12-01T05:01:36.475634Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/tier0-spn-single-ticket",
+   "kind": "positive",
+   "label": "One RC4 ticket for the Tier-0 SPN svc-legacy-da: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:38.696999Z",
+     "Severity": "High",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-legacy-da"
+     ],
+     "Tier0Roasted": true,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T05:01:38.696999Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/single-ordinary-spn",
+   "kind": "positive",
+   "label": "One RC4 ticket for an ordinary SPN: Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:39.829199Z",
+     "Severity": "Medium",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-sql01"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T05:01:39.829199Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/aes-sweep",
+   "kind": "negative",
+   "label": "The same three services with AES256 (0x12) tickets",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:positive-alice-gets-an-rc4-0x17-ticket-for-svc-sql01",
+   "kind": "positive",
+   "label": "positive: alice gets an RC4 (0x17) ticket for svc-sql01",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:51:45.080612Z",
+     "Severity": "Medium",
+     "Account": "alice",
+     "AccountDomain": "CORP.TEST.LOCAL",
+     "Host": "DC01",
+     "SourceIp": "10.0.1.20",
+     "SourceIps": [
+      "10.0.1.20"
+     ],
+     "ServiceCount": 1,
+     "Services": [
+      "svc-sql01"
+     ],
+     "Tier0Roasted": false,
+     "Tickets": 1,
+     "FirstSeen": "2026-12-01T04:51:45.080612Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-an-aes256-0x12-ticket",
+   "kind": "negative",
+   "label": "negative: an AES256 (0x12) ticket",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-rc4-for-a-computer-account-s-spn-file01-random-key",
+   "kind": "negative",
+   "label": "negative: RC4 for a computer account's SPN (FILE01$ - random key)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-krbtgt-ticket",
+   "kind": "negative",
+   "label": "negative: a krbtgt ticket",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-request-the-kdc-refused-status-0xe",
+   "kind": "negative",
+   "label": "negative: a request the KDC refused (Status 0xe)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "kerberoast-rc4-service-ticket/itdr:negative-a-computer-account-asking-ws01",
+   "kind": "negative",
+   "label": "negative: a computer account asking (WS01$)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/three-requests-one-row",
+   "kind": "positive",
+   "label": "Three replication requests by mallory in 30 min (secretsdump): one row, Requests 3, RightsUsed is the set of every GUID seen",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:11:54.126454Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 3,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:51:54.126454Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/filtered-set-right",
+   "kind": "positive",
+   "label": "DS-Replication-Get-Changes-In-Filtered-Set alone (89e95b76-...) is one of the three rights",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:55.18563Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "89e95b76-444d-4c62-991a-0facbeda640c"
+     ],
+     "FirstSeen": "2026-12-01T05:01:55.18563Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/upper-case-guid-mixed-case-account",
+   "kind": "positive",
+   "label": "The GUID logged in upper case and the account as 'Mallory': has_any is case-insensitive, Account is lower-cased",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:01:57.66529Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131F6AD-9C07-11D1-F79F-00C04FC2DCD2"
+     ],
+     "FirstSeen": "2026-12-01T05:01:57.66529Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/two-accounts-two-rows",
+   "kind": "positive",
+   "label": "mallory and tier0-admin-01 each request replication once: one row per account",
+   "status": "PASS",
+   "rowCount": 2,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:02:01.13018Z",
+     "Severity": "High",
+     "Account": "tier0-admin-01",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1105",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T05:02:01.13018Z"
+    },
+    {
+     "TimeGenerated": "2026-12-01T05:02:01.13018Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T05:02:01.13018Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/empty-properties",
+   "kind": "negative",
+   "label": "A 4662 with AccessMask 0x100 but an empty Properties field names no right",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/second-dc-not-in-dchosts",
+   "kind": "negative",
+   "label": "The same request logged by DC02, which DcHosts does not list (the rule watches DC01 only)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/older-than-lookback",
+   "kind": "negative",
+   "label": "A replication request 2 h ago is outside the 1 h look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:positive-mallory-uses-ds-replication-get-changes-all-on-the-domain",
+   "kind": "positive",
+   "label": "positive: mallory uses DS-Replication-Get-Changes-All on the domain",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:05.387457Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:52:05.387457Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:positive-both-replication-rights-in-one-request",
+   "kind": "positive",
+   "label": "positive: both replication rights in one request",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:06.324728Z",
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ],
+     "FirstSeen": "2026-12-01T04:52:06.324728Z"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-dc-to-dc-replication-by-the-dc-s-machine-account",
+   "kind": "negative",
+   "label": "negative: DC-to-DC replication by the DC's machine account",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-a-property-read-accessmask-0x10-not-a-control-access-right",
+   "kind": "negative",
+   "label": "negative: a property READ (AccessMask 0x10), not a control-access right",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "dcsync-replication-request/itdr:negative-a-different-control-access-right-reset-password",
+   "kind": "negative",
+   "label": "negative: a different control-access right (Reset Password)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/device-code-success-standard-user",
+   "kind": "positive",
+   "label": "A device-code grant that issued tokens to an ordinary user: Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:13.292031Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:13.292031Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/tier0-admin-by-name",
+   "kind": "positive",
+   "label": "tier0-admin-01 completes a device-code sign-in: High by the naming fallback",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:14.46018Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "tier0-admin-01@contosohealthlab.onmicrosoft.com",
+     "UserId": "55555555-5555-5555-5555-555555555555",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": true,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:14.46018Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/privileged-by-rendered-id",
+   "kind": "positive",
+   "label": "Helen (HR-named) is privileged by object id once PrivilegedUserIds is rendered: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:15.409004Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "helen.carter@contosohealthlab.onmicrosoft.com",
+     "UserId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": true,
+     "PrivilegedById": true,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:15.409004Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/medium-risk-success",
+   "kind": "positive",
+   "label": "A medium-risk device-code sign-in that succeeded: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:16.476329Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "medium",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:16.476329Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/blocked-by-ca010",
+   "kind": "positive",
+   "label": "CA010 blocks the device-code grant: still a row, Low",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:18.360219Z",
+     "Severity": "Low",
+     "Outcome": "Blocked by CA",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 0,
+     "CaBlocks": 1,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "53003"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:18.360219Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/token-from-device-code-session",
+   "kind": "positive",
+   "label": "A non-interactive token from a device-code session (string LocationDetails / CA list)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:12:19.412624Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "token from a device-code session",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.81",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "non-interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:12:19.412624Z",
+     "CorrelationIds": [
+      "44444444-4444-4444-4444-444444444444"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/report-only-would-block",
+   "kind": "positive",
+   "label": "CA010 in report-only logged reportOnlyFailure but let the sign-in through",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:20.448166Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 1,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:20.448166Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/upn-case-folded",
+   "kind": "positive",
+   "label": "Mixed-case UPN is lower-cased before grouping",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:21.750819Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:21.750819Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/ordinary-browser-and-refresh",
+   "kind": "negative",
+   "label": "An oAuth2 browser sign-in and an ordinary refresh-token sign-in",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/older-than-lookback",
+   "kind": "negative",
+   "label": "A device-code success 2 h ago",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/imap-success",
+   "kind": "positive",
+   "label": "An IMAP4 sign-in that succeeded: CA003 is not holding",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 1,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.160"
+     ],
+     "Clients": [
+      "IMAP4"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/activesync-blocked-noninteractive",
+   "kind": "positive",
+   "label": "An Exchange ActiveSync attempt in the non-interactive table, blocked by CA003 (still reported)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 0,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.161"
+     ],
+     "Clients": [
+      "Exchange ActiveSync"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": false
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/case-insensitive-client",
+   "kind": "positive",
+   "label": "ClientAppUsed matched case-insensitively (in~)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 0,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.160"
+     ],
+     "Clients": [
+      "pop3"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": false
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/modern-clients",
+   "kind": "negative",
+   "label": "Browser and modern desktop / mobile clients",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/older-than-lookback",
+   "kind": "negative",
+   "label": "An IMAP4 success 2 days ago is outside the 1 day look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/success-from-block-list-is-ca-gap",
+   "kind": "positive",
+   "label": "A SUCCESSFUL sign-in from KP that CA004 did not block",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:33.971087Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "KP",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "SUCCEEDED - CA gap",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/blocked-by-ca",
+   "kind": "positive",
+   "label": "CA004 blocks a sign-in from IR (still a row, Outcome Blocked by CA)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:37.209063Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "IR",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Blocked by CA",
+     "Blocked": true,
+     "ConditionalAccessStatus": "failure",
+     "BlockingPolicies": [
+      "CA004 - Block high-risk countries"
+     ],
+     "ResultType": "53003",
+     "ResultDescription": "Access has been blocked by Conditional Access policies.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/watch-list-success",
+   "kind": "positive",
+   "label": "A successful sign-in from RU (watch list, CA does not block)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:38.462789Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "RU",
+     "ListType": "watch",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Succeeded - watch list",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/first-factor-failure-empty-ca-list",
+   "kind": "positive",
+   "label": "A wrong password from SY: CA never ran and ConditionalAccessPolicies is []",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:39.752331Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "SY",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Failed first factor - CA not reached",
+     "Blocked": false,
+     "ConditionalAccessStatus": "notApplied",
+     "BlockingPolicies": [],
+     "ResultType": "50126",
+     "ResultDescription": "Invalid username or password or Invalid on-premise username or password.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/other-failure-needs-review",
+   "kind": "positive",
+   "label": "An MFA interrupt (50074) from CN: the password may be valid",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:42.734225Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "CN",
+     "ListType": "watch",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "Other failure - review (password may be valid)",
+     "Blocked": false,
+     "ConditionalAccessStatus": "notApplied",
+     "BlockingPolicies": [],
+     "ResultType": "50074",
+     "ResultDescription": "Strong Authentication is required.",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/country-from-location-fallback",
+   "kind": "positive",
+   "label": "LocationDetails has no countryOrRegion: the Location column (CU) decides",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:44.5326Z",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserDisplayName": "Dana Okafor",
+     "Country": "CU",
+     "ListType": "block",
+     "IPAddress": "203.0.113.150",
+     "AppDisplayName": "Office 365 Exchange Online",
+     "Outcome": "SUCCEEDED - CA gap",
+     "Blocked": false,
+     "ConditionalAccessStatus": "success",
+     "BlockingPolicies": [],
+     "ResultType": "0",
+     "ResultDescription": "",
+     "RiskLevelDuringSignIn": "none"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/domestic-sign-in",
+   "kind": "negative",
+   "label": "A US sign-in is on neither list",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "blocked-country-signin/older-than-lookback",
+   "kind": "negative",
+   "label": "A KP success 2 h ago is outside the 1 h look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/direct-add-to-break-glass-admins",
+   "kind": "positive",
+   "label": "Tomas adds Lena to Break-Glass-Admins with a direct Core Directory 'Add member to group' (group named only in the member's Group.ObjectID / Group.DisplayName properties): Direct, break-glass, High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:53.629818Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "Break-Glass-Admins",
+     "GroupId": "33333333-3333-3333-3333-333333333333",
+     "IsBreakGlassGroup": true,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/pim-tier-group-by-name-and-renamed-group-by-rendered-id",
+   "kind": "positive",
+   "label": "Two direct adds with the group as a target of type Group: PIM-Tier0-Global-Admins is caught by its name prefix; a role-holding group renamed Ops-Helpers is still caught by the rendered PrivilegedGroupIds (a service principal member)",
+   "status": "PASS",
+   "rowCount": 2,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:54.664078Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "Ops-Helpers",
+     "GroupId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+     "IsBreakGlassGroup": false,
+     "MemberType": "ServicePrincipal",
+     "MemberName": "Clinical Portal",
+     "MemberId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    },
+    {
+     "TimeGenerated": "2026-12-01T05:02:54.664078Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "PIM-Tier0-Global-Admins",
+     "GroupId": "44444444-4444-4444-4444-444444444444",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/pim-for-groups-active-membership-permanent-and-timebound",
+   "kind": "positive",
+   "label": "ACTIVE PIM-for-Groups memberships made in the PIM blade (logged by PIM, Identity MS-PIM): permanent on Privileged-IAM-Admins is High, time-bound on PIM-Tier0-Global-Admins expires and is Medium",
+   "status": "PASS",
+   "rowCount": 2,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:56.809179Z",
+     "Severity": "Medium",
+     "AssignmentPath": "PimTimeboundActive",
+     "GroupName": "PIM-Tier0-Global-Admins",
+     "GroupId": "44444444-4444-4444-4444-444444444444",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to role in PIM completed (timebound)",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    },
+    {
+     "TimeGenerated": "2026-12-01T05:02:56.809179Z",
+     "Severity": "High",
+     "AssignmentPath": "PimPermanentActive",
+     "GroupName": "Privileged-IAM-Admins",
+     "GroupId": "55555555-5555-5555-5555-555555555555",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to role in PIM completed (permanent)",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/iac-by-id-medium-except-break-glass",
+   "kind": "positive",
+   "label": "The CI apply identity, matched by its rendered servicePrincipalId: adding Lena to Privileged-IAM-Admins is Medium (IsIac), adding her to Break-Glass-Admins is High even for IaC",
+   "status": "PASS",
+   "rowCount": 2,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:57.862222Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "Break-Glass-Admins",
+     "GroupId": "33333333-3333-3333-3333-333333333333",
+     "IsBreakGlassGroup": true,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "gh-oidc-entra-apply (write)",
+     "ActorUpn": "",
+     "ActorObjectId": "",
+     "ActorApp": "gh-oidc-entra-apply (write)",
+     "ActorSpId": "88888888-8888-8888-8888-888888888888",
+     "ActorIp": "",
+     "IsIac": true,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    },
+    {
+     "TimeGenerated": "2026-12-01T05:02:57.862222Z",
+     "Severity": "Medium",
+     "AssignmentPath": "Direct",
+     "GroupName": "Privileged-IAM-Admins",
+     "GroupId": "55555555-5555-5555-5555-555555555555",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "gh-oidc-entra-apply (write)",
+     "ActorUpn": "",
+     "ActorObjectId": "",
+     "ActorApp": "gh-oidc-entra-apply (write)",
+     "ActorSpId": "88888888-8888-8888-8888-888888888888",
+     "ActorIp": "",
+     "IsIac": true,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/azure-pim-group-eligible-member-medium",
+   "kind": "positive",
+   "label": "A direct add to PIM-Azure-RG-Contributors is that group's intended path (it is only ELIGIBLE for the Azure role): AzurePimEligibleMember, Medium, never silent",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:52:58.891476Z",
+     "Severity": "Medium",
+     "AssignmentPath": "AzurePimEligibleMember",
+     "GroupName": "PIM-Azure-RG-Contributors",
+     "GroupId": "66666666-6666-6666-6666-666666666666",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "lena.fischer@contosohealthlab.onmicrosoft.com",
+     "MemberId": "22222222-2222-2222-2222-222222222222",
+     "Actor": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "tomas.herrera@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.50",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/ms-pim-write-eligible-and-activation-are-not-standing",
+   "kind": "negative",
+   "label": "The PIM service's own 'Add member to group' (Identity MS-PIM), an ELIGIBLE PIM-for-Groups membership, and a PIM-for-Groups ACTIVATION (pim-activation's rule) are none of them a standing membership",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/ordinary-group-add",
+   "kind": "negative",
+   "label": "An add to Clinical-Nurses, a group that holds no role and is on no list, is not this rule (a direct add and a permanent PIM-for-Groups membership)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/older-than-lookback",
+   "kind": "negative",
+   "label": "A direct add to Break-Glass-Admins 2 h ago is outside the 1 h look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:positive-direct-add-to-break-glass-admins-standalone-matched-by-name",
+   "kind": "positive",
+   "label": "positive: direct add to Break-Glass-Admins (standalone: matched by name)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:05.651021Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "Break-Glass-Admins",
+     "GroupId": "99999999-9999-9999-9999-999999999999",
+     "IsBreakGlassGroup": true,
+     "MemberType": "User",
+     "MemberName": "mallory.alt@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:positive-the-group-renamed-away-from-break-glass-admins-is-still-caugh",
+   "kind": "positive",
+   "label": "positive: the group renamed away from Break-Glass-Admins is still caught by its rendered object id",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:06.691109Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "BG-Archive",
+     "GroupId": "99999999-9999-9999-9999-999999999999",
+     "IsBreakGlassGroup": true,
+     "MemberType": "User",
+     "MemberName": "mallory.alt@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:contrast-even-the-ci-apply-identity-matched-by-id-is-high-on-break-gla",
+   "kind": "positive",
+   "label": "contrast: even the CI apply identity (matched by id) is High on Break-Glass-Admins",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:09.978338Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "Break-Glass-Admins",
+     "GroupId": "99999999-9999-9999-9999-999999999999",
+     "IsBreakGlassGroup": true,
+     "MemberType": "User",
+     "MemberName": "mallory.alt@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "gh-oidc-entra-apply (write)",
+     "ActorUpn": "",
+     "ActorObjectId": "",
+     "ActorApp": "gh-oidc-entra-apply (write)",
+     "ActorSpId": "44444444-4444-4444-4444-444444444444",
+     "ActorIp": "",
+     "IsIac": true,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:contrast-a-direct-add-to-pim-tier0-global-admins-role-holding-is-high",
+   "kind": "positive",
+   "label": "contrast: a direct add to PIM-Tier0-Global-Admins (role-holding) is High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:11.135958Z",
+     "Severity": "High",
+     "AssignmentPath": "Direct",
+     "GroupName": "PIM-Tier0-Global-Admins",
+     "GroupId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "mallory.alt@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:contrast-a-direct-add-to-the-azure-pim-group-is-its-intended-path-azur",
+   "kind": "positive",
+   "label": "contrast: a direct add to the Azure PIM group is its intended path - AzurePimEligibleMember, Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:13.028326Z",
+     "Severity": "Medium",
+     "AssignmentPath": "AzurePimEligibleMember",
+     "GroupName": "PIM-Azure-RG-Contributors",
+     "GroupId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "mallory.alt@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to group",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:negative-an-add-to-an-ordinary-group-clinical-nurses",
+   "kind": "negative",
+   "label": "negative: an add to an ordinary group (Clinical-Nurses)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:negative-the-same-add-written-by-ms-pim-a-pim-for-groups-activation",
+   "kind": "negative",
+   "label": "negative: the same add written by MS-PIM (a PIM-for-Groups activation)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:positive-permanent-active-membership-of-pim-tier0-global-admins-standa",
+   "kind": "positive",
+   "label": "positive: permanent ACTIVE membership of PIM-Tier0-Global-Admins (standalone: matched by name prefix)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:17.554287Z",
+     "Severity": "High",
+     "AssignmentPath": "PimPermanentActive",
+     "GroupName": "PIM-Tier0-Global-Admins",
+     "GroupId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "marcus.bello@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to role in PIM completed (permanent)",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:positive-a-renamed-role-holding-group-is-still-caught-by-the-rendered-",
+   "kind": "positive",
+   "label": "positive: a renamed role-holding group is still caught by the rendered PrivilegedGroupIds",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:18.738053Z",
+     "Severity": "High",
+     "AssignmentPath": "PimPermanentActive",
+     "GroupName": "Ops-Helpers",
+     "GroupId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "marcus.bello@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to role in PIM completed (permanent)",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:contrast-a-time-bound-active-membership-is-medium",
+   "kind": "positive",
+   "label": "contrast: a time-bound active membership is Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T04:53:19.752086Z",
+     "Severity": "Medium",
+     "AssignmentPath": "PimTimeboundActive",
+     "GroupName": "PIM-Tier0-Global-Admins",
+     "GroupId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+     "IsBreakGlassGroup": false,
+     "MemberType": "User",
+     "MemberName": "marcus.bello@contosohealthlab.onmicrosoft.com",
+     "MemberId": "88888888-8888-8888-8888-888888888888",
+     "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorUpn": "mallory.admin@contosohealthlab.onmicrosoft.com",
+     "ActorObjectId": "11111111-1111-1111-1111-111111111111",
+     "ActorApp": "",
+     "ActorSpId": "",
+     "ActorIp": "203.0.113.10",
+     "IsIac": false,
+     "IacNameSpoof": false,
+     "OperationName": "Add member to role in PIM completed (timebound)",
+     "CorrelationId": ""
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:negative-an-eligible-pim-for-groups-membership-grants-nothing-until-ac",
+   "kind": "negative",
+   "label": "negative: an ELIGIBLE PIM-for-Groups membership grants nothing until activated",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:negative-a-pim-for-groups-activation-is-pim-activation-kql",
+   "kind": "negative",
+   "label": "negative: a PIM-for-Groups ACTIVATION is pim-activation.kql",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "pim-group-member-added-outside-pim/itdr:negative-a-pim-governed-group-that-holds-no-privileged-role-not-on-any",
+   "kind": "negative",
+   "label": "negative: a PIM-governed group that holds no privileged role (not on any list)",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}

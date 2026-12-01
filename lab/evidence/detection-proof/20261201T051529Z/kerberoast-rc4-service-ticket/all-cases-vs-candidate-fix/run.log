@@ -1,0 +1,16 @@
+PASS  kerberoast-rc4-service-ticket/rc4-sweep-three-services
+PASS  kerberoast-rc4-service-ticket/tier0-spn-single-ticket
+PASS  kerberoast-rc4-service-ticket/single-ordinary-spn
+PASS  kerberoast-rc4-service-ticket/aes-sweep
+PASS  kerberoast-rc4-service-ticket/itdr:positive-alice-gets-an-rc4-0x17-ticket-for-svc-sql01
+PASS  kerberoast-rc4-service-ticket/itdr:negative-an-aes256-0x12-ticket
+PASS  kerberoast-rc4-service-ticket/itdr:negative-rc4-for-a-computer-account-s-spn-file01-random-key
+PASS  kerberoast-rc4-service-ticket/itdr:negative-a-krbtgt-ticket
+PASS  kerberoast-rc4-service-ticket/itdr:negative-a-request-the-kdc-refused-status-0xe
+PASS  kerberoast-rc4-service-ticket/itdr:negative-a-computer-account-asking-ws01
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-one-user-spn
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-sweep-three-services
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-aes-machine-account
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-computer-account-spn
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-refused
+RESULT PASS {'PASS': 15, 'FAIL': 0, 'ERROR': 0, 'SKIPPED': 0}

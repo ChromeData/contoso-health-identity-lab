@@ -1,0 +1,27 @@
+{
+ "what": "Real DC01 4769 rows still in loga-idlab (597), read-only, look-back set to 31 days, counts only. oldRule = lab/kql at 77aeaff; fixedRule = lab/kql at 023a72e. Open = the RC4, computer-account and krbtgt filters taken out.",
+ "oldRule": [
+  {
+   "Rows": 0,
+   "Tickets": 0
+  }
+ ],
+ "fixedRule": [
+  {
+   "Rows": 0,
+   "Tickets": 0
+  }
+ ],
+ "oldRuleOpen": [
+  {
+   "Rows": 0,
+   "Tickets": 0
+  }
+ ],
+ "fixedRuleOpen": [
+  {
+   "Rows": 10,
+   "Tickets": 597
+  }
+ ]
+}

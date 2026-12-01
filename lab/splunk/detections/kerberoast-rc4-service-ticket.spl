@@ -19,6 +19,12 @@ index=entra sourcetype="azure:loganalytics:securityevent" EventID=4769 earliest=
 ```   set_intersect(Services, Tier0Spn)     -> mvfind on the values() list     ```
 ```   TicketEncryptionType is not a SecurityEvent column (Microsoft Learn):    ```
 ```   KQL extract() from EventData  -> rex field=EventData                     ```
+```   KQL coalesce(col, extract())  -> if(len(col)>0, col, rex value)          ```
+```                                                                            ```
+``` FIXED 2026-12-01 (same as the KQL twin): real DC01 4769 rows have the    ```
+``` columns ServiceName, Status, TargetUserName, IpAddress EMPTY; the values ```
+``` are in EventData only. The old search could not match a real row. It    ```
+``` now reads EventData when a column is empty.                             ```
 ```                                                                            ```
 ``` SCHEDULE: PT5M / PT1H, severity from the Severity column, throttled 1 h    ```
 ``` per Account + Severity.                                                    ```
@@ -45,6 +51,11 @@ index=entra sourcetype="azure:loganalytics:securityevent" EventID=4769 earliest=
 | where EventID==4769
 | eval Host=upper(mvindex(split(coalesce(Computer, ""), "."), 0))
 | rex field=EventData "Name=\"TicketEncryptionType\">(?<TicketEncryptionType>[^<]+)<"
+| rex field=EventData "Name=\"ServiceName\">(?<EvServiceName>[^<]+)<"
+| rex field=EventData "Name=\"Status\">(?<EvStatus>[^<]+)<"
+| rex field=EventData "Name=\"TargetUserName\">(?<EvTargetUserName>[^<]+)<"
+| rex field=EventData "Name=\"IpAddress\">(?<EvIpAddress>[^<]+)<"
+| eval ServiceName=if(len(ServiceName)>0, ServiceName, EvServiceName), Status=if(len(Status)>0, Status, EvStatus), TargetUserName=if(len(TargetUserName)>0, TargetUserName, EvTargetUserName), IpAddress=if(len(IpAddress)>0, IpAddress, EvIpAddress)
 | where in(Host, "DC01") AND lower(coalesce(TicketEncryptionType, ""))=="0x17" AND lower(coalesce(Status, ""))=="0x0"
 | eval Service=lower(ServiceName)
 | where NOT match(coalesce(Service, ""), "[$]$") AND NOT match(coalesce(Service, ""), "^krbtgt")

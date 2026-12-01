@@ -1,0 +1,181 @@
+{
+ "rule": "legacy-auth",
+ "ruleFileSha256": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+ "what": "The harness cases for this rule as the harness loads them (defaults merged), from lab/monitoring/kusto-harness/cases/legacy-auth.json and lab/scripts/monitoring/tests/fixtures/itdr-cases.json. Synthetic rows. 'ago:30m' style times resolve just before each query.",
+ "cases": [
+  {
+   "rule": "legacy-auth",
+   "id": "legacy-auth/imap-success",
+   "label": "An IMAP4 sign-in that succeeded: CA003 is not holding",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\legacy-auth.json",
+   "origin": "hand",
+   "tables": {
+    "SigninLogs": [
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.160",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:20m",
+      "ClientAppUsed": "IMAP4",
+      "ResultType": "0"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Attempts": 1,
+     "Successes": 1,
+     "StillSucceeding": true,
+     "Clients": [
+      "IMAP4"
+     ],
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "legacy-auth",
+   "id": "legacy-auth/activesync-blocked-noninteractive",
+   "label": "An Exchange ActiveSync attempt in the non-interactive table, blocked by CA003 (still reported)",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\legacy-auth.json",
+   "origin": "hand",
+   "tables": {
+    "AADNonInteractiveUserSignInLogs": [
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.161",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:20m",
+      "ClientAppUsed": "Exchange ActiveSync",
+      "ResultType": "53003"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Attempts": 1,
+     "Successes": 0,
+     "StillSucceeding": false,
+     "IPs": [
+      "203.0.113.161"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "legacy-auth",
+   "id": "legacy-auth/case-insensitive-client",
+   "label": "ClientAppUsed matched case-insensitively (in~)",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\legacy-auth.json",
+   "origin": "hand",
+   "tables": {
+    "SigninLogs": [
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.160",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:20m",
+      "ClientAppUsed": "pop3",
+      "ResultType": "50126"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Attempts": 1,
+     "Successes": 0
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "legacy-auth",
+   "id": "legacy-auth/modern-clients",
+   "label": "Browser and modern desktop / mobile clients",
+   "kind": "negative",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\legacy-auth.json",
+   "origin": "hand",
+   "tables": {
+    "SigninLogs": [
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.160",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:20m",
+      "ClientAppUsed": "Browser",
+      "ResultType": "0"
+     },
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.160",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:20m",
+      "ClientAppUsed": "Mobile Apps and Desktop clients",
+      "ResultType": "0"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "legacy-auth",
+   "id": "legacy-auth/older-than-lookback",
+   "label": "An IMAP4 success 2 days ago is outside the 1 day look-back",
+   "kind": "negative",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\legacy-auth.json",
+   "origin": "hand",
+   "tables": {
+    "SigninLogs": [
+     {
+      "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+      "IPAddress": "203.0.113.160",
+      "AppDisplayName": "Office 365 Exchange Online",
+      "TimeGenerated": "ago:2d",
+      "ClientAppUsed": "IMAP4",
+      "ResultType": "0"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  }
+ ]
+}

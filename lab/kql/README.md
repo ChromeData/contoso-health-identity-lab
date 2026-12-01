@@ -60,6 +60,52 @@ So: 24 written, 17 running (16 scheduled, 1 NRT) plus Fusion, 11 seen firing
 on real tenant events. Drill and test rules (`Contoso DRILL`, `Contoso TEST`)
 are temporary and not counted.
 
+### The six rules with 0 alerts: new status (2026-12-01 UTC)
+
+The table above is the 2026-11-07 read, and it stays as it was. On
+2026-12-01 the six rules with 0 alerts were checked again. Record:
+[`../evidence/detection-proof/20261201T051529Z/`](../evidence/detection-proof/20261201T051529Z/README.md).
+
+**State of the pipeline.** The Azure subscription is Disabled. loga-idlab
+takes no data since 2026-11-26 (`SubscriptionSuspended`). The six rules
+still exist in Sentinel and are enabled, but they get no new rows. Each
+deployed query is equal to its file here. In the 30 days of retention, the
+six rules have 0 alerts. No live test was possible.
+
+| Rule | Fires on its events? | Quiet on benign events? | Status |
+|---|---|---|---|
+| Kerberoasting (RC4 service tickets) | Synthetic rows: yes (4/4) only when the columns are filled. Rows in the real DC01 shape: **no (0/2)** | Synthetic: yes (6/6). Real rows: 597 AES tickets, 0 rows | **DEFECT.** Real 4769 rows have `ServiceName`, `Status`, `TargetUserName`, `IpAddress` empty; the values are in `EventData` only. The old rule cannot fire on real data. **FIXED in the repo, NOT deployed** (see below) |
+| DCSync (replication by a non-DC account) | Synthetic rows: yes (6/6) | Synthetic: yes (6/6). Real rows: 66 replication requests by the DC's own account, 0 rows | Logic proven on synthetic rows; benign case proven on real rows |
+| Device-code flow sign-in | Synthetic rows: yes (8/8) | Synthetic: yes (2/2). Real rows: 30,921 sign-ins, none device code, 0 rows | Logic proven on synthetic rows |
+| Legacy authentication attempts | Synthetic rows: yes (3/3) | Synthetic: yes (2/2). Real rows: 30,921 sign-ins, no legacy client, 0 rows | Logic proven on synthetic rows |
+| Sign-in from a blocked / watched country | Synthetic rows: yes (6/6) | Synthetic: yes (2/2). Real rows: 5,088 sign-ins, 0 rows | Logic proven on synthetic rows |
+| Member added to a privileged group outside PIM | Synthetic rows: yes (13/13) | Synthetic: yes (8/8). Real rows: 106 direct adds to ordinary groups and 26 PIM activations into privileged groups, 0 rows | Logic proven on synthetic rows; benign case proven on real rows |
+
+"Synthetic rows" = harness cases on the Log Analytics query engine
+(`run-on-workspace.py`, read-only, PASS 66/66). "Real rows" = the deployed
+query, read-only, look-back set to 31 days, over the real lab rows still in
+the workspace. No rule fired on a live event in the tenant. No incident was
+made. vm-dc01 was not started.
+
+**Kerberoasting fix (same day).** `kerberoast-rc4-service-ticket.kql` and
+its SPL twin now read each column, and read `EventData` when the column is
+empty. The 5 real-shape cases are now permanent harness cases. Tested:
+
+- on synthetic rows in the real DC01 shape: the old rule misses both attack
+  cases; the fixed rule passes all 15 Kerberoasting cases;
+- on the 597 real tickets still in the workspace: the fixed rule reads all
+  of them and gives 0 alerts (all are AES tickets for computer accounts);
+- full harness, all 29 rules: before 334 PASS, 1 FAIL, 16 SKIPPED (351);
+  after 339 PASS, 1 FAIL, 16 SKIPPED (356). The FAIL and the SKIPPED cases
+  are the same in both runs and are limits of the workspace path (the FAIL
+  case needs an empty watchlist, and the real one has a row).
+
+The fix is **NOT deployed**: the Azure subscription is disabled, so no apply
+can run, and Sentinel still has the old rule. The other four DC01 rules were
+checked for the same defect on the real rows: their columns are filled, so
+they are not affected. Record:
+[`fix-in-repo/`](../evidence/detection-proof/20261201T051529Z/fix-in-repo/README.md).
+
 What has run offline (on 2026-10-20, unless marked otherwise):
 
 - `modules/monitoring`'s mocked `terraform test` (32 runs) checks that every
