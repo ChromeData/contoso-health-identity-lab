@@ -20,6 +20,7 @@ pull requests.
 | 8 | 2026-11-05 | The admin robot could escape its own AWS guardrails |
 | 9 | 2026-11-05 | Two checks that could pass without checking |
 | 10 | 2026-11-05 | The audit evidence pack was one record short, and a KPI never counted the leaver |
+| 11 | 2026-12-01 | The Kerberoasting rule passed every test and could never fire |
 
 ---
 
@@ -286,6 +287,35 @@ permission, and prefer a different read path over a write permission.
 
 **Evidence.** #120, #129, #139; E72 (the leaver now measures 2.7 minutes
 from HR to Entra disable).
+
+---
+
+## 11. The Kerberoasting rule passed every test and could never fire
+
+**What happened.** Six Sentinel rules had 0 alerts. One of them, the
+Kerberoasting rule, could not fire on the real logs at all. Its 10 harness
+cases had passed since 2026-10-21.
+
+**How I found it.** On 2026-12-01 I read the real DC01 rows that were still
+in the workspace (counts only). There were 597 real 4769 events (service
+tickets). In all 597, the columns `ServiceName`, `Status`, `TargetUserName`
+and `IpAddress` were empty. The values were only in the `EventData` text.
+
+**Root cause.** The rule filtered on `Status =~ "0x0"`, so every real row
+dropped out. The test rows put values in those columns, so the tests passed.
+I wrote the test rows from the table reference, not from a real row.
+
+**Fix.** The rule and its SPL twin read each column, and read `EventData`
+when the column is empty. The fix is in the repo but NOT deployed: the Azure
+subscription is disabled since the trials ended.
+
+**Control added.** Five harness cases in the real shape (empty columns,
+values in `EventData`). Against the old rule, the two attack cases fail.
+The other DC01 rules were checked the same way: their columns are filled in
+the real rows. The lesson: write at least one test row from a real row of
+the log, not from the documentation.
+
+**Evidence.** [`lab/evidence/detection-proof/20261201T051529Z/`](../evidence/detection-proof/20261201T051529Z/README.md).
 
 ---
 
