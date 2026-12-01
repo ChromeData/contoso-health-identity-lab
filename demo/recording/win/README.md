@@ -137,6 +137,7 @@ If the role is active already, a session writes no new row, and the search shows
 - The private window signs in one lab person (part N05: `adm-raj.patel`, with the passkey). It shows the page. It does not activate a role.
 - Steps that need a live check of the lab (`require`) are not checked.
 - The clip shows no browser tabs and no address bar. A hidden browser has none.
+- A captured screen fills the picture. A Mac capture loses its menu bar and browser bars, and its old orange labels become grey.
 - The check results in `tour/out` come from the last run of `tools/tour-extra-checks.sh` on the Mac. That script does not run on Windows.
 - The browser profile can have only one user at a time. To record while the profile is in use, add `--profile <other folder>`. The other profile has no GitHub sign-in.
 

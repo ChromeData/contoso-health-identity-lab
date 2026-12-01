@@ -67,8 +67,8 @@ const CARD_FILE = path.join(ROOT, 'ui', 'card.html');
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4',
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
 const MAP_PAGES = { '/map': 'lab-map.html' };
-// The lab guide (guide/index.html): the plain document the clips show between
-// the live screens. It took the place of the lab map and the setup map.
+// The lab guide (guide/index.html): a plain document. It took the place of the
+// lab map and the setup map. Since 2026-12-01 only N00 and N17's close show it.
 const GUIDE_FILES = { '/guide': ['index.html', '.html'], '/guide/guide-data.js': ['guide-data.js', '.js'] };
 const under = (file, dir) => lower(path.resolve(file)).toLowerCase().startsWith(lower(path.resolve(dir)).toLowerCase() + path.sep);
 function toLocal(u) {
@@ -347,7 +347,9 @@ const FILL_STILL = async ({ anchor }) => {
   const src = document.createElement('canvas'); src.width = W; src.height = H;
   const sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(img, 0, 0);
   const p = sg.getImageData(5, 100, 1, 1).data;
-  const mac = W === 1920 && H === 1242 && Math.abs(p[0] - 61) + Math.abs(p[1] - 61) + Math.abs(p[2] - 61) < 12;
+  // Chrome's dark toolbar under the menu bar: a neutral grey (61 in the file, about 50 once the
+  // browser applies the capture's colour profile).
+  const mac = W === 1920 && H === 1242 && p[0] >= 38 && p[0] <= 72 && Math.abs(p[0] - p[1]) < 6 && Math.abs(p[1] - p[2]) < 6;
   const top = mac ? 136 : 0, R = 16 / 9;
   let sx = 0, sy = top, sw = W, sh = H - top;
   if (sw / sh > R) { const w = Math.round(sh * R); sx = Math.round((sw - w) / 2); sw = w; }
@@ -399,7 +401,8 @@ const FILL_VIDEO = async ({ at, anchor }) => {
 const WRITE = new Set(['cloudsync.restart', 'pod', 'code.type', 'code.save', 'code.commit', 'code.push', 'gh.createPr', 'gh.merge', 'gh.closePr', 'gh.runWorkflow', 'tap.signin', 'staff.signin',
   'drill.ensure', 'preview.approve', 'preview.contain', 'preview.secondCheck', 'identity.signin', 'pim.deactivate', 'hr.hire', 'hr.leave']);
 const CLICKY = new Set(['web.click', 'web.type', 'private.click', 'private.type']);
-const NAV = new Set(['identity.signin', 'private.open', 'code.stop', 'code.check', 'web.open', 'activate', 'find', 'require', 'code.open', 'code.closeAll', 'web.waitFor', 'web.find', 'web.clickIf', 'gh.openJob', 'gh.planComment', 'gh.log']);
+// web.show and web.video too: the camera waits until the captured screen fills the picture.
+const NAV = new Set(['identity.signin', 'private.open', 'code.stop', 'code.check', 'web.open', 'activate', 'find', 'require', 'code.open', 'code.closeAll', 'web.waitFor', 'web.find', 'web.clickIf', 'gh.openJob', 'gh.planComment', 'gh.log', 'web.show', 'web.video']);
 const VISUAL = new Set(['private.click', 'private.highlight', 'map.focus', 'web.video', 'web.show', 'web.click', 'web.highlight', 'code.highlight', 'code.command', 'code.tree', 'card']);
 const VISUAL_AFTER = new Set(['code.diff', 'code.file', 'code.changes', 'code.stop', 'code.check', 'gh.log']);
 const FOLLOW = new Set(['web.highlight', 'private.highlight', 'code.highlight']);
