@@ -74,7 +74,7 @@ six rules have 0 alerts. No live test was possible.
 
 | Rule | Fires on its events? | Quiet on benign events? | Status |
 |---|---|---|---|
-| Kerberoasting (RC4 service tickets) | Synthetic rows: yes (4/4) only when the columns are filled. Rows in the real DC01 shape: **no (0/2)** | Synthetic: yes (6/6). Real rows: 597 AES tickets, 0 rows | **DEFECT.** Real 4769 rows have `ServiceName`, `Status`, `TargetUserName`, `IpAddress` empty; the values are in `EventData` only. The rule cannot fire on real data. A candidate fix is in the record (15/15 cases; 0 rows on the 597 real tickets). Not applied |
+| Kerberoasting (RC4 service tickets) | Synthetic rows: yes (4/4) only when the columns are filled. Rows in the real DC01 shape: **no (0/2)** | Synthetic: yes (6/6). Real rows: 597 AES tickets, 0 rows | **DEFECT.** Real 4769 rows have `ServiceName`, `Status`, `TargetUserName`, `IpAddress` empty; the values are in `EventData` only. The old rule cannot fire on real data. **FIXED in the repo, NOT deployed** (see below) |
 | DCSync (replication by a non-DC account) | Synthetic rows: yes (6/6) | Synthetic: yes (6/6). Real rows: 66 replication requests by the DC's own account, 0 rows | Logic proven on synthetic rows; benign case proven on real rows |
 | Device-code flow sign-in | Synthetic rows: yes (8/8) | Synthetic: yes (2/2). Real rows: 30,921 sign-ins, none device code, 0 rows | Logic proven on synthetic rows |
 | Legacy authentication attempts | Synthetic rows: yes (3/3) | Synthetic: yes (2/2). Real rows: 30,921 sign-ins, no legacy client, 0 rows | Logic proven on synthetic rows |
@@ -86,6 +86,25 @@ six rules have 0 alerts. No live test was possible.
 query, read-only, look-back set to 31 days, over the real lab rows still in
 the workspace. No rule fired on a live event in the tenant. No incident was
 made. vm-dc01 was not started.
+
+**Kerberoasting fix (same day).** `kerberoast-rc4-service-ticket.kql` and
+its SPL twin now read each column, and read `EventData` when the column is
+empty. The 5 real-shape cases are now permanent harness cases. Tested:
+
+- on synthetic rows in the real DC01 shape: the old rule misses both attack
+  cases; the fixed rule passes all 15 Kerberoasting cases;
+- on the 597 real tickets still in the workspace: the fixed rule reads all
+  of them and gives 0 alerts (all are AES tickets for computer accounts);
+- full harness, all 29 rules: before 334 PASS, 1 FAIL, 16 SKIPPED (351);
+  after 339 PASS, 1 FAIL, 16 SKIPPED (356). The FAIL and the SKIPPED cases
+  are the same in both runs and are limits of the workspace path (the FAIL
+  case needs an empty watchlist, and the real one has a row).
+
+The fix is **NOT deployed**: the Azure subscription is disabled, so no apply
+can run, and Sentinel still has the old rule. The other four DC01 rules were
+checked for the same defect on the real rows: their columns are filled, so
+they are not affected. Record:
+[`fix-in-repo/`](../evidence/detection-proof/20261201T051529Z/fix-in-repo/README.md).
 
 What has run offline (on 2026-10-20, unless marked otherwise):
 
