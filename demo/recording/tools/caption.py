@@ -4,15 +4,16 @@
 Reads <dir>/watch-lines.json (each step: piece, at, end, text) and every
 <dir>/N??-*.mp4, writes <dir>/captioned/<same name>.mp4 with no audio.
 One caption style for everything: the script card's look (dark, white
-text, amber edge), in a band added under the picture, so a caption never
+text, a thin grey edge), in a band added under the picture, so a caption never
 covers what is on screen (the clip becomes W x (H + BAND)).
+The edge was amber until 2026-12-01; the owner asked for no orange.
 """
 import json, os, re, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = 'C:/Windows/Fonts/segoeui.ttf' if os.name == 'nt' else '/System/Library/Fonts/HelveticaNeue.ttc'
 BG = (15, 15, 15, 220)          # NSColor(white 0.06, alpha 0.86)
-AMBER = (255, 189, 77, 255)     # the card's amber
+EDGE = (140, 140, 140, 255)     # a neutral grey, the same as the code and guide marks
 MAXW = 22                       # words per caption chunk
 BAND = 198                      # px at 1920 wide: 1920x1242 -> 1920x1440 (4:3)
 
@@ -54,7 +55,7 @@ def render(text, W, H, path):
     lines = wrap(d, text, font, boxw - int(30 * scale))
     th = len(lines) * lh
     x0 = (W - boxw) // 2; y0 = H - band + (band - th) // 2
-    d.rounded_rectangle([x0, y0 + int(4 * scale), x0 + int(5 * scale), y0 + th - int(6 * scale)], radius=int(3 * scale), fill=AMBER)
+    d.rectangle([x0, y0 + int(6 * scale), x0 + max(2, round(2 * scale)) - 1, y0 + th - int(8 * scale)], fill=EDGE)
     for i, ln in enumerate(lines):
         d.text((x0 + int(26 * scale), y0 + i * lh), ln, font=font, fill=(255, 255, 255, 245))
     img.save(path)

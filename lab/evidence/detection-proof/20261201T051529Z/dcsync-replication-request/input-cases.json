@@ -1,0 +1,492 @@
+{
+ "rule": "dcsync-replication-request",
+ "ruleFileSha256": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+ "what": "The harness cases for this rule as the harness loads them (defaults merged), from lab/monitoring/kusto-harness/cases/dcsync-replication-request.json and lab/scripts/monitoring/tests/fixtures/itdr-cases.json. Synthetic rows. 'ago:30m' style times resolve just before each query.",
+ "cases": [
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/three-requests-one-row",
+   "label": "Three replication requests by mallory in 30 min (secretsdump): one row, Requests 3, RightsUsed is the set of every GUID seen",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:30m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     },
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     },
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:10m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Severity": "High",
+     "Account": "mallory",
+     "AccountDomain": "CORP",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Host": "DC01",
+     "Computer": "DC01.corp.test.local",
+     "Requests": 3,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": 1,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/filtered-set-right",
+   "label": "DS-Replication-Get-Changes-In-Filtered-Set alone (89e95b76-...) is one of the three rights",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}\r\n\t\t{89e95b76-444d-4c62-991a-0facbeda640c}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Severity": "High",
+     "Account": "mallory",
+     "Requests": 1,
+     "RightsUsed": [
+      "19195a5b-6da0-11d0-afd3-00c04fd930c9",
+      "89e95b76-444d-4c62-991a-0facbeda640c"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/upper-case-guid-mixed-case-account",
+   "label": "The GUID logged in upper case and the account as 'Mallory': has_any is case-insensitive, Account is lower-cased",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "Mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131F6AD-9C07-11D1-F79F-00C04FC2DCD2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Severity": "High",
+     "Account": "mallory",
+     "Requests": 1,
+     "RightsUsed": [
+      "1131F6AD-9C07-11D1-F79F-00C04FC2DCD2"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/two-accounts-two-rows",
+   "label": "mallory and tier0-admin-01 each request replication once: one row per account",
+   "kind": "positive",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     },
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "tier0-admin-01",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1105",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Account": "mallory",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+     "Requests": 1,
+     "Severity": "High"
+    },
+    {
+     "Account": "tier0-admin-01",
+     "AccountSid": "S-1-5-21-1000000001-2000000002-3000000003-1105",
+     "Requests": 1,
+     "Severity": "High",
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": 2,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/empty-properties",
+   "label": "A 4662 with AccessMask 0x100 but an empty Properties field names no right",
+   "kind": "negative",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": ""
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/second-dc-not-in-dchosts",
+   "label": "The same request logged by DC02, which DcHosts does not list (the rule watches DC01 only)",
+   "kind": "negative",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC02.corp.test.local",
+      "TimeGenerated": "ago:20m",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/older-than-lookback",
+   "label": "A replication request 2 h ago is outside the 1 h look-back",
+   "kind": "negative",
+   "source": "lab\\monitoring\\kusto-harness\\cases\\dcsync-replication-request.json",
+   "origin": "hand",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "TimeGenerated": "ago:2h",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/itdr:positive-mallory-uses-ds-replication-get-changes-all-on-the-domain",
+   "label": "positive: mallory uses DS-Replication-Get-Changes-All on the domain",
+   "kind": "positive",
+   "source": "lab\\scripts\\monitoring\\tests\\fixtures\\itdr-cases.json [Get-Changes-All by a non-DC account]",
+   "origin": "itdr-import",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "Activity": "4662 - An operation was performed on an object.",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "Account": "mallory",
+     "RightsUsed": [
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/itdr:positive-both-replication-rights-in-one-request",
+   "label": "positive: both replication rights in one request",
+   "kind": "positive",
+   "source": "lab\\scripts\\monitoring\\tests\\fixtures\\itdr-cases.json [Get-Changes-All by a non-DC account]",
+   "origin": "itdr-import",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "Activity": "4662 - An operation was performed on an object.",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [
+    {
+     "RightsUsed": [
+      "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2",
+      "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+     ]
+    }
+   ],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/itdr:negative-dc-to-dc-replication-by-the-dc-s-machine-account",
+   "label": "negative: DC-to-DC replication by the DC's machine account",
+   "kind": "negative",
+   "source": "lab\\scripts\\monitoring\\tests\\fixtures\\itdr-cases.json [Get-Changes-All by a non-DC account]",
+   "origin": "itdr-import",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "Activity": "4662 - An operation was performed on an object.",
+      "SubjectUserName": "DC01$",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1000",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/itdr:negative-a-property-read-accessmask-0x10-not-a-control-access-right",
+   "label": "negative: a property READ (AccessMask 0x10), not a control-access right",
+   "kind": "negative",
+   "source": "lab\\scripts\\monitoring\\tests\\fixtures\\itdr-cases.json [Get-Changes-All by a non-DC account]",
+   "origin": "itdr-import",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "Activity": "4662 - An operation was performed on an object.",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x10",
+      "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  },
+  {
+   "rule": "dcsync-replication-request",
+   "id": "dcsync-replication-request/itdr:negative-a-different-control-access-right-reset-password",
+   "label": "negative: a different control-access right (Reset Password)",
+   "kind": "negative",
+   "source": "lab\\scripts\\monitoring\\tests\\fixtures\\itdr-cases.json [Get-Changes-All by a non-DC account]",
+   "origin": "itdr-import",
+   "tables": {
+    "SecurityEvent": [
+     {
+      "EventID": 4662,
+      "Computer": "DC01.corp.test.local",
+      "Activity": "4662 - An operation was performed on an object.",
+      "SubjectUserName": "mallory",
+      "SubjectDomainName": "CORP",
+      "SubjectUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1107",
+      "ObjectServer": "DS",
+      "OperationType": "Object Access",
+      "AccessMask": "0x100",
+      "Properties": "%%7688\r\n\t\t{00299570-246d-11d0-a768-00aa006e0529}\r\n"
+     }
+    ]
+   },
+   "watchlists": {},
+   "lets": {},
+   "tableVariant": {},
+   "shimVariant": {},
+   "expect": [],
+   "expectNone": [],
+   "expectRows": null,
+   "xfail": null
+  }
+ ]
+}

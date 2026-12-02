@@ -6,6 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org/) from 1.0.0.
 The full history is the list of [merged pull requests](https://github.com/ChromeData/contoso-health-identity-lab/pulls?q=is%3Apr+is%3Amerged).
 Changes that did not go through the pipeline gate are in [`lab/docs/change-record-outside-the-gate.md`](lab/docs/change-record-outside-the-gate.md).
 
+## [Unreleased]
+
+- The walkthrough has 24 chapters. Chapter 24, "Prove the alarms work", shows the test of the six rules with 0 alerts and the Kerberoasting fix (in the repo, not deployed).
+- The clips show real screens only, with a thin grey mark in place of the orange highlight. Pages that no longer open show an earlier capture, labelled.
+- The front page says when the lab ran in the tenant: 2026-10-26 to 2026-11-26.
+
 ## [1.0.0] - 2026-11-16
 
 The first tagged version. It is the lab as the walkthrough shows it: 23 chapters, each with a clip and with links to its code, test, evidence and decision.

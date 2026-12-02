@@ -6,7 +6,7 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 ![Change access with code](../loops/19-change-access-with-code.webp)
 
-[Full clip, 2:23](../videos/N01-the-blueprints.mp4)
+[Full clip, 2:15](../videos/N01-the-blueprints.mp4)
 
 ## Where it lives
 
@@ -19,4 +19,4 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 18. Contain a compromised account](18-contain-a-compromised-account.md) · [All chapters](../../README.md) · [20. Checks on the code →](20-checks-on-the-code.md)
+[← 24. Prove the alarms work](24-prove-the-alarms-work.md) · [All chapters](../../README.md) · [20. Checks on the code →](20-checks-on-the-code.md)

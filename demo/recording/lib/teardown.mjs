@@ -234,7 +234,8 @@ export async function previewReset({ root, c, dry, log = console.log, waitForSyn
 // and the copy falls back to main).
 const V2_BRANCHES = { hr: 'feat/hr-form-inbound', ad: 'harden/ad-tiering', okta: 'feat/okta-depth',
   pam: 'feat/microsoft-native-pam', k8skv: 'feat/k8s-keyvault', kvleak: 'feat/keyvault-state-leak', bastion: 'feat/bastion-session-recording',
-  adfs: 'adfs/dc01-run-and-connect-health', cicd: 'feat/pipeline-secrets-keyvault', azlp: 'feat/azure-least-privilege', ssm: 'main', snow: 'feat/servicenow-depth' };
+  adfs: 'adfs/dc01-run-and-connect-health', cicd: 'feat/pipeline-secrets-keyvault', azlp: 'feat/azure-least-privilege', ssm: 'main', snow: 'feat/servicenow-depth',
+  detect: 'evidence/detection-proof' };
 export async function v2Worktrees(root, log = console.log) {
   const base = path.join(root, '.v2'), out = { ws: path.join(root, 'v2', 'contoso-demo-v2.code-workspace') };
   fs.mkdirSync(base, { recursive: true });

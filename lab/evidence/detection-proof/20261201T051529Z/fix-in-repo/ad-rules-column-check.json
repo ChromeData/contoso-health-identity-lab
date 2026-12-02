@@ -1,0 +1,121 @@
+{
+ "what": "Real DC01 SecurityEvent rows still in loga-idlab, read-only, 2026-12-01, counts only. Col_X = rows with column X filled; Xml_X = rows whose EventData names field X. A column that is empty while EventData has the field is the Kerberoasting defect.",
+ "byEventId": {
+  "4662 (dcsync)": [
+   {
+    "EventID": 4662,
+    "Rows": 69,
+    "Col_AccessMask": 69,
+    "Xml_AccessMask": 0,
+    "Col_Properties": 69,
+    "Xml_Properties": 0,
+    "Col_SubjectUserName": 69,
+    "Xml_SubjectUserName": 0,
+    "Col_SubjectDomainName": 69,
+    "Xml_SubjectDomainName": 0,
+    "Col_SubjectUserSid": 69,
+    "Xml_SubjectUserSid": 0
+   }
+  ],
+  "4728/4732/4756 (ad-privileged-group-change)": [
+   {
+    "EventID": 4728,
+    "Rows": 8,
+    "Col_TargetUserName": 8,
+    "Xml_TargetUserName": 8,
+    "Col_TargetSid": 8,
+    "Xml_TargetSid": 8,
+    "Col_SubjectUserName": 8,
+    "Xml_SubjectUserName": 8,
+    "Col_SubjectDomainName": 8,
+    "Xml_SubjectDomainName": 8,
+    "Col_SubjectUserSid": 8,
+    "Xml_SubjectUserSid": 8,
+    "Col_MemberName": 8,
+    "Xml_MemberName": 8,
+    "Col_MemberSid": 8,
+    "Xml_MemberSid": 8
+   }
+  ],
+  "4624/4672 (tier0-logon-without-checkout)": [
+   {
+    "EventID": 4672,
+    "Rows": 12883,
+    "Col_SubjectUserName": 12883,
+    "Xml_SubjectUserName": 0,
+    "Col_SubjectDomainName": 12883,
+    "Xml_SubjectDomainName": 0,
+    "Col_SubjectUserSid": 12883,
+    "Xml_SubjectUserSid": 0,
+    "Col_TargetUserName": 0,
+    "Xml_TargetUserName": 0,
+    "Col_TargetDomainName": 0,
+    "Xml_TargetDomainName": 0,
+    "Col_TargetUserSid": 0,
+    "Xml_TargetUserSid": 0,
+    "Col_LogonType": 0,
+    "Xml_LogonType": 0,
+    "Col_IpAddress": 0,
+    "Xml_IpAddress": 0,
+    "Col_WorkstationName": 0,
+    "Xml_WorkstationName": 0
+   },
+   {
+    "EventID": 4624,
+    "Rows": 13727,
+    "Col_SubjectUserName": 13727,
+    "Xml_SubjectUserName": 0,
+    "Col_SubjectDomainName": 13727,
+    "Xml_SubjectDomainName": 0,
+    "Col_SubjectUserSid": 13727,
+    "Xml_SubjectUserSid": 0,
+    "Col_TargetUserName": 13727,
+    "Xml_TargetUserName": 0,
+    "Col_TargetDomainName": 13727,
+    "Xml_TargetDomainName": 0,
+    "Col_TargetUserSid": 13727,
+    "Xml_TargetUserSid": 0,
+    "Col_LogonType": 13727,
+    "Xml_LogonType": 0,
+    "Col_IpAddress": 13727,
+    "Xml_IpAddress": 0,
+    "Col_WorkstationName": 13727,
+    "Xml_WorkstationName": 0
+   }
+  ],
+  "4624/4625 (dc-logon-outside-operator-allowlist)": [
+   {
+    "EventID": 4624,
+    "Rows": 13727,
+    "Col_LogonType": 13727,
+    "Xml_LogonType": 0,
+    "Col_IpAddress": 13727,
+    "Xml_IpAddress": 0,
+    "Col_TargetUserName": 13727,
+    "Xml_TargetUserName": 0,
+    "Col_TargetDomainName": 13727,
+    "Xml_TargetDomainName": 0,
+    "Col_TargetUserSid": 13727,
+    "Xml_TargetUserSid": 0,
+    "Col_WorkstationName": 13727,
+    "Xml_WorkstationName": 0
+   },
+   {
+    "EventID": 4625,
+    "Rows": 3,
+    "Col_LogonType": 3,
+    "Xml_LogonType": 0,
+    "Col_IpAddress": 3,
+    "Xml_IpAddress": 0,
+    "Col_TargetUserName": 3,
+    "Xml_TargetUserName": 0,
+    "Col_TargetDomainName": 3,
+    "Xml_TargetDomainName": 0,
+    "Col_TargetUserSid": 3,
+    "Xml_TargetUserSid": 0,
+    "Col_WorkstationName": 3,
+    "Xml_WorkstationName": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "what": "Read-only GETs and read queries as the lab operator (lab/scripts/operator/op-rest.mjs token, Windows), 2026-12-01 05:0x-05:2x UTC. No write to the tenant, Azure or the workspace. Ids left out on purpose.",
+ "azureSubscription": {"state": "Disabled"},
+ "workspace": {"name": "loga-idlab", "provisioningState": "Succeeded", "sku": "PerGB2018", "retentionInDays": 30,
+   "dataIngestionStatus": "SubscriptionSuspended", "quotaNextResetTime": "2026-11-26T12:00:00Z",
+   "queryApi": "answers (POST api.loganalytics.io/v1/workspaces/<id>/query returned 200)"},
+ "lastRowPerTable": {"SecurityEvent": "2026-11-10T04:00:08Z", "SigninLogs": "2026-11-22T00:17:11Z",
+   "AADNonInteractiveUserSignInLogs": "2026-11-24T17:26:18Z", "AuditLogs": "2026-11-26T02:13:34Z", "SecurityAlert": "2026-11-22T00:25:46Z"},
+ "sentinel": {"onboardingState": "default (present)",
+   "analyticsRules": "15 Scheduled + Fusion listed, all enabled; the six rules in this record are among them (deployed-rule-settings.json)",
+   "alertsForTheSixRulesInRetention": 0},
+ "entraDiagnosticSetting": {"name": "entra-to-loga-idlab", "target": "loga-idlab", "categories": "SignInLogs, NonInteractiveUserSignInLogs, AuditLogs and 8 more: still configured, but the target workspace no longer takes data"},
+ "entraLicences": {"SPE_E5": "enabled 0, warning 25", "INTUNE_A": "enabled 0, warning 25",
+   "Microsoft_Entra_ID_Governance_Step_Up_for_Microsoft_Entra_ID_P2": "enabled 0, warning 25"},
+ "entraLogsInGraph": {"auditLogs/directoryAudits": "answers; newest entry 2026-12-01T05:01Z", "auditLogs/signIns": "answers; newest entry 2026-11-21T23:37Z"},
+ "virtualMachines": {"vm-dc01": "deallocated", "vm-win11-01": "deallocated", "started in this work": false},
+ "meaning": "Entra still writes its own logs, but nothing reaches Sentinel: the subscription is disabled and the workspace refuses ingestion since 2026-11-26. A live event made now cannot reach a Sentinel rule. A disabled subscription is read-only, so vm-dc01 was not started (not tried)."
+}

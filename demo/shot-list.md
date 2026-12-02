@@ -78,4 +78,4 @@ This is a short version for LinkedIn and the top of the repo. It uses two new ta
 1. Make sure that `~/contoso-demo/camera/` has 19 files: `intro-1` to `intro-9`, `part-1` to `part-7`, `close`, `hook` and `end`.
 2. Tell the assistant that the takes are there.
 
-The edit then puts the takes and the 23 clips in sequence, shows the lab guide during takes I-3 to I-8, and makes the highlight cut.
+The edit then puts the takes and the 24 clips in sequence, shows the lab guide during takes I-3 to I-8, and makes the highlight cut.

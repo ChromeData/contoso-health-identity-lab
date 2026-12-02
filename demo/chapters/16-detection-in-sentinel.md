@@ -6,7 +6,7 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ![Detection in Sentinel](../loops/16-detection-in-sentinel.webp)
 
-[Full clip, 1:03](../videos/N06-the-cameras.mp4)
+[Full clip, 1:02](../videos/N06-the-cameras.mp4)
 
 ## Where it lives
 

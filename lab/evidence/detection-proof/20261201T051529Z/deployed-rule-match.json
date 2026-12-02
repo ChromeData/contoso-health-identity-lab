@@ -1,0 +1,51 @@
+{
+ "blocked-country-signin": {
+  "repoFileSha256": "7ebdf6e71e752e5e0996cc262e5ad45c8a074cab949e14fba70530fed8c1213b",
+  "normalisedRepoSha256": "7ebdf6e71e752e5e0996cc262e5ad45c8a074cab949e14fba70530fed8c1213b",
+  "normalisedDeployedSha256": "7ebdf6e71e752e5e0996cc262e5ad45c8a074cab949e14fba70530fed8c1213b",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {}
+ },
+ "dcsync-replication-request": {
+  "repoFileSha256": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+  "normalisedRepoSha256": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+  "normalisedDeployedSha256": "6f552a3c50615c567585f3d29a43b776fefd23bc1b5db225b6c1852647ceedc5",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {}
+ },
+ "device-code-signin": {
+  "repoFileSha256": "88635d815f7ca95162cf28f0acd5e9f4e88ac16fff031a755c94ab0f3f824586",
+  "normalisedRepoSha256": "88635d815f7ca95162cf28f0acd5e9f4e88ac16fff031a755c94ab0f3f824586",
+  "normalisedDeployedSha256": "88635d815f7ca95162cf28f0acd5e9f4e88ac16fff031a755c94ab0f3f824586",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {
+   "PRIVILEGED_USER_IDS": 2
+  }
+ },
+ "kerberoast-rc4-service-ticket": {
+  "repoFileSha256": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3",
+  "normalisedRepoSha256": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3",
+  "normalisedDeployedSha256": "bf4b0f0eb68b7b842fe5a6b719fcfb4dadf325944c0f088b1c82a2803bad1db3",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {}
+ },
+ "legacy-auth": {
+  "repoFileSha256": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+  "normalisedRepoSha256": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+  "normalisedDeployedSha256": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {}
+ },
+ "pim-group-member-added-outside-pim": {
+  "repoFileSha256": "9388efe76b010928d910d818e2f81183142caebbacca1a5100903e96adab8cc5",
+  "normalisedRepoSha256": "9388efe76b010928d910d818e2f81183142caebbacca1a5100903e96adab8cc5",
+  "normalisedDeployedSha256": "9388efe76b010928d910d818e2f81183142caebbacca1a5100903e96adab8cc5",
+  "equalAfterPlaceholderBlanking": true,
+  "deployedPlaceholderIdCounts": {
+   "IAC_PRINCIPAL_IDS": 2,
+   "PRIVILEGED_GROUP_IDS": 22,
+   "BREAK_GLASS_GROUP_IDS": 1,
+   "AZURE_PIM_GROUP_IDS": 0
+  }
+ }
+}

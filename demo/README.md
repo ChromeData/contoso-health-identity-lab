@@ -1,6 +1,6 @@
 # Demo: the clips and how they are made
 
-The [README](../README.md) shows the lab in 23 chapters. Each chapter has one line, one silent loop,
+The [README](../README.md) shows the lab in 24 chapters. Each chapter has one line, one silent loop,
 and a link to the full clip.
 
 | File | Purpose |
@@ -22,9 +22,10 @@ python demo/build_pages.py
 
 ## How it was made
 
-- **The guide leads.** Every part starts from a stop in the lab guide, a plain
-  document. The tool scrolls the guide to that stop and marks it, then opens
-  the real page behind it.
+- **Real screens only.** The clips show the product pages, the code and the
+  logs. Until 2026-12-01 each part also showed its stop in the lab guide, a
+  plain document; now only the close (N17) and the on-camera intro (N00) show
+  the guide. The mark on a line or a row is a thin grey bar.
 - **A real pointer.** The tool moves the actual mouse pointer and types with
   real key presses in the browser and in VS Code, so what you see is what a
   person would do. It never types a password; sign-ins are done by hand,

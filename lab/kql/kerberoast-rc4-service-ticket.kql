@@ -29,11 +29,16 @@
 //
 // TABLE / SOURCE
 //   SecurityEvent 4769 from DC01 (already in dc_event_ids, telemetry.tf).
-//   Columns ServiceName, Status, TargetUserName (requester, user@REALM),
+//   Fields ServiceName, Status, TargetUserName (requester, user@REALM),
 //   IpAddress. TicketEncryptionType is NOT a SecurityEvent column (Microsoft
-//   Learn table reference), so it is read from the EventData XML. verify:
-//   EventData's <Data Name="TicketEncryptionType"> on the first DC01 4769
-//   (and that Status / ServiceName are populated for 4769). verify:
+//   Learn table reference), so it is read from the EventData XML.
+//   FIXED 2026-12-01: on loga-idlab the real DC01 4769 rows (AMA) have the
+//   columns ServiceName, Status, TargetUserName and IpAddress EMPTY (0 of
+//   597 rows had a value); the values are in EventData only. The old rule
+//   read the columns, so `Status =~ "0x0"` dropped every real row and the
+//   rule could not fire. It now reads each column, and EventData when the
+//   column is empty. Record: lab/evidence/detection-proof/20261201T051529Z/.
+//   The harness cases real-shape-* hold rows in that shape. verify:
 //   SecurityEvent via AMA needs Microsoft Sentinel + the "Windows Security
 //   Events via AMA" connector (Microsoft Learn); without it the rows land in
 //   Event - keep the rule in itdr_exclude_rules until DC01 rows are in
@@ -73,6 +78,11 @@ let Tier0SpnAccounts = dynamic(["svc-legacy-da"]);
 SecurityEvent
 | where TimeGenerated > ago(LookBack)
 | where EventID == 4769
+// AMA leaves these columns empty for 4769 on DC01: read EventData then.
+| extend ServiceName    = coalesce(ServiceName,    extract(@'Name="ServiceName">([^<]+)<', 1, EventData))
+| extend Status         = coalesce(Status,         extract(@'Name="Status">([^<]+)<', 1, EventData))
+| extend TargetUserName = coalesce(TargetUserName, extract(@'Name="TargetUserName">([^<]+)<', 1, EventData))
+| extend IpAddress      = coalesce(IpAddress,      extract(@'Name="IpAddress">([^<]+)<', 1, EventData))
 | extend Host = toupper(tostring(split(Computer, ".")[0]))
 | where Host in (DcHosts)
 | extend TicketEncryptionType = extract(@'Name="TicketEncryptionType">([^<]+)<', 1, EventData)

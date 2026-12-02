@@ -6,7 +6,7 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ![Contain a compromised account](../loops/18-contain-a-compromised-account.webp)
 
-[Full clip, 1:08](../videos/N22-contain-an-account.mp4)
+[Full clip, 1:04](../videos/N22-contain-an-account.mp4)
 
 ## Where it lives
 
@@ -20,4 +20,4 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 17. Detection in Splunk](17-detection-in-splunk.md) · [All chapters](../../README.md) · [19. Change access with code →](19-change-access-with-code.md)
+[← 17. Detection in Splunk](17-detection-in-splunk.md) · [All chapters](../../README.md) · [24. Prove the alarms work →](24-prove-the-alarms-work.md)

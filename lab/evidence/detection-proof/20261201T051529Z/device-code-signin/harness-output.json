@@ -1,0 +1,420 @@
+{
+ "rule": "device-code-signin",
+ "from": "../harness-workspace/results.json",
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "notAScheduledRule": true,
+ "ruleFileSha256": "88635d815f7ca95162cf28f0acd5e9f4e88ac16fff031a755c94ab0f3f824586",
+ "cases": [
+  {
+   "id": "device-code-signin/device-code-success-standard-user",
+   "kind": "positive",
+   "label": "A device-code grant that issued tokens to an ordinary user: Medium",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:13.292031Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:13.292031Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/tier0-admin-by-name",
+   "kind": "positive",
+   "label": "tier0-admin-01 completes a device-code sign-in: High by the naming fallback",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:14.46018Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "tier0-admin-01@contosohealthlab.onmicrosoft.com",
+     "UserId": "55555555-5555-5555-5555-555555555555",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": true,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:14.46018Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/privileged-by-rendered-id",
+   "kind": "positive",
+   "label": "Helen (HR-named) is privileged by object id once PrivilegedUserIds is rendered: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:15.409004Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "helen.carter@contosohealthlab.onmicrosoft.com",
+     "UserId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": true,
+     "PrivilegedById": true,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:15.409004Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/medium-risk-success",
+   "kind": "positive",
+   "label": "A medium-risk device-code sign-in that succeeded: High",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:16.476329Z",
+     "Severity": "High",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "medium",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:16.476329Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/blocked-by-ca010",
+   "kind": "positive",
+   "label": "CA010 blocks the device-code grant: still a row, Low",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:18.360219Z",
+     "Severity": "Low",
+     "Outcome": "Blocked by CA",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 0,
+     "CaBlocks": 1,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "53003"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:18.360219Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/token-from-device-code-session",
+   "kind": "positive",
+   "label": "A non-interactive token from a device-code session (string LocationDetails / CA list)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:12:19.412624Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "token from a device-code session",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.81",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "non-interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:12:19.412624Z",
+     "CorrelationIds": [
+      "44444444-4444-4444-4444-444444444444"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/report-only-would-block",
+   "kind": "positive",
+   "label": "CA010 in report-only logged reportOnlyFailure but let the sign-in through",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:20.448166Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 1,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:20.448166Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/upn-case-folded",
+   "kind": "positive",
+   "label": "Mixed-case UPN is lower-cased before grouping",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:07:21.750819Z",
+     "Severity": "Medium",
+     "Outcome": "SUCCEEDED - device-code tokens issued",
+     "Via": "device code grant",
+     "UserPrincipalName": "dana.okafor@contosohealthlab.onmicrosoft.com",
+     "UserId": "11111111-1111-1111-1111-111111111111",
+     "IPAddress": "203.0.113.80",
+     "PrivilegedTarget": false,
+     "PrivilegedById": false,
+     "MaxSignInRisk": "none",
+     "SignIns": 1,
+     "Successes": 1,
+     "CaBlocks": 0,
+     "AnyReportOnlyWouldBlock": 0,
+     "Sanctioned": false,
+     "SignInTypes": [
+      "interactive"
+     ],
+     "Apps": [
+      "Microsoft Azure CLI"
+     ],
+     "AppIds": [
+      "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+     ],
+     "Resources": [
+      "Microsoft Graph"
+     ],
+     "ErrorCodes": [
+      "0"
+     ],
+     "Countries": [
+      "US"
+     ],
+     "FirstSeen": "2026-12-01T05:07:21.750819Z",
+     "CorrelationIds": [
+      "33333333-3333-3333-3333-333333333333"
+     ]
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/ordinary-browser-and-refresh",
+   "kind": "negative",
+   "label": "An oAuth2 browser sign-in and an ordinary refresh-token sign-in",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "device-code-signin/older-than-lookback",
+   "kind": "negative",
+   "label": "A device-code success 2 h ago",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}

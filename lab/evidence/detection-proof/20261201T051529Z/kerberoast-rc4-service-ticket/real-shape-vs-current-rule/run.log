@@ -1,0 +1,6 @@
+FAIL  kerberoast-rc4-service-ticket/extra:real-shape-rc4-one-user-spn  -- positive case returned no rows
+FAIL  kerberoast-rc4-service-ticket/extra:real-shape-rc4-sweep-three-services  -- positive case returned no rows
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-aes-machine-account
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-computer-account-spn
+PASS  kerberoast-rc4-service-ticket/extra:real-shape-rc4-refused
+RESULT FAIL {'PASS': 3, 'FAIL': 2, 'ERROR': 0, 'SKIPPED': 0}

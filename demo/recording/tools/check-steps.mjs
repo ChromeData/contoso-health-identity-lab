@@ -21,7 +21,7 @@ const WRITES = new Set(['code.type', 'code.save', 'code.commit', 'code.push', 'g
 const DEMO = path.join(os.homedir(), 'contoso-demo');
 const c = { mode: 'dry', today: '2026-11-05', bp: path.join(DEMO, 'blueprints'), hr: path.join(DEMO, 'hr'), bpBranch: 'x', bpBranchRe: '^x$', prTitle: 't', prBody: 'b',
   tourLab: path.join(DEMO, 'cockpit', '.tour-main'), tourOut: path.join(DEMO, 'cockpit', 'tour', 'out'), tourWs: path.join(DEMO, 'cockpit', 'tour', 'contoso-demo-tour.code-workspace'),
-  v2: { ...Object.fromEntries(['ad', 'okta', 'hr', 'pam', 'k8skv', 'kvleak', 'bastion', 'adfs', 'cicd', 'azlp', 'ssm', 'snow'].map((k) => [k, path.join(DEMO, 'cockpit', '.v2', k)])), ws: path.join(DEMO, 'cockpit', 'v2', 'contoso-demo-v2.code-workspace') } };
+  v2: { ...Object.fromEntries(['ad', 'okta', 'hr', 'pam', 'k8skv', 'kvleak', 'bastion', 'adfs', 'cicd', 'azlp', 'ssm', 'snow', 'detect'].map((k) => [k, path.join(DEMO, 'cockpit', '.v2', k)])), ws: path.join(DEMO, 'cockpit', 'v2', 'contoso-demo-v2.code-workspace') } };
 const list = steps(c);
 const bad = [];
 const ids = new Set();

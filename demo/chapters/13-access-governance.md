@@ -6,7 +6,7 @@ Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
 ![Access governance](../loops/13-access-governance.webp)
 
-[Full clip, 1:49](../videos/N10-microsoft-features.mp4)
+[Full clip, 1:42](../videos/N10-microsoft-features.mp4)
 
 ## Where it lives
 

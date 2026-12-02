@@ -1,0 +1,112 @@
+{
+ "rule": "legacy-auth",
+ "from": "../harness-workspace/results.json",
+ "started": "2026-12-01T05:21:36Z",
+ "finished": "2026-12-01T05:23:24Z",
+ "notAScheduledRule": true,
+ "ruleFileSha256": "974fc0396fc6ab9ef7c5baf7ef9ac7f27305898baffb63fe1c6f284a2facc33b",
+ "cases": [
+  {
+   "id": "legacy-auth/imap-success",
+   "kind": "positive",
+   "label": "An IMAP4 sign-in that succeeded: CA003 is not holding",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 1,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.160"
+     ],
+     "Clients": [
+      "IMAP4"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/activesync-blocked-noninteractive",
+   "kind": "positive",
+   "label": "An Exchange ActiveSync attempt in the non-interactive table, blocked by CA003 (still reported)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 0,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.161"
+     ],
+     "Clients": [
+      "Exchange ActiveSync"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": false
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/case-insensitive-client",
+   "kind": "positive",
+   "label": "ClientAppUsed matched case-insensitively (in~)",
+   "status": "PASS",
+   "rowCount": 1,
+   "rows": [
+    {
+     "TimeGenerated": "2026-12-01T05:00:00Z",
+     "Attempts": 1,
+     "Successes": 0,
+     "Users": [
+      "dana.okafor@contosohealthlab.onmicrosoft.com"
+     ],
+     "IPs": [
+      "203.0.113.160"
+     ],
+     "Clients": [
+      "pop3"
+     ],
+     "Apps": [
+      "Office 365 Exchange Online"
+     ],
+     "StillSucceeding": false
+    }
+   ],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/modern-clients",
+   "kind": "negative",
+   "label": "Browser and modern desktop / mobile clients",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  },
+  {
+   "id": "legacy-auth/older-than-lookback",
+   "kind": "negative",
+   "label": "An IMAP4 success 2 days ago is outside the 1 day look-back",
+   "status": "PASS",
+   "rowCount": 0,
+   "rows": [],
+   "failures": []
+  }
+ ]
+}
