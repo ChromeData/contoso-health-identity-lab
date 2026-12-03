@@ -19,6 +19,10 @@ OP_AWS_PROFILE="idlab-operator"
 OP_LAB_AWS_ACCOUNT="182002546409"
 export AZURE_CONFIG_DIR="$OP_HOME/azure"
 
+# kc: `security` on a Mac, Windows Credential Manager on the PC (keychain.sh).
+# shellcheck source=../demo/signin/keychain.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../demo/signin/keychain.sh"
+
 op_die() { echo "operator: $*" >&2; exit 1; }
 
 op_load_config() {

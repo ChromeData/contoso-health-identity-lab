@@ -43,6 +43,7 @@ import path from 'node:path';
 import { HERE, REPO, OKTA_ROOT, okta, nowIso, graphAll, checkSwitchTarget, entraApiFields } from './lib.mjs';
 import { CONF, CONF_DIR, readConf, serve, checkIdpBlock } from './clinic-results/app.mjs';
 import { graph } from '../scripts/demo/signin/lib.mjs';
+import { readSecret } from '../scripts/demo/signin/store.mjs';   // Keychain on a Mac, Credential Manager on the PC
 
 const WAVES = path.join(HERE, 'waves.json');
 
@@ -231,7 +232,7 @@ async function test({ idp, as }) {
 // the same root holds a client secret that is supplied only at a full apply
 // (TF_VAR_entra_client_secret), and the cut-over must never touch the IdP.
 function applyOkta(override) {
-  const env = { ...process.env, OKTA_API_TOKEN: process.env.OKTA_API_TOKEN || execFileSync('security', ['find-generic-password', '-s', 'contoso-lab-okta-token', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() };
+  const env = { ...process.env, OKTA_API_TOKEN: process.env.OKTA_API_TOKEN || readSecret('contoso-lab-okta-token') };
   const out = execFileSync('terraform', ['apply', '-input=false', '-no-color', '-auto-approve', '-target=okta_app_oauth.clinic_results', ...(override ? [`-var=waves_override=${override}`] : [])], { cwd: OKTA_ROOT, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const line = (out.match(/Apply complete![^\n]*/) || ['(no summary)'])[0];
   if (!/0 added, [01] changed, 0 destroyed/.test(line)) throw new Error(`unexpected Okta apply result: ${line}`);

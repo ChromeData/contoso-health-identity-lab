@@ -48,6 +48,21 @@ import secrets
 import string
 import subprocess
 import sys
+import shutil
+
+
+def security_cmd():
+    """The Keychain command: `security` on a Mac (and the tests' stub on PATH);
+    on the Windows PC (Windows Python or WSL) Windows Credential Manager through
+    lab/scripts/demo/signin/keychain_shim.py, which answers the same calls.
+    CONTOSO_SECURITY_BIN overrides both."""
+    if os.environ.get("CONTOSO_SECURITY_BIN"):
+        return [os.environ["CONTOSO_SECURITY_BIN"]]
+    if shutil.which("security"):
+        return ["security"]
+    shim = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "demo", "signin", "keychain_shim.py")
+    return [sys.executable, "-I", os.path.normpath(shim)]
+
 
 ALLOWED = ("t0-adm-01", "t1-adm-01", "t2-adm-01")
 DOMAIN = "corp.contosohealthlab.com"
@@ -90,7 +105,7 @@ def keychain_read(service, missing_ok=False):
     # Only "item not found" counts as missing. Any other error (locked
     # Keychain, access denied) stops the run: treating it as missing would
     # skip the half-done-run guard or fake a delete (Greptile #251).
-    r = subprocess.run(["security", "find-generic-password", "-s", service, "-w"],
+    r = subprocess.run([*security_cmd(), "find-generic-password", "-s", service, "-w"],
                        capture_output=True, text=True)
     if r.returncode == 0:
         return r.stdout.rstrip("\n")
@@ -104,7 +119,7 @@ def keychain_read(service, missing_ok=False):
 def keychain_write(service, account, value):
     # -U updates the existing item. The value goes in on stdin only.
     line = f"add-generic-password -U -s {service} -a {account} -w {quote(value)}\n"
-    r = subprocess.run(["security", "-i"], input=line, capture_output=True, text=True)
+    r = subprocess.run([*security_cmd(), "-i"], input=line, capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit(f"Keychain write failed for {service} (exit {r.returncode})")
     if keychain_read(service) != value:
@@ -112,7 +127,7 @@ def keychain_write(service, account, value):
 
 
 def keychain_delete(service):
-    r = subprocess.run(["security", "delete-generic-password", "-s", service], capture_output=True, text=True)
+    r = subprocess.run([*security_cmd(), "delete-generic-password", "-s", service], capture_output=True, text=True)
     if r.returncode not in (0, ITEM_NOT_FOUND):
         raise SystemExit(f"Keychain delete of {service} failed (exit {r.returncode})")
     if keychain_read(service, missing_ok=True) is not None:

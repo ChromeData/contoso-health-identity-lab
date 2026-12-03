@@ -29,8 +29,11 @@ pass() { printf 'PASS  %s\n' "$*"; }
 fail() { printf 'FAIL  %s\n' "$*"; FAILS=$((FAILS + 1)); }
 
 LOGIN='owner.person@example.invalid'
-mkdir -p "$WORK/repo/lab/scripts/break-glass" "$WORK/bin" "$WORK/kc" "$WORK/graph"
+mkdir -p "$WORK/repo/lab/scripts/break-glass" "$WORK/repo/lab/scripts/demo/signin" "$WORK/bin" "$WORK/kc" "$WORK/graph"
 cp "$HERE/../rotate-password.sh" "$WORK/repo/lab/scripts/break-glass/"
+# The script picks its secret store through keychain.sh; the stub `security`
+# below is first on PATH, so it is the one used (as on a Mac).
+cp "$HERE/../../demo/signin/keychain.sh" "$HERE/../../demo/signin/keychain_shim.py" "$WORK/repo/lab/scripts/demo/signin/"
 SCRIPT="$WORK/repo/lab/scripts/break-glass/rotate-password.sh"
 
 # --- stub az: a fake Graph. PATCH writes the password to graph/password, or

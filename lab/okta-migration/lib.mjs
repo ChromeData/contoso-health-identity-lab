@@ -18,6 +18,7 @@
 // =============================================================================
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { readSecret } from '../scripts/demo/signin/store.mjs';   // Keychain on a Mac, Credential Manager on the PC
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,8 +47,8 @@ export function oktaOrg(env = process.env, root = OKTA_ROOT) {
 
 function oktaToken() {
   if (process.env.OKTA_API_TOKEN) return process.env.OKTA_API_TOKEN;
-  const t = execFileSync('security', ['find-generic-password', '-s', 'contoso-lab-okta-token', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  if (!t) throw new Error('no Okta API token (OKTA_API_TOKEN or Keychain contoso-lab-okta-token)');
+  const t = readSecret('contoso-lab-okta-token');
+  if (!t) throw new Error('no Okta API token (OKTA_API_TOKEN or secret store item contoso-lab-okta-token)');
   return t;
 }
 

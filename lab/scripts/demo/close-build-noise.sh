@@ -50,7 +50,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 OP="${CONTOSO_OP:-$REPO/lab/scripts/operator/op}"
 CURL="${NOISE_CURL:-curl}"
-SECURITY="${NOISE_SECURITY:-security}"
+# shellcheck source=signin/keychain.sh
+. "$HERE/signin/keychain.sh"   # kc: `security` on a Mac, Credential Manager on the PC
+SECURITY="${NOISE_SECURITY:-kc}"
 SN_INSTANCE="${NOISE_SN_INSTANCE:-dev459905}"
 SN_USER="svc.sentinel"
 SN_KEYCHAIN="contoso-lab-servicenow-sentinel"
