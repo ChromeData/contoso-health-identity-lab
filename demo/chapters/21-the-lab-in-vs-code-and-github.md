@@ -6,7 +6,7 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 ![The lab in VS Code and GitHub](../loops/21-the-lab-in-vs-code-and-github.webp)
 
-[Full clip, 0:56](../videos/N17-close-vscode-github.mp4)
+[Full clip, 0:55](../videos/N17-close-vscode-github.mp4)
 
 ## Where it lives
 

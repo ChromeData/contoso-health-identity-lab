@@ -6,7 +6,7 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 ![Checks on the code](../loops/20-checks-on-the-code.webp)
 
-[Full clip, 0:50](../videos/N16-code-checks.mp4)
+[Full clip, 0:41](../videos/N16-code-checks.mp4)
 
 ## Where it lives
 

@@ -53,7 +53,9 @@ export const OVERLAY = `(() => {
     if (!document.body) return;
     try { redact(); } catch {}
     obs.observe(document.body, { subtree: true, childList: true, characterData: true });
-    if (!isTop || document.getElementById('__ck_root')) return;
+    // window.__ckNoMarks (the Windows recorder, 2026-12-02): draw nothing on the page (no callout,
+    // ring, pointer or banner). The blur of ids and addresses above still runs.
+    if (!isTop || window.__ckNoMarks || document.getElementById('__ck_root')) return;
     const st = document.createElement('style');
     st.textContent = \`
       #__ck_root{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}

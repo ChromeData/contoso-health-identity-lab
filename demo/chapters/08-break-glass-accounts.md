@@ -6,7 +6,7 @@ Sign-in security · [Contoso Health Identity Lab](../../README.md)
 
 ![Break-glass accounts](../loops/08-break-glass-accounts.webp)
 
-[Full clip, 0:55](../videos/N19-break-glass.mp4)
+[Full clip, 0:48](../videos/N19-break-glass.mp4)
 
 ## Where it lives
 

@@ -6,7 +6,7 @@ Identity lifecycle · [Contoso Health Identity Lab](../../README.md)
 
 ![Request more access](../loops/04-request-more-access.webp)
 
-[Full clip, 2:19](../videos/N04b-the-service-desk.mp4)
+[Full clip, 2:00](../videos/N04b-the-service-desk.mp4)
 
 ## Where it lives
 

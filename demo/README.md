@@ -25,7 +25,8 @@ python demo/build_pages.py
 - **Real screens only.** The clips show the product pages, the code and the
   logs. Until 2026-12-01 each part also showed its stop in the lab guide, a
   plain document; now only the close (N17) and the on-camera intro (N00) show
-  the guide. The mark on a line or a row is a thin grey bar.
+  the guide. The recorder draws no callout, box or pointer on a page. In VS
+  Code, the lines in focus get a thin grey bar.
 - **A real pointer.** The tool moves the actual mouse pointer and types with
   real key presses in the browser and in VS Code, so what you see is what a
   person would do. It never types a password; sign-ins are done by hand,

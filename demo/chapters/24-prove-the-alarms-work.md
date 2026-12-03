@@ -6,7 +6,7 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ![Prove the alarms work](../loops/24-prove-the-alarms-work.webp)
 
-[Full clip, 1:28](../videos/N24-prove-the-alarms-work.mp4)
+[Full clip, 1:27](../videos/N24-prove-the-alarms-work.mp4)
 
 ## Where it lives
 
