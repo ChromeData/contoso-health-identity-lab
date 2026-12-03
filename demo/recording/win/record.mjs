@@ -197,14 +197,14 @@ const gh = (args) => new Promise((resolve, reject) => execFile('gh', args, { win
 async function standIns() {
   const used = [];
   const tryIt = async (name, fn) => { try { if (await fn()) used.push(name); } catch (e) { log(`stand-ins: ${name}: ${e.message}`); } };
-  const latest = async (wf) => JSON.parse(await gh(['run', 'list', '-R', REPO, '--workflow', wf, '--limit', '1', '--json', 'databaseId,url']))[0];
+  const latest = async (wf) => JSON.parse(await gh(['run', 'list', '-R', REPO, '--workflow', wf, '--limit', '1', '--json', 'databaseId,url,createdAt']))[0];
   const n = +(process.env.COCKPIT_STANDIN_PR || 204);
   await tryIt(`PR #${n}`, async () => { const v = JSON.parse(await gh(['pr', 'view', String(n), '-R', REPO, '--json', 'number,url,headRefName,state,mergeCommit'])); c.pr = { number: v.number, url: v.url, headRefName: v.headRefName, state: v.state }; c.mergeSha = v.mergeCommit?.oid; return true; });
   await tryIt('the apply run of that change', async () => { if (!c.mergeSha) return false; const r = JSON.parse(await gh(['run', 'list', '-R', REPO, '--workflow', 'terraform-apply.yml', '--commit', c.mergeSha, '--json', 'databaseId,conclusion,url'])).find((x) => x.conclusion === 'success'); if (r) c.changeRun = { id: r.databaseId, url: r.url }; return !!r; });
   await tryIt('the latest apply run', async () => { const r = await latest('terraform-apply.yml'); if (r) c.applyRun = { id: r.databaseId, url: r.url }; return !!r; });
   await tryIt('the latest HR feed run', async () => { const r = await latest('hr-feed.yml'); if (r) c.hrRun = { id: r.databaseId, url: r.url }; return !!r; });
-  await tryIt('the latest evidence run', async () => { const r = await latest('evidence-pack.yml'); if (r) c.evRun = { id: r.databaseId, url: r.url }; return !!r; });
-  await tryIt('the approval issue', async () => { const i = JSON.parse(await gh(['issue', 'list', '-R', REPO, '--state', 'all', '--search', '"Approve: apply" in:title', '--limit', '1', '--json', 'number,url,state,title']))[0]; if (i) c.issue = i; return !!i; });
+  await tryIt('the latest evidence run', async () => { const r = await latest('evidence-pack.yml'); if (r) c.evRun = { id: r.databaseId, url: r.url, created: r.createdAt }; return !!r; });
+  await tryIt('the approval issue', async () => { const i = JSON.parse(await gh(['issue', 'list', '-R', REPO, '--state', 'all', '--search', '"Approve: apply" in:title', '--limit', '1', '--json', 'number,url,state,title,createdAt']))[0]; if (i) c.issue = { ...i, created: i.createdAt }; return !!i; });
   // Read as the lab operator (read only): the person the steps show, and
   // the newest Sentinel incident about Raj's earlier activation.
   const op = await import(pathToFileURL(path.join(LAB, 'lab', 'scripts', 'operator', 'op-rest.mjs')).href);
