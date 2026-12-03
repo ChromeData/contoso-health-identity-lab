@@ -1,6 +1,6 @@
 # Shell scripts keep LF line ends in every checkout. With core.autocrlf=true a
 # Windows clone gets CRLF, and WSL bash then stops at line 1 of each script
-# ("set: pipefail: invalid option name"). See demo/walkdown/BOOTSTRAP-ON-WINDOWS.md.
+# ("set: pipefail: invalid option name"). See demo/walkdown/BUILD-ON-THIS-PC.md.
 *.sh text eol=lf
 lab/scripts/operator/op text eol=lf
 lab/scripts/operator/github-bot/bot-gh text eol=lf
