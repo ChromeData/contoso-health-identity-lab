@@ -1,6 +1,6 @@
 # ADR 0028: OrangeHRM is the lab's HR system; a scheduled connector feeds Entra API-driven inbound provisioning
 
-- **Status:** RAN · tenant (2026-11-07, capture log E174-E177): a test worker was hired, moved and made a leaver in OrangeHRM's own screens, and the connector carried each change to Entra. Timings are in "Measured in the tenant" below. Option "Workday personal tenant" is DESIGNED only (an owner step).
+- **Status:** **Decision 1 superseded by [ADR 0038](0038-servicenow-hr-service-delivery-as-the-hr-system.md) (2026-12-03): ServiceNow HR Service Delivery is the HR system.** Decisions 2 and 3 stand. OrangeHRM stays as a fallback source (`sync.mjs --source orangehrm`). RAN · tenant (2026-11-07, capture log E174-E177): a test worker was hired, moved and made a leaver in OrangeHRM's own screens, and the connector carried each change to Entra. Timings are in "Measured in the tenant" below. Option "Workday personal tenant" is DESIGNED only (an owner step).
 - **Date:** 2026-11-07
 - **Risk owner:** Identity platform owner (in the lab, the repository maintainer)
 - **Next review:** 2027-02-07, or when a Workday personal development tenant is granted to the owner

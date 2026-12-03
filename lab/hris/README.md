@@ -1,106 +1,140 @@
-# The HR system: OrangeHRM, and its connector to Entra
+# The HR system: ServiceNow HR Service Delivery, and its connector to Entra
 
-Contoso Health's HR team works in **OrangeHRM** (the open-source edition,
-5.9), running on this Mac in Colima. A small **connector** carries each HR
-change to Microsoft Entra **API-driven inbound provisioning**, which writes
-the worker into Active Directory. Cloud Sync, group rules, AWS and
-ServiceNow follow. Why OrangeHRM and why this shape: [ADR 0028](../docs/adr/0028-orangehrm-as-the-hris.md).
+Contoso Health's HR team works in **ServiceNow HR Service Delivery** (HR
+Core), on a ServiceNow personal developer instance. It stands in for the
+hospital's Workday. A small **connector** carries each HR change to
+Microsoft Entra **API-driven inbound provisioning**, which writes the worker
+into Active Directory. Cloud Sync, group rules, AWS and ServiceNow
+(as an app) follow. Why ServiceNow HR and why this shape:
+[ADR 0038](../docs/adr/0038-servicenow-hr-service-delivery-as-the-hr-system.md)
+(it replaces OrangeHRM, [ADR 0028](../docs/adr/0028-orangehrm-as-the-hris.md),
+which stays as a fallback source).
 
 ```
-HR clicks Save in OrangeHRM
-  -> connector (every 60 s) reads one view: 8 HR fields per worker
+HR saves the HR profile and the primary Job in ServiceNow HR
+  -> connector (every 60 s) reads one view as svc.hr-feed: 8 HR fields per worker
   -> one commit to lab/scripts/mock-hr/hr_feed.csv on hr-feed (the outbox)
   -> hr-feed.yml signs in as HR-SYNC (GitHub OIDC, no secret)
   -> Entra bulkUpload -> provisioning agent -> AD (DC01) -> Cloud Sync -> Entra
-  -> dynamic groups, access packages, AWS (SCIM), ServiceNow
+  -> dynamic groups, access packages, AWS (SCIM), ServiceNow (as an app)
 ```
 
 ## Start it (once per session)
 
-```bash
-cd lab/hris/orangehrm
-./hris.sh up                                # starts OrangeHRM and its database
-cd ../connector && npm ci                   # first time only (mysql2)
+1. Wake the instance: sign in at developer.servicenow.com (the owner's
+   login). A developer instance sleeps when idle and is reclaimed after
+   some days without use.
+2. Run the connector:
+
+```powershell
+cd lab/hris/connector
+node sync.mjs --dry-run                     # must print "No change in ServiceNow HR"
 node sync.mjs --watch 60                    # the connector, every 60 seconds
 ```
 
-OrangeHRM: http://127.0.0.1:8585 (this Mac only). Sign in as `Admin`. The
-password is in the Keychain item `contoso-hris-admin`
-(Keychain Access > search "Contoso HRIS"); never paste it into a terminal.
+The connector's password is in Windows Credential Manager
+(`contoso-lab-servicenow-hrfeed-dev467702`, account `svc.hr-feed`; on a Mac,
+the Keychain item with the same name). Nothing prints it.
 
-First time on a new Mac: `./hris.sh up`, `./hris.sh install`,
-`./hris.sh connector`, `./hris.sh seed`, then
-`node ../connector/sync.mjs --dry-run` must print "No change in OrangeHRM".
+**First time, or a new instance:** put the instance's admin password in
+Credential Manager (`contoso-lab-servicenow-admin-<instance>`, account
+`admin`), set `SN_HR_INSTANCE=https://<instance>.service-now.com` if it is
+not `dev467702`, then:
 
-Stop it: `./hris.sh down` (data kept). `./hris.sh destroy` deletes all HR data.
+```powershell
+$env:PLAYWRIGHT_FROM = "$HOME\labs\contoso-health-identity-lab\lab\setup\signup-assist"   # in a worktree
+node lab/hris/servicenow/setup.mjs --dry-run   # what it would make
+node lab/hris/servicenow/setup.mjs             # make it; a second run says "No change"
+node --test lab/hris/connector/tests/servicenow-live.test.mjs   # both sides of the access
+```
 
-## What HR clicks
+`setup.mjs` needs the HR Core plugin (`com.sn_hr_core`) active. It works in
+a hidden browser (no window). It writes `servicenow/setup-record.json`.
 
-**Hire**
+## What HR does
 
-1. PIM > **Add Employee**. Type the first and last name. Type the
-   **Employee Id** (the hospital's range: 100xxx staff, 200xxx managers,
-   300xxx executives, 400xxx IT; the next IT number is 400104). Save.
-2. **Job** tab: Joined Date, Job Title, Sub Unit, Employment Status. Save.
-3. **Report-to** tab: Assigned Supervisors > Add. Type the manager's name,
-   pick it, Reporting Method **Direct**. Save.
+All in ServiceNow, signed in as an HR administrator (HR Agent Workspace,
+or the HR profile form). The records below were tested through the API
+(`hr-actions.mjs`); the clicks in the screens are NOT rehearsed yet. Do
+them once before a recording.
 
-The connector sends the hire after step 3. Before that it prints
-"HELD ... the Job tab is not finished" or "no supervisor yet": a hire goes
-out once, complete.
+**Hire** (the clip's Sam Rivera, 400104, is loaded as a pre-hire: an HR
+profile with the employee number and no job)
 
-**Job change:** PIM > the worker > **Job** > a new Job Title or Sub Unit >
+1. The HR profile: **Employment start date**. Save.
+2. **Jobs** related list > New: **Primary** ticked, **Department**,
+   **Business title**, **Manager**, Job start date. Save.
+
+The connector sends the hire once all of these are saved. Before that it
+prints "HELD ... the HR profile is not finished" or "no manager on the
+primary Job yet": a hire goes out once, complete.
+
+**Job change:** the primary Job > a new Department or Business title >
 Save.
 
-**Leaver:** PIM > the worker > **Job** > **Terminate Employment** >
-Termination Date and Reason > Save. A date today or earlier is sent at the
-next sync. A future date waits until that day.
+**Leaver:** the HR profile > **Employment end date** > Save (and the
+Job's end date). A date today or earlier is sent at the next sync. A later
+date waits until that day. Clearing the date brings the worker back.
 
 There is no password anywhere in these screens. Entra's provisioning
 service sets the AD account's first password itself.
 
 ## Retake reset (after a demo hire)
 
-1. OrangeHRM: the worker must be a past employee (Terminate Employment).
-   Then **Maintenance > Purge Records > Purge Employee Records**, pick the
-   worker, Purge. (OrangeHRM asks for the Admin password again.)
-   OrangeHRM keeps an anonymised "Purged Employee" row that still holds the
-   number. `orangehrm/hris.sh free-id <number>` frees it, so the retake gets
-   the same number (a real HRIS never reuses one; the lab does on purpose).
-2. Do step 1 first. If the row leaves `hr-feed` while OrangeHRM still has
-   the worker, the connector sends the worker again as a new hire.
-3. The rest is unchanged: `lab/scripts/demo/reset-demo-hire.sh <number> --apply`
-   as the operator removes the row on `hr-feed` and the AD account
-   (lab/scripts/demo/README.md). ServiceNow keeps an inactive record: an
-   admin deletes it before the retake.
+1. `node lab/hris/servicenow/hr-actions.mjs reset --id 400104` makes Sam a
+   pre-hire again (no Job, no dates).
+2. `lab/scripts/demo/reset-demo-hire.sh 400104 --apply` as the operator
+   removes the row on `hr-feed` and the AD account (lab/scripts/demo/README.md).
+   Do step 1 first: if the row leaves `hr-feed` while ServiceNow HR still
+   has the job, the connector sends the worker again as a new hire.
 
 ## Rehearse without a person
 
-`orangehrm/hr-clicks.mjs` does HR's clicks in a headless browser and saves a
-screenshot of each screen, with the UTC time of the click that finishes the
-task. It uses only the screens above; it never touches the database.
+`servicenow/hr-actions.mjs` saves the same records as HR (as the admin) and
+prints the UTC time of the save that finishes the task:
 
-```bash
-export PLAYWRIGHT_FROM=~/contoso-health-identity-lab/lab/setup/signup-assist  # in a worktree
-node orangehrm/hr-clicks.mjs hire --id 100493 --first Test --last Hris \
-  --job "Registered Nurse" --unit Nursing --joined 2026-11-07 --supervisor "Grace Mwangi"
-node orangehrm/hr-clicks.mjs move  --id 100493 --unit ICU
-node orangehrm/hr-clicks.mjs leave --id 100493 --date 2026-11-07
-node orangehrm/hr-clicks.mjs purge --name "Test Hris"
+```powershell
+node lab/hris/servicenow/hr-actions.mjs hire  --id 400104 --job "Cloud Engineer" --dept "Information Technology" --manager 400100
+node lab/hris/servicenow/hr-actions.mjs move  --id 400104 --job "IAM Engineer"
+node lab/hris/servicenow/hr-actions.mjs leave --id 400104 --date 2026-12-02
+node lab/hris/servicenow/hr-actions.mjs reset --id 400104
+node lab/hris/connector/sync.mjs --store file:<a copy of hr_feed.csv>   # sends nothing
 ```
+
+## What the connector can read
+
+Only the view `u_contoso_worker_feed`: employee number, first and last
+name, department, business title, the manager's employee number,
+employment start and end date. A birthday, a salary, the HR tables, the
+user table and every other table are refused. The live test proves both
+sides; how it is enforced is in ADR 0038, decision 2.
+
+## The fallback source: OrangeHRM
+
+The OrangeHRM files stay (`orangehrm/`, ADR 0028). To use it on the Mac:
+`orangehrm/hris.sh up`, then `node sync.mjs --source orangehrm --watch 60`
+(or `HR_SOURCE=orangehrm`). The rules, the outbox and the send are the same.
+OrangeHRM's screens: PIM > Add Employee, Job, Report-to, Terminate
+Employment; its rehearsal driver is `orangehrm/hr-clicks.mjs`.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `orangehrm/compose.yaml` | OrangeHRM + MariaDB, 127.0.0.1 only, secrets as files |
-| `orangehrm/Dockerfile` | Native arm64 OrangeHRM 5.9 (the official image is amd64 only) |
-| `orangehrm/hris.sh` | up, install, connector, seed, free-id, status, down, destroy; Keychain passwords |
-| `orangehrm/seed.mjs` | The go-live load: the `hr-feed` roster into OrangeHRM |
-| `orangehrm/connector-view.sql` | The one view the connector may read (8 fields) |
-| `orangehrm/hr-clicks.mjs` | Rehearsal driver: HR's clicks, screenshots, click times |
-| `connector/sync.mjs` | The connector (once, `--dry-run`, `--watch 60`) |
+| `servicenow/setup.mjs` | Prepares the instance as code (idempotent): the roster, the view, the role, the ACLs, the job data filter attribute, the integration user and its password |
+| `servicenow/lib/view.mjs` | The one view the connector may read (8 HR fields + join keys) |
+| `servicenow/lib/roster.mjs` | The go-live load from `hr_feed.csv` + `clip-characters.json` |
+| `servicenow/lib/admin-session.mjs` | The admin's hidden-browser session (setup only; REST basic auth as admin is refused) |
+| `servicenow/clip-characters.json` | People the clips hire on camera, loaded as pre-hires |
+| `servicenow/hr-actions.mjs` | Rehearsal driver: hire, move, leave, reset |
+| `servicenow/setup-record.json` | Every record the load owns, with its sys_id (no secret) |
+| `connector/sync.mjs` | The connector (once, `--dry-run`, `--watch 60`, `--source servicenow\|orangehrm`) |
+| `connector/lib/sources.mjs` | The switch between the HR sources |
+| `connector/lib/servicenow.mjs` | Reads the view as `svc.hr-feed` (password from Credential Manager or the Keychain) |
 | `connector/lib/feed.mjs` | Pure rules: hired, moved, left, came back, held |
-| `connector/lib/store.mjs` | The outbox on `hr-feed` through `gh`, run as the lab bot via `lab/scripts/operator/github-bot/bot-gh` (1-hour App token for this repo, no personal login, no fallback; needs `bot.env` and the App key in the Keychain, `new-bot-app.sh`), sha-checked writes, and each send's result |
-| `connector/lib/hris.mjs` | Reads the view as `hr_connector` (password from the Keychain) |
-| `connector/tests/connector.test.mjs` | `node --test`: rules, store (fake `gh`), seed, view columns |
+| `connector/lib/store.mjs` | The outbox on `hr-feed` through `gh`, run as the lab bot via `lab/scripts/operator/github-bot/bot-gh` (1-hour App token for this repo, no personal login, no fallback), sha-checked writes, and each send's result |
+| `connector/lib/hris.mjs` | OrangeHRM: reads its view as `hr_connector` |
+| `connector/tests/connector.test.mjs` | `node --test`: rules, store (fake `gh`), OrangeHRM seed and view |
+| `connector/tests/servicenow.test.mjs` | `node --test`: the view, the mapping, the same feed as OrangeHRM for each HR change (recorded fixture) |
+| `connector/tests/servicenow-live.test.mjs` | Live, read-only: allowed and refused reads as `svc.hr-feed`; skips with no secret or no instance |
+| `orangehrm/` | The fallback HR system (ADR 0028): compose, Dockerfile, `hris.sh`, seed, view, `hr-clicks.mjs` |

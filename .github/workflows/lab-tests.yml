@@ -230,6 +230,10 @@ jobs:
           node --test lab/terraform/okta/tests/trust-claims.test.mjs
           # HR connector (lab/hris, ADR 0028): OrangeHRM -> feed rules, GitHub store (fake gh), seed, view columns.
           node --test lab/hris/connector/tests/connector.test.mjs
+          # ... and the ServiceNow HR source (ADR 0038): the view's eight fields, the
+          # same feed as OrangeHRM for each HR change (recorded fixture), sync.mjs end to end.
+          # The live access test has no secret here, so it reports its tests as skipped.
+          node --test lab/hris/connector/tests/servicenow.test.mjs lab/hris/connector/tests/servicenow-live.test.mjs
           # Okta -> Entra migration tools: EL->Entra rule translation, tracker, System Log filter, the app's ID-token check (no network).
           node --test lab/okta-migration/tests/lib.test.mjs
           bash lab/scripts/demo/tests/containment-drill.test.sh
