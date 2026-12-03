@@ -1,0 +1,474 @@
+{
+  "_comment": "Written by setup.mjs: every record the ServiceNow HR load owns, and what the last run changed. No secret is in this file.",
+  "instance": "https://dev467702.service-now.com",
+  "instanceName": "dev467702",
+  "lastRun": "2026-12-03T04:28:47Z",
+  "lastRunChanges": [],
+  "counts": {
+    "department": 6,
+    "job profile": 12,
+    "user": 14,
+    "HR profile": 14,
+    "primary job": 13,
+    "user manager": 13,
+    "view": 1,
+    "view table": 5,
+    "view field": 8,
+    "view join key": 6,
+    "role": 1,
+    "ACL": 4,
+    "ACL role": 2,
+    "security attribute": 1,
+    "job data filter": 1,
+    "integration user": 1,
+    "user role": 1
+  },
+  "records": {
+    "department": [
+      {
+        "key": "Administration",
+        "sys_id": "4021c72393b81310b2137fbcebba100d"
+      },
+      {
+        "key": "Billing",
+        "sys_id": "8821c72393b81310b2137fbcebba1010"
+      },
+      {
+        "key": "ICU",
+        "sys_id": "c421c72393b81310b2137fbcebba1013"
+      },
+      {
+        "key": "Information Technology",
+        "sys_id": "88214b2393b81310b2137fbcebba10e7"
+      },
+      {
+        "key": "Nursing",
+        "sys_id": "c4214b2393b81310b2137fbcebba10ea"
+      },
+      {
+        "key": "Radiology",
+        "sys_id": "14214b2393b81310b2137fbcebba10ed"
+      }
+    ],
+    "job profile": [
+      {
+        "key": "Access Governance Lead",
+        "sys_id": "50214b2393b81310b2137fbcebba10f0"
+      },
+      {
+        "key": "Billing Manager",
+        "sys_id": "dc214b2393b81310b2137fbcebba10ff"
+      },
+      {
+        "key": "Billing Specialist",
+        "sys_id": "98218b2393b81310b2137fbcebba1002"
+      },
+      {
+        "key": "Chief Nursing Officer",
+        "sys_id": "54218b2393b81310b2137fbcebba1005"
+      },
+      {
+        "key": "Cloud Engineer",
+        "sys_id": "10218b2393b81310b2137fbcebba1008"
+      },
+      {
+        "key": "IAM Engineer",
+        "sys_id": "d8218b2393b81310b2137fbcebba100a"
+      },
+      {
+        "key": "IT Director",
+        "sys_id": "1c21c72393b81310b2137fbcebba1054"
+      },
+      {
+        "key": "Nurse Manager",
+        "sys_id": "e421c72393b81310b2137fbcebba1057"
+      },
+      {
+        "key": "Radiologic Technologist",
+        "sys_id": "a021c72393b81310b2137fbcebba105a"
+      },
+      {
+        "key": "Radiology Manager",
+        "sys_id": "6c21c72393b81310b2137fbcebba105c"
+      },
+      {
+        "key": "Registered Nurse",
+        "sys_id": "20218b2393b81310b2137fbcebba1018"
+      },
+      {
+        "key": "Service Desk Analyst",
+        "sys_id": "e8218b2393b81310b2137fbcebba101a"
+      }
+    ],
+    "user": [
+      {
+        "key": "Dana Okafor",
+        "sys_id": "2c218b2393b81310b2137fbcebba101d"
+      },
+      {
+        "key": "Sofia Reyes",
+        "sys_id": "3c218b2393b81310b2137fbcebba1033"
+      },
+      {
+        "key": "Thomas Nguyen",
+        "sys_id": "f4218b2393b81310b2137fbcebba1038"
+      },
+      {
+        "key": "Grace Mwangi",
+        "sys_id": "78218b2393b81310b2137fbcebba1049"
+      },
+      {
+        "key": "Omar Haddad",
+        "sys_id": "34218b2393b81310b2137fbcebba104e"
+      },
+      {
+        "key": "Marcus Bello",
+        "sys_id": "cd218b2393b81310b2137fbcebba1052"
+      },
+      {
+        "key": "Priya Nair",
+        "sys_id": "85218b2393b81310b2137fbcebba1089"
+      },
+      {
+        "key": "Helen Carter",
+        "sys_id": "41218b2393b81310b2137fbcebba108e"
+      },
+      {
+        "key": "Daniel Osei",
+        "sys_id": "0d218b2393b81310b2137fbcebba1092"
+      },
+      {
+        "key": "Joan Ferris",
+        "sys_id": "8d218b2393b81310b2137fbcebba10a3"
+      },
+      {
+        "key": "Ava Lin",
+        "sys_id": "49218b2393b81310b2137fbcebba10a8"
+      },
+      {
+        "key": "Raj Patel",
+        "sys_id": "91218b2393b81310b2137fbcebba10c6"
+      },
+      {
+        "key": "Mei Tanaka",
+        "sys_id": "5d218b2393b81310b2137fbcebba10ca"
+      },
+      {
+        "key": "Sam Rivera",
+        "sys_id": "19218b2393b81310b2137fbcebba10cf"
+      }
+    ],
+    "HR profile": [
+      {
+        "key": "Dana Okafor (100492)",
+        "sys_id": "99218b2393b81310b2137fbcebba10e1"
+      },
+      {
+        "key": "Sofia Reyes (100488)",
+        "sys_id": "9d21cb2393b81310b2137fbcebba103f"
+      },
+      {
+        "key": "Thomas Nguyen (100477)",
+        "sys_id": "a921cb2393b81310b2137fbcebba1091"
+      },
+      {
+        "key": "Grace Mwangi (200015)",
+        "sys_id": "2d21cb2393b81310b2137fbcebba1098"
+      },
+      {
+        "key": "Omar Haddad (200021)",
+        "sys_id": "e121cb2393b81310b2137fbcebba10c5"
+      },
+      {
+        "key": "Marcus Bello (100310)",
+        "sys_id": "e121cb2393b81310b2137fbcebba10cc"
+      },
+      {
+        "key": "Priya Nair (100205)",
+        "sys_id": "6521cb2393b81310b2137fbcebba10d3"
+      },
+      {
+        "key": "Helen Carter (300001)",
+        "sys_id": "e521cb2393b81310b2137fbcebba10da"
+      },
+      {
+        "key": "Daniel Osei (200030)",
+        "sys_id": "7921cb2393b81310b2137fbcebba10e1"
+      },
+      {
+        "key": "Joan Ferris (400100)",
+        "sys_id": "f921cb2393b81310b2137fbcebba10e8"
+      },
+      {
+        "key": "Ava Lin (400101)",
+        "sys_id": "7d21cb2393b81310b2137fbcebba10ef"
+      },
+      {
+        "key": "Raj Patel (400102)",
+        "sys_id": "b5210f2393b81310b2137fbcebba1003"
+      },
+      {
+        "key": "Mei Tanaka (400103)",
+        "sys_id": "39210f2393b81310b2137fbcebba100a"
+      },
+      {
+        "key": "Sam Rivera (400104)",
+        "sys_id": "b9210f2393b81310b2137fbcebba1011"
+      }
+    ],
+    "primary job": [
+      {
+        "key": "Dana Okafor: Registered Nurse (Nursing)",
+        "sys_id": "02210f2393b81310b2137fbcebba1023"
+      },
+      {
+        "key": "Sofia Reyes: Registered Nurse (Nursing)",
+        "sys_id": "86210f2393b81310b2137fbcebba1036"
+      },
+      {
+        "key": "Thomas Nguyen: Radiologic Technologist (Radiology)",
+        "sys_id": "96210f2393b81310b2137fbcebba104f"
+      },
+      {
+        "key": "Grace Mwangi: Nurse Manager (Nursing)",
+        "sys_id": "12210f2393b81310b2137fbcebba1080"
+      },
+      {
+        "key": "Omar Haddad: Radiology Manager (Radiology)",
+        "sys_id": "56210f2393b81310b2137fbcebba108b"
+      },
+      {
+        "key": "Marcus Bello: Registered Nurse (ICU)",
+        "sys_id": "9a210f2393b81310b2137fbcebba1096"
+      },
+      {
+        "key": "Priya Nair: Billing Specialist (Billing)",
+        "sys_id": "a6210f2393b81310b2137fbcebba10ae"
+      },
+      {
+        "key": "Helen Carter: Chief Nursing Officer (Administration)",
+        "sys_id": "2e218b2393b81310b2137fbcebba100e"
+      },
+      {
+        "key": "Daniel Osei: Billing Manager (Billing)",
+        "sys_id": "6e210f2393b81310b2137fbcebba10f5"
+      },
+      {
+        "key": "Joan Ferris: IT Director (Information Technology)",
+        "sys_id": "a2214f2393b81310b2137fbcebba1001"
+      },
+      {
+        "key": "Ava Lin: IAM Engineer (Information Technology)",
+        "sys_id": "b6214f2393b81310b2137fbcebba100a"
+      },
+      {
+        "key": "Raj Patel: Service Desk Analyst (Information Technology)",
+        "sys_id": "fa214f2393b81310b2137fbcebba1015"
+      },
+      {
+        "key": "Mei Tanaka: Access Governance Lead (Information Technology)",
+        "sys_id": "32214f2393b81310b2137fbcebba1021"
+      }
+    ],
+    "user manager": [
+      {
+        "key": "Dana Okafor",
+        "sys_id": "2c218b2393b81310b2137fbcebba101d"
+      },
+      {
+        "key": "Sofia Reyes",
+        "sys_id": "3c218b2393b81310b2137fbcebba1033"
+      },
+      {
+        "key": "Thomas Nguyen",
+        "sys_id": "f4218b2393b81310b2137fbcebba1038"
+      },
+      {
+        "key": "Grace Mwangi",
+        "sys_id": "78218b2393b81310b2137fbcebba1049"
+      },
+      {
+        "key": "Omar Haddad",
+        "sys_id": "34218b2393b81310b2137fbcebba104e"
+      },
+      {
+        "key": "Marcus Bello",
+        "sys_id": "cd218b2393b81310b2137fbcebba1052"
+      },
+      {
+        "key": "Priya Nair",
+        "sys_id": "85218b2393b81310b2137fbcebba1089"
+      },
+      {
+        "key": "Helen Carter",
+        "sys_id": "41218b2393b81310b2137fbcebba108e"
+      },
+      {
+        "key": "Daniel Osei",
+        "sys_id": "0d218b2393b81310b2137fbcebba1092"
+      },
+      {
+        "key": "Joan Ferris",
+        "sys_id": "8d218b2393b81310b2137fbcebba10a3"
+      },
+      {
+        "key": "Ava Lin",
+        "sys_id": "49218b2393b81310b2137fbcebba10a8"
+      },
+      {
+        "key": "Raj Patel",
+        "sys_id": "91218b2393b81310b2137fbcebba10c6"
+      },
+      {
+        "key": "Mei Tanaka",
+        "sys_id": "5d218b2393b81310b2137fbcebba10ca"
+      }
+    ],
+    "view": [
+      {
+        "key": "u_contoso_worker_feed",
+        "sys_id": "72214baf93781310b2137fbcebba1017"
+      }
+    ],
+    "view table": [
+      {
+        "key": "u_contoso_worker_feed.hrp",
+        "sys_id": "cf214f2393b81310b2137fbcebba1048"
+      },
+      {
+        "key": "u_contoso_worker_feed.usr",
+        "sys_id": "93214f2393b81310b2137fbcebba10b1"
+      },
+      {
+        "key": "u_contoso_worker_feed.job",
+        "sys_id": "63214f2393b81310b2137fbcebba10e2"
+      },
+      {
+        "key": "u_contoso_worker_feed.dep",
+        "sys_id": "67218f2393b81310b2137fbcebba1003"
+      },
+      {
+        "key": "u_contoso_worker_feed.mgp",
+        "sys_id": "7b218f2393b81310b2137fbcebba1024"
+      }
+    ],
+    "view field": [
+      {
+        "key": "u_contoso_worker_feed.hrp_employee_number",
+        "sys_id": "8b214f2393b81310b2137fbcebba1066"
+      },
+      {
+        "key": "u_contoso_worker_feed.hrp_employment_start_date",
+        "sys_id": "97214f2393b81310b2137fbcebba1080"
+      },
+      {
+        "key": "u_contoso_worker_feed.hrp_employment_end_date",
+        "sys_id": "5f214f2393b81310b2137fbcebba108f"
+      },
+      {
+        "key": "u_contoso_worker_feed.usr_first_name",
+        "sys_id": "1b214f2393b81310b2137fbcebba10c1"
+      },
+      {
+        "key": "u_contoso_worker_feed.usr_last_name",
+        "sys_id": "17214f2393b81310b2137fbcebba10d1"
+      },
+      {
+        "key": "u_contoso_worker_feed.job_business_title",
+        "sys_id": "e3214f2393b81310b2137fbcebba10f2"
+      },
+      {
+        "key": "u_contoso_worker_feed.dep_name",
+        "sys_id": "e7218f2393b81310b2137fbcebba1013"
+      },
+      {
+        "key": "u_contoso_worker_feed.mgp_employee_number",
+        "sys_id": "fb218f2393b81310b2137fbcebba1034"
+      }
+    ],
+    "view join key": [
+      {
+        "key": "u_contoso_worker_feed.hrp_user",
+        "sys_id": "41064fe793b81310b2137fbcebba10b7"
+      },
+      {
+        "key": "u_contoso_worker_feed.job_hr_profile",
+        "sys_id": "310687ab93b81310b2137fbcebba100e"
+      },
+      {
+        "key": "u_contoso_worker_feed.job_primary",
+        "sys_id": "390687ab93b81310b2137fbcebba101c"
+      },
+      {
+        "key": "u_contoso_worker_feed.job_department",
+        "sys_id": "f90687ab93b81310b2137fbcebba102a"
+      },
+      {
+        "key": "u_contoso_worker_feed.job_manager",
+        "sys_id": "bd0687ab93b81310b2137fbcebba1038"
+      },
+      {
+        "key": "u_contoso_worker_feed.mgp_user",
+        "sys_id": "a07607eb93b81310b2137fbcebba109d"
+      }
+    ],
+    "role": [
+      {
+        "key": "contoso_hr_feed_reader",
+        "sys_id": "b3218f2393b81310b2137fbcebba106b"
+      }
+    ],
+    "ACL": [
+      {
+        "key": "read u_contoso_worker_feed",
+        "sys_id": "95c183a393b81310b2137fbcebba100c"
+      },
+      {
+        "key": "read u_contoso_worker_feed.*",
+        "sys_id": "51c183a393b81310b2137fbcebba1030"
+      },
+      {
+        "key": "confine read * to the view",
+        "sys_id": "a77ecb6b93f81310b2137fbcebba1057"
+      },
+      {
+        "key": "confine read sn_hr_core_profile to the view",
+        "sys_id": "22cecfeb93f81310b2137fbcebba1028"
+      }
+    ],
+    "ACL role": [
+      {
+        "key": "read u_contoso_worker_feed <- contoso_hr_feed_reader",
+        "sys_id": "19c18f2393b81310b2137fbcebba107f"
+      },
+      {
+        "key": "read u_contoso_worker_feed.* <- contoso_hr_feed_reader",
+        "sys_id": "a5c183a393b81310b2137fbcebba103a"
+      }
+    ],
+    "security attribute": [
+      {
+        "key": "contoso_HrJobReadersOrHrFeed",
+        "sys_id": "271e03ab93f81310b2137fbcebba10b5"
+      }
+    ],
+    "job data filter": [
+      {
+        "key": "sn_hr_core_job unless contoso_HrJobReadersOrHrFeed",
+        "sys_id": "1d9bbfeb7f085210a2e502284d866518"
+      }
+    ],
+    "integration user": [
+      {
+        "key": "svc.hr-feed",
+        "sys_id": "adc183a393b81310b2137fbcebba1047"
+      }
+    ],
+    "user role": [
+      {
+        "key": "svc.hr-feed <- contoso_hr_feed_reader",
+        "sys_id": "56d343a793b81310b2137fbcebba1068"
+      }
+    ]
+  }
+}
