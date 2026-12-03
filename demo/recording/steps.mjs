@@ -876,8 +876,7 @@ export function stepsV2(c) {
       // end (2026-11-26), so the rule's one-hour search finds 0 events now. The frame of the 2026-11-17
       // run has a callout burned in, so it is not used. The PC shows the record of the live feed (E113).
       standIn: process.platform === 'win32'
-        ? [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: SPLUNKLIVE, line: lineOf(SPLUNKLIVE, /"parity_09_15Z"/), endLine: lineOf(SPLUNKLIVE, /"splunk_livefeed"/) + 5, highlight: true },
-          { do: 'code.highlight', file: SPLUNKLIVE, line: lineOf(SPLUNKLIVE, /^ {2}"splunk": \{/), endLine: lineOf(SPLUNKLIVE, /^ {2}"splunk": \{/) + 3 }]
+        ? [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: SPLUNKLIVE, line: lineOf(SPLUNKLIVE, /"parity_09_15Z"/), endLine: lineOf(SPLUNKLIVE, /"splunk_livefeed"/) + 5, highlight: true }]
         : [{ do: 'web.open', url: SPLUNK_PIM, settle: 8000 }, { do: 'web.highlight', target: { re: '^\\d[\\d,]* (events?|results?)\\b', nth: 0 }, tag: 'The same rule, on the live log' }],
       previewSay: S(process.platform === 'win32'
         ? 'On November 5 I fed Splunk the tenant\'s live logs every five minutes. I measured the copy against Log Analytics: the same count in each table. Then the Splunk twin of my failed sign-in rule fired on real events, as the Sentinel rule did.'
