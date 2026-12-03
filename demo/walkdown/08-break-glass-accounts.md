@@ -17,7 +17,7 @@ Chapter 7 step 2 (the premium apply makes the accounts and `Break-Glass-Admins`)
 
 1. [PC] Entra > Identity > Users > search "break". → Two accounts, members of `Break-Glass-Admins`. **LIVE**
 2. [PC] Register one passkey per account: [`lab/terraform/docs/human-steps.md`](../../lab/terraform/docs/human-steps.md), step 6. The first run used software passkeys (drill runbook, "Lab deviation"); a hardware key is better. Show no serial on camera. **LIVE**
-3. [Mac or PC] `lab/scripts/powershell/01-Verify-Baseline.ps1`. → Every check PASS, including "break-glass excluded from every CA policy". **LIVE**
+3. [PC] `lab/scripts/powershell/01-Verify-Baseline.ps1`. → Every check PASS, including "break-glass excluded from every CA policy". **LIVE**
 4. [PC] Show the exclusion in code: `lab/terraform/modules/conditional-access/` and its tests. **LIVE**
 5. [PC] Drill: [`lab/docs/runbooks/break-glass-drill.md`](../../lab/docs/runbooks/break-glass-drill.md); `Invoke-BreakGlassDrill.ps1` for the pre-checks. Then each account signs in with its key. **LIVE**
 6. [PC] Day 8, after Sentinel: Sentinel > Incidents. → The `break-glass-signin.kql` incident for each sign-in. **LIVE**

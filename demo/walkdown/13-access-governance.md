@@ -16,10 +16,10 @@ Chapters 3 and 4. A fallback reviewer group: repo Variable `TF_ACCESS_REVIEW_FAL
 ## Steps
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-13-reviews`: `enable_access_reviews_privileged`, `_requestable`, `_inactive` = `true`. → Output-only for two of them; read why in `lab.tfvars`. **LIVE**
-2. [Mac or PC] `terraform output -json access_review_definitions > reviews.json`, then `post-apply/New-AccessReviewDefinitions.ps1 -DefinitionsPath reviews.json` (`-WhatIf` first). **LIVE**
+2. [PC] `terraform output -json access_review_definitions > reviews.json`, then `post-apply/New-AccessReviewDefinitions.ps1 -DefinitionsPath reviews.json` (`-WhatIf` first). **LIVE**
 3. [PC] Entra > Identity Governance > Access reviews. → Tier-0 and Tier-1 privileged group reviews, quarterly. **LIVE**
 4. [PC] As a nurse test user: My Access > Pharmacy - Controlled Substances Apps > Request. → "You cannot request access as you currently have incompatible group membership(s)…". **LIVE**
-5. [Mac or PC] `lab/scripts/powershell/09-SoD-Report.ps1`. → Per rule: people holding both sides. **LIVE**
+5. [PC] `lab/scripts/powershell/09-SoD-Report.ps1`. → Per rule: people holding both sides. **LIVE**
 
 ## Say this (in your own words)
 

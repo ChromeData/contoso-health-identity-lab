@@ -29,19 +29,19 @@ Before: disable the nightly workflows that use the old tenant,"Request: GitHub >
 Done when: Both workflows show Disabled.
 
 Plan: demo/walkdown/RUN-PLAN.md",Medium,walkdown,plan-b6,B6
-Before: read the AWS Free plan credit and end date,"Request: AWS Billing console with the root login on the Mac: read the credit left and the end date of the Free plan.
+Before: read the AWS and Azure bills,"Request: AWS is on the Paid plan with $0 credit. Sign in by hand (root login in Credential Manager, contoso-lab-aws-root) and read Billing and Cost Management > Bills. Azure: the Mac listed 'Azure subscription 1' as Enabled; check Subscriptions and Cost analysis.
 
-Done when: Both values are written in this ticket.
+Done when: Both bills are written in this ticket; anything above $1 a month is stopped.
 
-Plan: demo/walkdown/RUN-PLAN.md",Medium,walkdown,plan-b7,B7
+Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-b7,B7
 Before: recording kit on the PC,"Request: Camera (a phone as a webcam is enough), OBS Studio, the G733 headset. Record a 2-minute test and watch it back.
 
 Done when: Face, voice and screen are clear in the test file.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-b8,B8
-Before: rehearse the bootstrap with no sign-in,"Request: On the Mac: lab/setup/after-signup.sh (dry run) with the new handback.env.
+Before: a WSL clone for the build,"Request: Clone the repo to ~/contoso-health-identity-lab in WSL (LF line ends). Open it in VS Code with the WSL extension.
 
-Done when: It prints steps A to F with no error.
+Done when: git status is clean in the WSL clone.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b9,B9
 Before: prepare the Day 0 free-tier branch,"Request: Branch kan-d0-free-tier: in lab.tfvars every enable_* false except enable_evidence_store, every CA state report-only, leaver_role_assignment_import_id empty. Do not push.
@@ -51,22 +51,47 @@ Done when: git diff --stat shows one file.
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b10,B10
 Before: choose the new LAB_SUFFIX,"Request: Four new characters for the global names (state account, Key Vaults). Not the old ones.
 
-Done when: The value is in handback.env on the Mac.
+Done when: The value is in lab/setup/handback.env.
 
 Plan: demo/walkdown/RUN-PLAN.md",Medium,walkdown,plan-b11,B11
+Before: install the tools in WSL,"Request: bash lab/setup/install-wsl-tools.sh, then --check (demo/walkdown/BUILD-ON-THIS-PC.md).
+
+Done when: Every tool shows its pinned version.
+
+Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-b12,B12
+Before: a backed-up state home for the okta and aws roots,"Request: PR: backend azurerm block in lab/terraform/okta and lab/terraform/aws, container tfstate-clinic, and a short ADR that amends ADR 0022 (demo/walkdown/RELINK-OKTA-AWS.md section 1).
+
+Done when: Merged; the init command for each root is written in this ticket.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b13,B13
+Before: read the Okta and AWS re-link plan,"Request: Read demo/walkdown/RELINK-OKTA-AWS.md. Make one Day 4 ticket (AWS ids, imports) and one Day 13 ticket (Okta ids, imports).
+
+Done when: You can say which objects are imported and which are made fresh.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b14,B14
+Before: offline rehearsal on this PC,"Request: In the WSL clone: bash lab/setup/rehearse-offline.sh.
+
+Done when: It ends with N of N passed.
+
+Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-b15,B15
+Before: check the scripts read Credential Manager,"Request: WSL: python3 -I lab/scripts/demo/signin/keychain_shim.py find-generic-password -s contoso-lab-okta-token -w >/dev/null && echo found
+
+Done when: It prints found and no secret.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b16,B16
 Day 0: start the clocks in order,"Request: RUN-PLAN Day 0 lines 1 to 6: E5 trial, recurring billing off, Governance trial, recurring billing off, Azure pay-as-you-go, domain verify, bootstrap.
 
 Done when: Both trials show their end dates with recurring billing off; the subscription exists; the domain is verified.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-d0,D0
-Day 2: set the $30 budget,"Request: Azure portal > Subscriptions > Budgets > Add: monthly $30, alerts at $10, $20, $27 actual and 100% forecast.
+Day 2: set the Azure and AWS budgets,"Request: Azure: monthly $27, alerts at $9, $18, $24 actual and 100% forecast. AWS: monthly $3 with an email alert at 100%.
 
-Done when: The budget shows; a test alert email arrives or the alert rows show.
+Done when: Both budgets show.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-d2,D2
-Day 27: tear down and stop all billing,"Request: RUN-PLAN tear-down steps 1 to 6: flags off, resource groups deleted, subscription cancelled, Okta provider inactive, AWS instance stopped.
+Day 27: tear down and stop all billing,"Request: RUN-PLAN tear-down steps 1 to 7: flags off, okta and aws state pulled to a local copy, resource groups deleted, subscription cancelled, Okta provider inactive, AWS Session Manager destroyed.
 
-Done when: Next day, Cost Management shows no new cost.
+Done when: Next day, Azure Cost Management and AWS Bills show no new cost.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-d27,D27
 Ch01: hire Sam Rivera in HR with no IT ticket,"Request: HR hires Sam Rivera, cloud engineer, start date today. IT does nothing by hand: the account must come from the HR record.

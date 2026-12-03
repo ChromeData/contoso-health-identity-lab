@@ -7,22 +7,23 @@ The first run of this lab ended with the trials on 2026-11-26. The walk-down is 
 1. [RUN-PLAN.md](RUN-PLAN.md): what to finish first, the Day 0 order, the 30-day schedule, the $30 money guard, and why Option A.
 2. [21. The lab in VS Code and GitHub](21-the-lab-in-vs-code-and-github.md) and [19. Change access with code](19-change-access-with-code.md): the bootstrap and the pull-request flow (P1 to P11). Every other runbook points to it.
 3. The other runbooks, in the order of the schedule in RUN-PLAN (not in chapter order).
-4. [BOOTSTRAP-ON-WINDOWS.md](BOOTSTRAP-ON-WINDOWS.md): only if the Mac is not available.
+4. [BUILD-ON-THIS-PC.md](BUILD-ON-THIS-PC.md): the tools, the secrets, the rehearsal, and what still needs a sign-in. Everything runs on this PC.
+5. [RELINK-OKTA-AWS.md](RELINK-OKTA-AWS.md): how the Okta and AWS roots get their lost state back.
 
-[`jira-tickets.csv`](jira-tickets.csv) holds the 38 tickets (one per chapter, the "Before" tasks, Day 0, the budget and the tear-down). Import it into Jira project `KAN`. Open the chapter's ticket before you start its runbook.
+[`jira-tickets.csv`](jira-tickets.csv) holds the 43 tickets (one per chapter, 16 "Before" tasks, Day 0, the budgets and the tear-down). Import it into Jira project `KAN`. Open the chapter's ticket before you start its runbook.
 
 ## Each runbook has the same parts
 
-Ticket · Must already exist · Steps (`[Mac]` or `[PC]`; **LIVE**, or **RECORD** = show the earlier record) · Say this (each fact with its source: an ADR number, a field note number or a capture-log row) · If it goes wrong · Undo.
+Ticket · Must already exist · Steps (`[PC]` in Windows, `[PC, WSL]` in the WSL clone; **LIVE**, or **RECORD** = show the earlier record) · Say this (each fact with its source: an ADR number, a field note number or a capture-log row) · If it goes wrong · Undo.
 
 ## What you need before Day 0
 
 - The two training packs finished: you explain P1 to P11 with no notes.
-- The 38 tickets in Jira; ServiceNow `dev467702` awake with the HR module.
+- The tools installed and the offline rehearsal passed (B12, B15); the 43 tickets in Jira; ServiceNow `dev467702` awake with the HR module.
 - 0 open pull requests; the Day 0 branch `kan-d0-free-tier` ready, not pushed.
 - `contosohealthlab.com` removed from the old tenant.
 - A camera, OBS Studio and a 2-minute test recording you watched back.
-- A card, the Mac with Porkbun and the AWS root login, about $30.
+- The AWS and Azure bills read (B7); a card; about $30 for Azure and AWS together.
 
 | # | Runbook | # | Runbook |
 |---|---|---|---|

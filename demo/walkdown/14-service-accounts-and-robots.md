@@ -15,10 +15,10 @@ Chapters 3 and 4 (the apps exist). `lab/iga/nhi-owners.json` updated with the ne
 
 ## Steps
 
-1. [Mac or PC] `lab/scripts/powershell/06-NHI-Inventory.ps1` (first run, no owner register). → Counts by type and findings by severity; some with no owner. **LIVE**
+1. [PC] `lab/scripts/powershell/06-NHI-Inventory.ps1` (first run, no owner register). → Counts by type and findings by severity; some with no owner. **LIVE**
 2. [PC] Open the CSV. Pick the ones with no owner. **LIVE**
 3. [PC] Edit `lab/iga/nhi-owners.json`: two owners each. PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-14-nhi-owners`. → Docs-only plan: `terraform plan` shows Skipped. **LIVE**
-4. [Mac or PC] Run it again with `-OwnersRegisterPath lab/iga/nhi-owners.json`. → 0 with no owner. **LIVE**
+4. [PC] Run it again with `-OwnersRegisterPath lab/iga/nhi-owners.json`. → 0 with no owner. **LIVE**
 5. [PC] Entra > Enterprise applications > App management policies (or `post-apply/Set-AppGovernancePolicy.ps1` output). → No new secrets, 180-day certificates. **LIVE**
 
 ## Say this (in your own words)

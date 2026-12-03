@@ -11,12 +11,12 @@ Day 0 (part 1: bootstrap and the first PR) and Day 15 (part 2: the overview) · 
 
 ## Must already exist
 
-Day 0 lines 1 to 5 of [RUN-PLAN](RUN-PLAN.md). On the Mac: `lab/setup/handback.env` filled in, the tools `az`, `gh`, `jq`, Terraform 1.16.5. Branch `kan-d0-free-tier` (task B10). `gh auth status` on the Mac shows **your** account, not the bot: step C makes that account the `prod` reviewer, and the bot cannot set repo variables.
+Day 0 lines 1 to 5 of [RUN-PLAN](RUN-PLAN.md). In the WSL clone: `lab/setup/handback.env` filled in; the tools from `lab/setup/install-wsl-tools.sh` (task B12). Branch `kan-d0-free-tier` (task B10). `gh auth status` in WSL shows **your** account, not the bot: step C makes that account the `prod` reviewer, and the bot cannot set repo variables.
 
 ## Steps
 
-1. [Mac] `lab/setup/after-signup.sh` (dry run). → You see steps A to F, each line marked `(dry)`. **LIVE**
-2. [Mac] `lab/setup/after-signup.sh --yes`. Approve the device-code sign-in as `admin@` in the browser. → Step A makes the state account; step B applies `envs/bootstrap` and prints the PLAN and APPLY client ids; step C sets the GitHub variables and the `prod` environment. **LIVE**
+1. [PC, WSL] `lab/setup/after-signup.sh` (dry run). → You see steps A to F, each line marked `(dry)`. **LIVE**
+2. [PC, WSL] `lab/setup/after-signup.sh --yes`. Approve the device-code sign-in as `admin@` in the browser. → Step A makes the state account; step B applies `envs/bootstrap` and prints the PLAN and APPLY client ids; step C sets the GitHub variables and the `prod` environment. **LIVE**
 3. [PC] GitHub > Settings > Environments > `prod`. → Required reviewer is you, "Prevent self-review" is on, deployment branch is `main` only. **LIVE**
 4. [PC] Push the prepared branch and open the PR as the bot (Git Bash, in the clone):
    `bot-gh push kan-d0-free-tier`, then `bot-gh gh pr create --base main --head kan-d0-free-tier --fill`. → A PR by `contoso-health-lab-bot[bot]`. **LIVE**

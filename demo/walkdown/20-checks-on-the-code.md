@@ -18,7 +18,7 @@ Chapter 21. Task B6 reversed: enable `config-drift` again (Actions > config-drif
 1. [PC] VS Code: [`lab/pipelines/scanner-selftest/selftest.sh`](../../lab/pipelines/scanner-selftest/selftest.sh) and the two fixtures `fixtures/bad/main.tf`, `fixtures/good/main.tf`. **LIVE**
 2. [PC] Any open PR > Checks > `lab-tests`. → The self-test: bad fixture caught, clean twin passed. **LIVE**
 3. [PC] WSL: the Kubernetes role check, [`lab/k8s/rbac-lint/README.md`](../../lab/k8s/rbac-lint/README.md): `python3 rbac_lint.py fixtures/risky-rbac.yaml`. → It names the risky rules. **LIVE (offline)**. The cluster run is a **RECORD:** [`lab/evidence/k8s-rbac-lint/20261106T071006Z/`](../../lab/evidence/k8s-rbac-lint/20261106T071006Z/).
-4. [Mac or PC] Fresh baseline for the new tenant: `lab/scripts/powershell/Export-IdentityConfig.ps1 -Public`, then put the result in `lab/config-baseline/identity-config.json` (the old file is the old tenant). PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-20-baseline`. **LIVE**
+4. [PC] Fresh baseline for the new tenant: `lab/scripts/powershell/Export-IdentityConfig.ps1 -Public`, then put the result in `lab/config-baseline/identity-config.json` (the old file is the old tenant). PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-20-baseline`. **LIVE**
 5. [PC] Enable `config-drift`, then Run workflow. → Green, no findings. **LIVE**
 
 **PR flow for a check change, step by step:** P1 branch, P2 edit, P3 commit, P4 `bot-gh push`, P5 `bot-gh gh pr create`, P6 wait for the 5 checks, P7 read the plan, P8 Approve, P9 `bot-gh gh pr merge --squash`. A change outside `lab/terraform/` starts no apply: P10 and P11 do not happen.

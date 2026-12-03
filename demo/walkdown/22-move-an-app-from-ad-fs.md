@@ -18,7 +18,7 @@ Chapter 2 (DC01, Cloud Sync). Your operator IP in the pipeline config vault (`tf
 Follow [`lab/adfs/README.md`](../../lab/adfs/README.md), "Run order (STE)". In short:
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-22-adfs-window`: `enable_adfs_https = true`. → A public IP on DC01, port 443 from your /32 only. **LIVE**
-2. [Mac] The AD FS install and the relying party scripts, through `run-on-dc.py`. → **LIVE (no camera)**
+2. [PC, WSL] The AD FS install and the relying party scripts, through `run-on-dc.py`. → **LIVE (no camera)**
 3. [PC] Sign in to the claims viewer through AD FS. → **RECORD if short of time:** [`lab/evidence/adfs-migration/20261107T0131Z/`](../../lab/evidence/adfs-migration/20261107T0131Z/).
 4. [PC] PR `kan-22-claims-app`: `enable_claims_viewer_app = true` and the two group ids. → The Entra app ([`lab/terraform/modules/apps/claims_viewer.tf`](../../lab/terraform/modules/apps/claims_viewer.tf)). **LIVE**
 5. [PC] PR `kan-22-close`: `enable_adfs_https = false`. → The public IP goes. **LIVE**

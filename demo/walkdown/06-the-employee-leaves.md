@@ -11,16 +11,16 @@ Day 7 · 1 h 30 min · cost: DC01 running; Logic App runs cost cents
 
 ## Must already exist
 
-Chapters 1 to 5. The leaver Logic App: PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-06-leaver`, `enable_lcw_leaver_extension = true` (keep `leaver_role_assignment_import_id = ""`). Then [Mac or PC] `post-apply/New-LifecycleWorkflows.ps1 -IncludeLeaveDateLeaver -LeaverExtensionLogicAppName <output> -UpdateExisting`.
+Chapters 1 to 5. The leaver Logic App: PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-06-leaver`, `enable_lcw_leaver_extension = true` (keep `leaver_role_assignment_import_id = ""`). Then [PC] `post-apply/New-LifecycleWorkflows.ps1 -IncludeLeaveDateLeaver -LeaverExtensionLogicAppName <output> -UpdateExisting`.
 
 ## Steps
 
-1. [Mac] `lab/scripts/demo/preflight.sh`. → READY. **LIVE (no camera)**
+1. [PC, WSL] `lab/scripts/demo/preflight.sh`. → READY. **LIVE (no camera)**
 2. [PC] HR system: Sam Rivera > Terminate, date today. Note the time. **LIVE**
 3. [PC] GitHub > Actions > `hr-feed`. → One leaver sent. **LIVE**
 4. [PC] Entra > Users > Sam. → Account enabled: No. Then the provisioning logs of the AWS and ServiceNow apps: Disable, Success. **LIVE**
 5. [PC] Entra > Identity Governance > Lifecycle workflows > the leaver > Workflow history. → The Logic App task ran; Sam's automatic packages are removed. **LIVE**
-6. [Mac or PC] `lab/scripts/powershell/04-Leaver.ps1` (verify mode). → A time for each system. **LIVE**
+6. [PC] `lab/scripts/powershell/04-Leaver.ps1` (verify mode). → A time for each system. **LIVE**
 
 ## Say this (in your own words)
 
@@ -35,4 +35,4 @@ Chapters 1 to 5. The leaver Logic App: PR flow (P1 to P11 in [19](19-change-acce
 
 ## Undo
 
-A leaver is not undone. To re-run the take: re-hire a new test worker (chapter 1); `lab/scripts/demo/reset-demo-hire.sh` [Mac] cleans the demo hire.
+A leaver is not undone. To re-run the take: re-hire a new test worker (chapter 1); `lab/scripts/demo/reset-demo-hire.sh` [PC, WSL] cleans the demo hire.

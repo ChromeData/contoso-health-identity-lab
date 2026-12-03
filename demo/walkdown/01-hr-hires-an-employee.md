@@ -11,7 +11,7 @@ Day 3 · 45 min · cost: DC01 running (about $0.17 an hour)
 
 ## Must already exist
 
-DC01 built and Cloud Sync running (chapter 2 steps 1 to 3). The HR provisioning app (`lab/scripts/mock-hr/New-InboundProvisioningApp.ps1`, run once on Day 3 [Mac]). HR source: ServiceNow HR if `feat/servicenow-hr-source` is merged (task B4), else OrangeHRM in WSL (`lab/hris/orangehrm/hris.sh`).
+DC01 built and Cloud Sync running (chapter 2 steps 1 to 3). The HR provisioning app (`lab/scripts/mock-hr/New-InboundProvisioningApp.ps1`, run once on Day 3 [PC, WSL]). HR source: ServiceNow HR if `feat/servicenow-hr-source` is merged (task B4), else OrangeHRM in WSL (`lab/hris/orangehrm/hris.sh`).
 
 ## Steps
 
@@ -30,9 +30,9 @@ DC01 built and Cloud Sync running (chapter 2 steps 1 to 3). The HR provisioning 
 ## If it goes wrong
 
 - No `hr-feed` run: the connector did not see the row. Check its log, then the view or the ServiceNow table.
-- Provisioning log says "quarantine": the agent on DC01 was offline. Start DC01, then run [`lab/scripts/demo/preflight.sh`](../../lab/scripts/demo/preflight.sh) [Mac]. (field note 4)
+- Provisioning log says "quarantine": the agent on DC01 was offline. Start DC01, then run [`lab/scripts/demo/preflight.sh`](../../lab/scripts/demo/preflight.sh) [PC, WSL]. (field note 4)
 - The feed run stops "cannot read run history": that is the fail-closed rule, not a bug. Re-run it. (field note 9)
 
 ## Undo
 
-Terminate Sam in HR (that is chapter 6), or [Mac] `lab/scripts/dc/Remove-DemoHire.ps1` through `run-on-dc.py`.
+Terminate Sam in HR (that is chapter 6), or [PC, WSL] `lab/scripts/dc/Remove-DemoHire.ps1` through `run-on-dc.py`.

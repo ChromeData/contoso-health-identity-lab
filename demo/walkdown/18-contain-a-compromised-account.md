@@ -15,7 +15,7 @@ Chapter 16 (Sentinel on, ITDR rules on). A Teams team and channel for the SOC, a
 
 ## Steps
 
-1. [Mac or PC] `lab/scripts/monitoring/Deploy-ContainmentPlaybook.ps1` (dry run, then real). It prints the playbook id. Set repo Variable `TF_CONTAINMENT_PLAYBOOK_ID`. **LIVE (no camera)**
+1. [PC] `lab/scripts/monitoring/Deploy-ContainmentPlaybook.ps1` (dry run, then real). It prints the playbook id. Set repo Variable `TF_CONTAINMENT_PLAYBOOK_ID`. **LIVE (no camera)**
 2. [PC] Authorize the Teams connection: `lab/scripts/monitoring/authorize-teams-connection.mjs` ([`lab/scripts/monitoring/README.md`](../../lab/scripts/monitoring/README.md), "Containment playbook"). **LIVE**
 3. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-18-containment`: `enable_itdr_containment = true`. **LIVE**
 4. [PC] Make the throwaway user High risk (Graph `confirmCompromised`, test account only), and start the playbook from the incident. **LIVE**

@@ -19,7 +19,7 @@ Chapters 2 and 16. DC01 SecurityEvent rows in the workspace: `SecurityEvent | wh
 2. [PC] VS Code: [`lab/kql/kerberoast-rc4-service-ticket.kql`](../../lab/kql/kerberoast-rc4-service-ticket.kql): the rule reads each column, and reads `EventData` when the column is empty. **LIVE**
 3. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-24-release-dc-rules`: remove `kerberoast_rc4_service_ticket` (and the other DC01 rules with rows) from `itdr_exclude_rules`. → The plan adds the rules. **LIVE**
 4. [PC] Sentinel > Analytics > the Kerberoasting rule. → Enabled. **LIVE**
-5. [Mac] From a lab test box only, a lab Kerberoast of the planted SPN accounts (evidence plan E51b). → Sentinel > Incidents: the Kerberoasting incident. **LIVE**
+5. [PC, WSL] From a lab test box only, a lab Kerberoast of the planted SPN accounts (evidence plan E51b). → Sentinel > Incidents: the Kerberoasting incident. **LIVE**
 6. [PC] The earlier proof: [`lab/evidence/detection-proof/20261201T051529Z/README.md`](../../lab/evidence/detection-proof/20261201T051529Z/README.md). **RECORD**
 
 ## Say this (in your own words)

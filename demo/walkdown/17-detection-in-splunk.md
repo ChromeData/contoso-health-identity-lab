@@ -18,7 +18,7 @@ Splunk in WSL Ubuntu (Docker; the clone at `/opt/contoso-health-identity-lab`; S
 1. [PC] WSL: `cd /opt/contoso-health-identity-lab/lab/splunk && ./splunk-up.sh` ([`lab/splunk/README.md`](../../lab/splunk/README.md), "Run order"). → Splunk Web at `http://127.0.0.1:8000`; index, app, alerts and HEC verified. **LIVE**
 2. [PC] WSL: `lab/splunk/replay-synthetic.py --dry-run`, then `lab/splunk/replay-synthetic.py`. → It sends the harness cases to `index=entra`, runs every Contoso search, and writes `lab/evidence/splunk/<UTC>/results.json`. **LIVE (offline, can be done before the clock)**
 3. [PC] Splunk > Search & Reporting > Alerts (filter `Contoso`) > Activity > Triggered Alerts. → The PIM activation alert fired on its cases. **LIVE**
-4. [PC] Live rows, on demand: `./ingest-from-loganalytics.sh --timespan PT24H`. It needs `az` signed in inside WSL (see [BOOTSTRAP-ON-WINDOWS](BOOTSTRAP-ON-WINDOWS.md)); the 5-minute feed is a Mac LaunchAgent. → Rows from the new workspace. **LIVE**
+4. [PC] Live rows, on demand: `./ingest-from-loganalytics.sh --timespan PT24H`. It needs `az` signed in inside WSL ([BUILD-ON-THIS-PC](BUILD-ON-THIS-PC.md)); the old 5-minute feed was a Mac LaunchAgent and is not used. → Rows from the new workspace. **LIVE**
 5. [PC] VS Code: `lab/splunk/detections/pim-activation.spl` next to `lab/kql/pim-activation.kql`. **LIVE**
 
 ## Say this (in your own words)

@@ -11,16 +11,16 @@ Day 10 · 2 h (Bastion create takes about 11 minutes, delete about 9) · cost: B
 
 ## Must already exist
 
-Chapters 2 and 9. An owner-opened operator write session (`envs/operator`, `operator_write_session`) [Mac]. DC01 started.
+Chapters 2 and 9. An owner-opened operator write session (`envs/operator`, `operator_write_session`) [PC, WSL]. DC01 started.
 
 ## Steps
 
-1. [Mac] [`lab/secrets/state-leak/README.md`](../../lab/secrets/state-leak/README.md), "Run it": `lab/secrets/state-leak/run.sh`. → The secret value is not in the state. **LIVE**
+1. [PC, WSL] [`lab/secrets/state-leak/README.md`](../../lab/secrets/state-leak/README.md), "Run it": `lab/secrets/state-leak/run.sh`. → The secret value is not in the state. **LIVE**
 2. [PC] Azure portal > Key vaults > `kv-idlab-<suffix>` > Secrets. → Names only; you see no value without an activation. **LIVE**
-3. [Mac] `lab/scripts/operator/op bash lab/bastion/capture.sh owner-steps` (do what it prints), then `… capture.sh up`. Start a timer. → Bastion Premium created (about 11 minutes). **LIVE**
+3. [PC, WSL] `lab/scripts/operator/op bash lab/bastion/capture.sh owner-steps` (do what it prints), then `… capture.sh up`. Start a timer. → Bastion Premium created (about 11 minutes). **LIVE**
 4. [PC] As `adm-presenter`: PIM > activate PIM-Demo-Readers, 1 hour, with a reason. Then Azure portal > `vm-dc01` > Connect > Bastion. → Before the activation: 403. After: the DC01 desktop. Run `whoami & hostname`. **LIVE**
-5. [Mac] `… capture.sh playback-on`. [PC] As the reviewer: Bastion > Settings > Session recordings > View recording. → The session plays. **LIVE**
-6. [Mac] `… capture.sh down`. → Bastion, its IP and the sandbox grants are gone (read back). Stop the timer. **LIVE**
+5. [PC, WSL] `… capture.sh playback-on`. [PC] As the reviewer: Bastion > Settings > Session recordings > View recording. → The session plays. **LIVE**
+6. [PC, WSL] `… capture.sh down`. → Bastion, its IP and the sandbox grants are gone (read back). Stop the timer. **LIVE**
 
 ## Say this (in your own words)
 

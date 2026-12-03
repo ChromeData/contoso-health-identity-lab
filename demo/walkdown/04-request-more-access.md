@@ -16,7 +16,7 @@ Chapter 3. ServiceNow `dev467702` awake (task B3). Two test users from HR: a nur
 ## Steps
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-04-servicenow`: `enable_servicenow_sso`, `enable_servicenow_provisioning`, `servicenow_provisioning_job_enabled`, `enable_servicenow_fulfilment` = `true`. Set repo Variable `TF_SERVICENOW_INSTANCE_URL` first. **LIVE**
-2. [Mac] [`lab/servicenow/README.md`](../../lab/servicenow/README.md), "Order": `python3 -I lab/servicenow/apply.py`. → The catalog item and the fulfilment app id are set. **LIVE (no camera)**
+2. [PC, WSL] [`lab/servicenow/README.md`](../../lab/servicenow/README.md), "Order": `python3 -I lab/servicenow/apply.py`. → The catalog item and the fulfilment app id are set. **LIVE (no camera)**
 3. [PC] As the nurse: ServiceNow portal (Entra sign-in) > the ICU float catalog item > a reason > Submit. → A request number. **LIVE**
 4. [PC] As the manager: the approval > Approve, with a reason. **LIVE**
 5. [PC] Entra > Identity Governance > Entitlement management > Access packages > ICU - Float Access > Assignments. → The nurse: Delivered, end date in 180 days. **LIVE**

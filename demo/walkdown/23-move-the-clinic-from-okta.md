@@ -11,14 +11,14 @@ Day 13 · 2 h 30 min · cost: $0 (Okta Integrator Free)
 
 ## Must already exist
 
-Chapter 3 (`enable_sso_apps`). The Okta API token: on this PC in Credential Manager; on the Mac export it as `OKTA_API_TOKEN` (never in a file).
+Chapter 3 (`enable_sso_apps`). The Okta API token: in Credential Manager (`contoso-lab-okta-token`); the scripts read it through the Keychain port. The re-link plan: [RELINK-OKTA-AWS](RELINK-OKTA-AWS.md).
 
 ## Steps
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-23-okta`: `enable_okta_federation = true`, `enable_clinic_results_app = true`. → The `okta-clinic-idp` app and CA061 (enforced from the start). **LIVE**
-2. [Mac] In `lab/terraform/okta/terraform.tfvars` set `entra_tenant_id` to the new tenant. Then `terraform -chdir=lab/terraform/okta plan`, then apply. Enter the new client secret once. → The plan changes the identity provider "Microsoft Entra ID (Contoso Health)" to the new tenant. **LIVE**
+2. [PC, WSL] The Okta root's state is lost: re-link it first ([RELINK-OKTA-AWS](RELINK-OKTA-AWS.md), section 2: read the ids, import, `entra_tenant_id` = the new tenant). Then `terraform -chdir=lab/terraform/okta plan`, then apply, with the new client secret in `TF_VAR_entra_client_secret`. → The plan changes the identity provider "Microsoft Entra ID (Contoso Health)" to the new tenant. **LIVE**
 3. [PC] Okta Admin > Security > Identity Providers. → The provider is Active, issuer = the new tenant. **LIVE**
-4. [Mac or PC] [`lab/okta-migration/README.md`](../../lab/okta-migration/README.md), "How to run it": inventory, then `cutover.mjs` prestage, staging test, cutover, rollback, cutover. → Each step PASS, with its time. **LIVE**
+4. [PC] [`lab/okta-migration/README.md`](../../lab/okta-migration/README.md), "How to run it": inventory, then `cutover.mjs` prestage, staging test, cutover, rollback, cutover. → Each step PASS, with its time. **LIVE**
 5. [PC] Open `lab/okta-migration/tracker.md`. → Clinic Lab Results: cut over, PASS entra. **LIVE**
 
 ## Say this (in your own words)

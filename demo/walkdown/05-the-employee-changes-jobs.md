@@ -15,11 +15,11 @@ Chapters 1 to 3. DC01 started (`preflight.sh` READY).
 
 ## Steps
 
-1. [Mac] `lab/scripts/demo/preflight.sh`. → READY (DC01 up, agent up, no quarantine). **LIVE (no camera)**
+1. [PC, WSL] `lab/scripts/demo/preflight.sh`. → READY (DC01 up, agent up, no quarantine). **LIVE (no camera)**
 2. [PC] HR system: Marcus Bello > Job > Department ICU > Save. **LIVE**
 3. [PC] GitHub > Actions > `hr-feed`. → One mover sent. **LIVE**
 4. [PC] Entra > Users > Marcus Bello > Properties. → Department ICU (after the next Cloud Sync cycle). **LIVE**
-5. [Mac or PC] `lab/scripts/powershell/03-Mover.ps1` (it checks, and it is the fallback). → The ICU package delivered. **LIVE**
+5. [PC] `lab/scripts/powershell/03-Mover.ps1` (it checks, and it is the fallback). → The ICU package delivered. **LIVE**
 6. [PC] My Access as Marcus, or Entra > Access packages > ICU - Critical Care Apps > Assignments. → Marcus, automatic policy. **LIVE**
 
 ## Say this (in your own words)

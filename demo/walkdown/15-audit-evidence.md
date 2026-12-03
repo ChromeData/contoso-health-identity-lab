@@ -15,8 +15,8 @@ The evidence store from the Day 0 free-tier PR (`enable_evidence_store = true`).
 
 ## Steps
 
-1. [Mac] `lab/setup/tenant-human-steps.sh`. → "granted … (condition: delete denied in 'evidence')". **LIVE (no camera)**
-2. [Mac] Upload `canary.txt`, then try to delete it: `az storage blob delete --auth-mode login …`. → The refusal, with its time. **LIVE**
+1. [PC, WSL] `lab/setup/tenant-human-steps.sh`. → "granted … (condition: delete denied in 'evidence')". **LIVE (no camera)**
+2. [PC, WSL] Upload `canary.txt`, then try to delete it: `az storage blob delete --auth-mode login …`. → The refusal, with its time. **LIVE**
 3. [PC] GitHub > Actions > `evidence-pack` > Run workflow > `main`. **LIVE**
 4. [PC] The run summary. → "7 of 7 records", each with its hash, read back. **LIVE**
 5. [PC] Azure portal > the evidence storage account > Containers > `evidence` > `packs/`. → The new pack folder. **LIVE**

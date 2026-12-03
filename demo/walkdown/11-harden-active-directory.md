@@ -11,13 +11,13 @@ Day 10 · 1 h 30 min · cost: DC01 running
 
 ## Must already exist
 
-Chapter 2. DC01 started. An owner-opened operator session [Mac] (Run Command on a DC is a Tier-0 action).
+Chapter 2. DC01 started. An owner-opened operator session [PC, WSL] (Run Command on a DC is a Tier-0 action).
 
 ## Steps
 
-1. [Mac] `lab/scripts/dc/hardening/Test-AdHardening.ps1` through `run-on-dc.py`. → The "before" findings. **LIVE**
-2. [Mac] `Set-AdTiering.ps1`, then `Enable-WindowsLaps.ps1`, through `run-on-dc.py`: [`lab/scripts/dc/hardening/README.md`](../../lab/scripts/dc/hardening/README.md), "Run it". **LIVE (no camera; show the output)**
-3. [Mac] `Test-AdHardening.ps1` again. → The "after" state. **LIVE**
+1. [PC, WSL] `lab/scripts/dc/hardening/Test-AdHardening.ps1` through `run-on-dc.py`. → The "before" findings. **LIVE**
+2. [PC, WSL] `Set-AdTiering.ps1`, then `Enable-WindowsLaps.ps1`, through `run-on-dc.py`: [`lab/scripts/dc/hardening/README.md`](../../lab/scripts/dc/hardening/README.md), "Run it". **LIVE (no camera; show the output)**
+3. [PC, WSL] `Test-AdHardening.ps1` again. → The "after" state. **LIVE**
 4. [PC] Show the refused sign-in from the README, "The sign-in proof". → **RECORD:** [`lab/evidence/ad-hardening/20261107T0057Z/`](../../lab/evidence/ad-hardening/20261107T0057Z/) if the live proof does not run.
 5. [PC] Azure portal > Monitor > Alerts. → The Run Command alert `ala-vm-dc01-runcommand-*` fired for each script. **LIVE**
 

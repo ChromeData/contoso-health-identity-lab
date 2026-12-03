@@ -16,8 +16,8 @@ Free tier applied (chapter 21). `contosohealthlab.com` verified in the new tenan
 ## Steps
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-02-dc`: in `lab/terraform/envs/dev/lab.tfvars` set `enable_dc = true`. → The plan adds `vm-dc01`, its disks, `natgw-vm-dc01` and the shutdown schedule. **LIVE**
-2. [Mac] Promote the forest and configure the domain: [`lab/scripts/dc/README.md`](../../lab/scripts/dc/README.md), "Run it": `01-Install-ADDSForest.ps1`, then `02-Configure-Domain.ps1`, through `az vm run-command` / `run-on-dc.py`. → "Forest created", then the OUs and tier groups. **LIVE (build, no camera)**
-3. [Mac] Install the agent: `run-on-dc.py lab/scripts/dc/04-Install-CloudSyncAgent.ps1`, then `python3 -I lab/scripts/dc/configure-sync.py`. → The agent registers. **LIVE (no camera)**
+2. [PC, WSL] Promote the forest and configure the domain: [`lab/scripts/dc/README.md`](../../lab/scripts/dc/README.md), "Run it": `01-Install-ADDSForest.ps1`, then `02-Configure-Domain.ps1`, through `az vm run-command` / `run-on-dc.py`. → "Forest created", then the OUs and tier groups. **LIVE (build, no camera)**
+3. [PC, WSL] Install the agent: `run-on-dc.py lab/scripts/dc/04-Install-CloudSyncAgent.ps1`, then `python3 -I lab/scripts/dc/configure-sync.py`. → The agent registers. **LIVE (no camera)**
 4. [PC] Entra admin center > Identity > Hybrid management > Microsoft Entra Connect > Cloud sync. → The configuration is Healthy; the agent is Active. **LIVE**
 5. [PC] Day 3, after chapter 1: Identity > Users > Sam Rivera. → "On-premises sync enabled: Yes". **LIVE**
 
@@ -30,7 +30,7 @@ Free tier applied (chapter 21). `contosohealthlab.com` verified in the new tenan
 ## If it goes wrong
 
 - Apply fails with "directory object quota limit": the tenant is less than 48 hours old. Wait, then re-run the apply. (SIGNUP-KIT)
-- Cloud sync shows "Quarantine": [Mac] `lab/scripts/demo/preflight.sh` clears it and checks the jobs. (field note 4)
+- Cloud sync shows "Quarantine": [PC, WSL] `lab/scripts/demo/preflight.sh` clears it and checks the jobs. (field note 4)
 - The agent install fails: DC01 has no outbound path. Check that the NAT gateway exists.
 
 ## Undo

@@ -16,7 +16,7 @@ Chapter 7 step 2. The `adm-` accounts: `post-apply/New-AdminAccounts.ps1` (dry r
 ## Steps
 
 1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-09-pim`: `enable_pim_tiers`, `enable_global_admin_pim_policy`, `enable_helpdesk_au_scoping`, `enable_pim_demo_readers` = `true`. → The plan adds the Tier 0 and Tier 1 groups and their policies. **LIVE**
-2. [Mac or PC] `post-apply/Set-PimGroupEligibility.ps1` (dry run, then real). → Each member eligible, each with an end date. **LIVE**
+2. [PC] `post-apply/Set-PimGroupEligibility.ps1` (dry run, then real). → Each member eligible, each with an end date. **LIVE**
 3. [PC] As the help-desk admin: Entra > Identity Governance > Privileged Identity Management > My roles > Groups > PIM-Tier1-Helpdesk > Activate. Reason: the ticket number. Duration: 1 hour. **LIVE**
 4. [PC] PIM > My roles > Active assignments. → Active, with the end time. **LIVE**
 5. [PC] Show the policy in code: [`lab/terraform/modules/pim/README.md`](../../lab/terraform/modules/pim/README.md). **LIVE**

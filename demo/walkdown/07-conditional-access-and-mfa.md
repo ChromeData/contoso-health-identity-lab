@@ -15,7 +15,7 @@ Chapter 21. E5 licences assigned to `admin@` and the test users (Day 0). Break-g
 
 ## Steps
 
-1. [Mac] Second bootstrap pass for the Entra log export: `lab/setup/after-signup.sh --yes --only=B` once `loga-idlab` exists. → The diagnostic setting `entra-to-loga-idlab`. **LIVE (no camera)**
+1. [PC, WSL] Second bootstrap pass for the Entra log export: `lab/setup/after-signup.sh --yes --only=B` once `loga-idlab` exists. → The diagnostic setting `entra-to-loga-idlab`. **LIVE (no camera)**
 2. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-07-premium`: `enable_premium`, `enable_identity_protection_ca`, `enable_registration_ca`, `enable_device_code_block`, `enable_admin_session_controls` = `true`; every state `enabledForReportingButNotEnforced`. → The plan comment lists each policy as report-only, break-glass excluded. **LIVE**
 3. [PC] Entra > Protection > Conditional Access > Policies. → Every policy "Report-only". **LIVE**
 4. Day 9 [PC] Entra > Identity > Overview > Properties > Manage security defaults > Disabled. → Do this first: Entra refuses to enable a policy while they are on. **LIVE**
@@ -31,7 +31,7 @@ Chapter 21. E5 licences assigned to `admin@` and the test users (Day 0). Break-g
 ## If it goes wrong
 
 - `400 BadRequest: Security defaults`: step 4. (field note 2)
-- You enforce CA010 and `az login --use-device-code` stops working: that is CA010 working. Use a browser sign-in on the Mac, or the CA010 exception group through the exception process.
+- You enforce CA010 and `az login --use-device-code` stops working: that is CA010 working. Sign in to `az` in WSL with `az login` (it prints a URL; open it in your browser), or use the CA010 exception group through the exception process.
 - Sign-in logs empty: step 1 was skipped. (field note 1)
 
 ## Undo
