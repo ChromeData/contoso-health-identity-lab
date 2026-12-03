@@ -81,7 +81,20 @@ export function accountName(givenName, surname) {
 const str = (v) => (v === null || v === undefined ? '' : String(v).trim().replace(/\s+/g, ' '));
 const day = (v) => (v ? String(v).slice(0, 10) : '');
 
-// One OrangeHRM view row -> the feed's fields (status decided later).
+// The words the sync uses for HR's screens. The RULES are the same for every
+// HR source; only the names of the screens in a "HELD" line change, so HR
+// reads a reason in the words of the system they work in. The default is
+// OrangeHRM (ADR 0028); ServiceNow HR Service Delivery is in
+// servicenow.mjs (ADR 0038).
+export const ORANGEHRM_WORDS = {
+  system: 'OrangeHRM',
+  jobUnfinished: 'the Job tab is not finished (Sub Unit, Job Title and Joined Date are all needed)',
+  badJobText: 'the Sub Unit or Job Title has a character the feed cannot hold',
+  noSupervisor: 'no supervisor yet (the Report-to tab)',
+  badEmployeeId: (id) => `the Employee Id "${id}" is not the 6-digit hospital number (OrangeHRM proposes its own; HR types the hospital's)`,
+};
+
+// One HR source row -> the feed's fields (status decided later).
 function fromHris(r) {
   return {
     employeeId: str(r.employee_id),
@@ -115,7 +128,7 @@ function fromHris(r) {
 // another worker's, when a new hire has no supervisor yet, or when the
 // manager is not a current worker. Held-back
 // workers are reported on every sync until HR fixes them.
-export function reconcile(feed, hrisRows, today) {
+export function reconcile(feed, hrisRows, today, words = ORANGEHRM_WORDS) {
   const held = [];
   const changes = [];
   const workers = feed.workers.map((w) => ({ ...w }));
@@ -127,7 +140,7 @@ export function reconcile(feed, hrisRows, today) {
   // record, a hire still being typed) stays silent.
   for (const h of all) {
     if (!EMPLOYEE_ID.test(h.employeeId) && h.dept && h.jobTitle && h.startDate) {
-      held.push({ employeeId: h.employeeId, who: `${h.givenName} ${h.surname}`.trim(), why: `the Employee Id "${h.employeeId}" is not the 6-digit hospital number (OrangeHRM proposes its own; HR types the hospital's)` });
+      held.push({ employeeId: h.employeeId, who: `${h.givenName} ${h.surname}`.trim(), why: words.badEmployeeId(h.employeeId) });
     }
   }
   const hris = all.filter((h) => EMPLOYEE_ID.test(h.employeeId));
@@ -152,11 +165,11 @@ export function reconcile(feed, hrisRows, today) {
     if (!h.dept || !h.jobTitle || !h.startDate) {
       // A new record HR is still filling in. An existing worker whose job
       // fields were cleared by mistake is held too: never blank a feed row.
-      hold('the Job tab is not finished (Sub Unit, Job Title and Joined Date are all needed)');
+      hold(words.jobUnfinished);
       continue;
     }
     if (!NAME.test(h.givenName) || !NAME.test(h.surname)) { hold('the first or last name has a character a directory name cannot hold'); continue; }
-    if (!TEXT.test(h.dept) || !TEXT.test(h.jobTitle)) { hold('the Sub Unit or Job Title has a character the feed cannot hold'); continue; }
+    if (!TEXT.test(h.dept) || !TEXT.test(h.jobTitle)) { hold(words.badJobText); continue; }
     if (/\s/.test(h.givenName) || /\s/.test(h.surname)) { hold('a name with a space cannot make a directory account name; HR uses a hyphen (Mary-Ann)'); continue; }
     if (!asciiPart(h.givenName) || !asciiPart(h.surname)) { hold('the first or last name leaves no plain letters for a directory account name; IT gives the account name by hand'); continue; }
     const account = accountName(h.givenName, h.surname);
@@ -168,7 +181,7 @@ export function reconcile(feed, hrisRows, today) {
     // Every new hire reports to someone. HR sets the supervisor last (the
     // Report-to tab), so a new worker waits for it rather than going out
     // twice (once without a manager, then again with one).
-    if (!before && !h.manager) { hold('no supervisor yet (the Report-to tab)'); continue; }
+    if (!before && !h.manager) { hold(words.noSupervisor); continue; }
     if (h.manager && !current(h.manager)) { hold(`the supervisor (employee ${h.manager}) is not a current worker`); continue; }
     if (h.manager === h.employeeId) { hold('a worker cannot be their own supervisor'); continue; }
 
@@ -200,7 +213,7 @@ export function reconcile(feed, hrisRows, today) {
   const written = changes.filter((c) => c.write);
   const accessChanges = written.filter((c) => c.kind === 'left' || c.kind === 'moved').length;
   if (accessChanges > MAX_ACCESS_CHANGES) {
-    throw new FeedError(`This sync would make ${accessChanges} leavers or job changes at once (the limit is ${MAX_ACCESS_CHANGES}). Nothing was written. Check OrangeHRM. If the change is real, IT sends it as a reviewed bulk change (lab/scripts/mock-hr/README.md).`);
+    throw new FeedError(`This sync would make ${accessChanges} leavers or job changes at once (the limit is ${MAX_ACCESS_CHANGES}). Nothing was written. Check ${words.system}. If the change is real, IT sends it as a reviewed bulk change (lab/scripts/mock-hr/README.md).`);
   }
   return { feed: { ...feed, workers }, changes, held, notInHris: feed.workers.filter((w) => !hrisById.has(w.employeeId)).map((w) => w.employeeId) };
 }

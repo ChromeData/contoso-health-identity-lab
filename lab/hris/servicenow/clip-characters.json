@@ -1,0 +1,11 @@
+{
+  "_comment": "People the clips hire on camera. They are NOT in hr_feed.csv (Entra does not hold them yet). setup.mjs loads each one as a PRE-HIRE: a user record and an HR profile with the employee number, but no primary Job and no Employment start date. The connector holds a pre-hire ('the HR profile is not finished') and sends nothing. On camera, HR adds the primary Job (department, business title, manager) and the start date; the next sync sends the hire once, complete. 'job' is what HR types on camera (setup.mjs uses it for the job catalogue only).",
+  "preHires": [
+    {
+      "employeeId": "400104",
+      "givenName": "Sam",
+      "surname": "Rivera",
+      "job": { "dept": "Information Technology", "jobTitle": "Cloud Engineer", "manager": "400100" }
+    }
+  ]
+}

@@ -1,9 +1,12 @@
 {
   "name": "contoso-hr-connector",
   "private": true,
-  "description": "OrangeHRM -> Entra API-driven inbound provisioning (through the hr-feed outbox and HR-SYNC). See README.md.",
+  "description": "The HR system (ServiceNow HR Service Delivery, or OrangeHRM behind --source) -> Entra API-driven inbound provisioning (through the hr-feed outbox and HR-SYNC). See README.md.",
   "type": "module",
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test tests/connector.test.mjs" },
+  "scripts": {
+    "test": "node --test tests/connector.test.mjs tests/servicenow.test.mjs",
+    "test:live": "node --test tests/servicenow-live.test.mjs"
+  },
   "dependencies": { "mysql2": "3.24.5" }
 }
