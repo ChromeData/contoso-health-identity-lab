@@ -40,7 +40,7 @@ done
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
 run()  { if [ "$YES" = 1 ]; then printf '   $ %s\n' "$*"; "$@"; else printf '   (dry) %s\n' "$*"; fi; }
-need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1 ($2)" >&2; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1 (macOS: $2; WSL: demo/walkdown/BOOTSTRAP-ON-WINDOWS.md)" >&2; exit 1; }; }
 step_on() { [ -z "$ONLY" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 
 [ -f "$ENV_FILE" ] || { echo "No $ENV_FILE. cp handback.env.example handback.env and fill it in." >&2; exit 1; }
