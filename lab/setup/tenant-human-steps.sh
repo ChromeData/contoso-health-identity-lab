@@ -8,7 +8,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DEV="$ROOT/lab/terraform/envs/dev"
 TF="${TERRAFORM_BIN:-$(command -v terraform || true)}"; [ -n "$TF" ] || TF="$HOME/.local/bin/terraform"
 # shellcheck disable=SC1091
-. "$ROOT/lab/setup/handback.env"
+# Same as sourcing handback.env, but drops the CR of a file saved on Windows.
+eval "$(tr -d '\r' < "$ROOT/lab/setup/handback.env")"
 
 say() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 

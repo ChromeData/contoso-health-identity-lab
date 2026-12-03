@@ -46,7 +46,9 @@ step_on() { [ -z "$ONLY" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 [ -f "$ENV_FILE" ] || { echo "No $ENV_FILE. cp handback.env.example handback.env and fill it in." >&2; exit 1; }
 set -a
 # shellcheck source=/dev/null
-. "$ENV_FILE"
+# Same as `. "$ENV_FILE"`, but drops the CR of a file saved on Windows.
+# (eval, not `. <(...)`: macOS bash 3.2 sources nothing from a process substitution.)
+eval "$(tr -d '\r' < "$ENV_FILE")"
 set +a
 for v in ONMICROSOFT_DOMAIN ADMIN_UPN LAB_SUFFIX AZURE_SUBSCRIPTION_ID AZURE_LOCATION GITHUB_OWNER GITHUB_REPO OPERATOR_IP ALERT_EMAIL; do
   [ -n "${!v:-}" ] || { echo "handback.env: $v is empty" >&2; exit 1; }
