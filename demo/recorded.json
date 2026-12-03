@@ -1,122 +1,122 @@
 {
  "N01-the-blueprints": {
-  "date": "2026-12-01",
-  "length": "2:15",
+  "date": "2026-12-03",
+  "length": "2:06",
   "steps": 15
  },
  "N02-hired": {
-  "date": "2026-12-01",
-  "length": "1:47",
+  "date": "2026-12-03",
+  "length": "1:44",
   "steps": 10
  },
  "N03-one-account-two-directories": {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "length": "0:29",
   "steps": 2
  },
  "N04-first-day-doors": {
-  "date": "2026-12-01",
-  "length": "1:41",
-  "steps": 8
+  "date": "2026-12-03",
+  "length": "1:33",
+  "steps": 7
  },
  "N04b-the-service-desk": {
-  "date": "2026-12-01",
-  "length": "2:19",
+  "date": "2026-12-03",
+  "length": "2:00",
   "steps": 11
  },
  "N05-the-master-key": {
-  "date": "2026-12-01",
-  "length": "1:11",
+  "date": "2026-12-03",
+  "length": "1:03",
   "steps": 4
  },
  "N06-the-cameras": {
-  "date": "2026-12-01",
-  "length": "1:02",
+  "date": "2026-12-03",
+  "length": "0:54",
   "steps": 5
  },
  "N07-the-second-camera": {
-  "date": "2026-12-01",
-  "length": "0:47",
+  "date": "2026-12-03",
+  "length": "0:46",
   "steps": 4
  },
  "N08-leaving": {
-  "date": "2026-12-01",
-  "length": "1:05",
+  "date": "2026-12-03",
+  "length": "1:03",
   "steps": 8
  },
  "N09-the-logbook": {
-  "date": "2026-12-01",
-  "length": "1:27",
+  "date": "2026-12-03",
+  "length": "1:12",
   "steps": 6
  },
  "N10-microsoft-features": {
-  "date": "2026-12-01",
-  "length": "1:42",
+  "date": "2026-12-03",
+  "length": "1:14",
   "steps": 7
  },
  "N11-admin-passwords-and-sessions": {
-  "date": "2026-12-01",
-  "length": "2:24",
+  "date": "2026-12-03",
+  "length": "1:46",
   "steps": 8
  },
  "N12-hardening-ad": {
-  "date": "2026-12-01",
-  "length": "1:32",
+  "date": "2026-12-03",
+  "length": "1:14",
   "steps": 7
  },
  "N13-adfs-to-entra": {
-  "date": "2026-12-01",
-  "length": "1:22",
+  "date": "2026-12-03",
+  "length": "1:02",
   "steps": 6
  },
  "N14-okta": {
-  "date": "2026-12-01",
-  "length": "1:20",
+  "date": "2026-12-03",
+  "length": "1:19",
   "steps": 7
  },
  "N15-aws-server-access-and-azure-least-privilege": {
-  "date": "2026-12-01",
-  "length": "1:10",
+  "date": "2026-12-03",
+  "length": "1:06",
   "steps": 5
  },
  "N16-code-checks": {
-  "date": "2026-12-01",
-  "length": "0:50",
+  "date": "2026-12-03",
+  "length": "0:41",
   "steps": 4
  },
  "N17-close-vscode-github": {
-  "date": "2026-12-01",
-  "length": "0:56",
-  "steps": 5
- },
- "N18-conditional-access": {
-  "date": "2026-12-01",
-  "length": "0:56",
-  "steps": 5
- },
- "N19-break-glass": {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "length": "0:55",
   "steps": 5
  },
+ "N18-conditional-access": {
+  "date": "2026-12-03",
+  "length": "0:54",
+  "steps": 5
+ },
+ "N19-break-glass": {
+  "date": "2026-12-03",
+  "length": "0:48",
+  "steps": 5
+ },
  "N20-the-employee-changes-jobs": {
-  "date": "2026-12-01",
-  "length": "0:43",
+  "date": "2026-12-03",
+  "length": "0:40",
   "steps": 4
  },
  "N21-service-accounts": {
-  "date": "2026-12-01",
-  "length": "0:51",
+  "date": "2026-12-03",
+  "length": "0:39",
   "steps": 5
  },
  "N22-contain-an-account": {
-  "date": "2026-12-01",
-  "length": "1:04",
+  "date": "2026-12-03",
+  "length": "1:02",
   "steps": 6
  },
  "N24-prove-the-alarms-work": {
-  "date": "2026-12-01",
-  "length": "1:28",
+  "date": "2026-12-03",
+  "length": "1:27",
   "steps": 12
  }
 }
