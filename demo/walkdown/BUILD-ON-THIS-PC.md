@@ -6,7 +6,7 @@ The Mac is gone from the plan (2026-12-03). This PC does every step: **WSL Ubunt
 
 1. WSL: clone the repo to `~/contoso-health-identity-lab` (LF line ends; the Windows clone has CRLF, and two tests fail there for that reason only).
 2. WSL: `bash lab/setup/install-wsl-tools.sh`. It installs into `~/.local` with no `sudo`, checks each download's SHA-256, and records the versions in `~/.local/share/contoso-lab/tools.txt`. `~/.bashrc` sets `TERRAFORM_BIN` to the pinned Terraform (the older `terraform` 1.9.8 in `~/.local/bin` stays for the training packs).
-3. WSL: copy the id files (no secret) to the WSL home: `mkdir -p ~/.contoso-operator && cp /mnt/c/Users/SnatchedYourChain/.contoso-operator/bot.env ~/.contoso-operator/`. Keep the operator's session files in the WSL home, not on `/mnt/c` (file modes do not hold there).
+3. WSL: copy the id files (no secret) to the WSL home: `mkdir -p ~/.contoso-operator && cp /mnt/c/Users/<your Windows user name>/.contoso-operator/bot.env ~/.contoso-operator/`. Keep the operator's session files in the WSL home, not on `/mnt/c` (file modes do not hold there).
 4. WSL: `bash lab/setup/rehearse-offline.sh`.
 
 Installed and recorded on 2026-12-03:
