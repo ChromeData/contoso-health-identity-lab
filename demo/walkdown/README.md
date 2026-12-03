@@ -1,0 +1,40 @@
+# The walk-down: rebuild and run the lab yourself, on camera
+
+The first run of this lab ended with the trials on 2026-11-26. The walk-down is the second run: you build the whole lab again in a new tenant, top to bottom, and explain each chapter in your own voice. Nothing that costs money or starts a clock happens before you are ready.
+
+## Read in this order
+
+1. [RUN-PLAN.md](RUN-PLAN.md): what to finish first, the Day 0 order, the 30-day schedule, the $30 money guard, and why Option A.
+2. [21. The lab in VS Code and GitHub](21-the-lab-in-vs-code-and-github.md) and [19. Change access with code](19-change-access-with-code.md): the bootstrap and the pull-request flow (P1 to P11). Every other runbook points to it.
+3. The other runbooks, in the order of the schedule in RUN-PLAN (not in chapter order).
+4. [BOOTSTRAP-ON-WINDOWS.md](BOOTSTRAP-ON-WINDOWS.md): only if the Mac is not available.
+
+[`jira-tickets.csv`](jira-tickets.csv) holds the 38 tickets (one per chapter, the "Before" tasks, Day 0, the budget and the tear-down). Import it into Jira project `KAN`. Open the chapter's ticket before you start its runbook.
+
+## Each runbook has the same parts
+
+Ticket · Must already exist · Steps (`[Mac]` or `[PC]`; **LIVE**, or **RECORD** = show the earlier record) · Say this (each fact with its source: an ADR number, a field note number or a capture-log row) · If it goes wrong · Undo.
+
+## What you need before Day 0
+
+- The two training packs finished: you explain P1 to P11 with no notes.
+- The 38 tickets in Jira; ServiceNow `dev467702` awake with the HR module.
+- 0 open pull requests; the Day 0 branch `kan-d0-free-tier` ready, not pushed.
+- `contosohealthlab.com` removed from the old tenant.
+- A camera, OBS Studio and a 2-minute test recording you watched back.
+- A card, the Mac with Porkbun and the AWS root login, about $30.
+
+| # | Runbook | # | Runbook |
+|---|---|---|---|
+| 1 | [HR hires an employee](01-hr-hires-an-employee.md) | 13 | [Access governance](13-access-governance.md) |
+| 2 | [One account in two directories](02-one-account-in-two-directories.md) | 14 | [Service accounts and robots](14-service-accounts-and-robots.md) |
+| 3 | [Access on day one](03-access-on-day-one.md) | 15 | [Audit evidence](15-audit-evidence.md) |
+| 4 | [Request more access](04-request-more-access.md) | 16 | [Detection in Sentinel](16-detection-in-sentinel.md) |
+| 5 | [The employee changes jobs](05-the-employee-changes-jobs.md) | 17 | [Detection in Splunk](17-detection-in-splunk.md) |
+| 6 | [The employee leaves](06-the-employee-leaves.md) | 18 | [Contain a compromised account](18-contain-a-compromised-account.md) |
+| 7 | [Conditional Access and MFA](07-conditional-access-and-mfa.md) | 19 | [Change access with code](19-change-access-with-code.md) |
+| 8 | [Break-glass accounts](08-break-glass-accounts.md) | 20 | [Checks on the code](20-checks-on-the-code.md) |
+| 9 | [Temporary admin rights](09-temporary-admin-rights.md) | 21 | [The lab in VS Code and GitHub](21-the-lab-in-vs-code-and-github.md) |
+| 10 | [Admin passwords and recorded sessions](10-admin-passwords-and-recorded-sessions.md) | 22 | [Move an app from AD FS](22-move-an-app-from-ad-fs.md) |
+| 11 | [Harden Active Directory](11-harden-active-directory.md) | 23 | [Move the clinic from Okta](23-move-the-clinic-from-okta.md) |
+| 12 | [Admin access in AWS and Azure](12-admin-access-in-aws-and-azure.md) | 24 | [Prove the alarms work](24-prove-the-alarms-work.md) |
