@@ -31,6 +31,8 @@ import { WebCode, DEMO, ROOT, lower, stopServer } from './vscode-web.mjs';
 import { Screencast } from './screencast.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Runs before OVERLAY on every page: the overlay draws nothing (see lib/browser.mjs).
+const NO_MARKS = 'window.__ckNoMarks = true;';
 // Each step's own wait after a page change is kept in full (lib/browser.mjs
 // cuts it to 1.5 s for the Mac, where the hand is slow and a wait is dead
 // time on film). Here the camera is off while a page loads, so a wait costs
@@ -123,6 +125,7 @@ class HiddenBrowser extends Browser {
       headless: true, viewport: { width: VIEW.zoomed.width, height: VIEW.zoomed.height }, deviceScaleFactor: VIEW.zoomed.scale, locale: 'en-US',
       args: ['--disable-features=Translate,PasswordLeakDetection', '--no-first-run', '--no-default-browser-check'],
     });
+    await this.ctx.addInitScript(NO_MARKS);
     await this.ctx.addInitScript(OVERLAY);
     this.ctx.on('page', (p) => this._wire(p));
     this.page = this.ctx.pages()[0] || await this.ctx.newPage();
@@ -145,6 +148,16 @@ class HiddenBrowser extends Browser {
     await this.ov('ripple', x, y); await sleep(150);
     await this.overlay(false);
     try { await el.click({ timeout: 10000 }); } finally { await this.overlay(true); }
+  }
+  // No marks on the page (2026-12-02, the owner: no callouts, boxes, rings or
+  // pointer circles in any clip). A highlight only frames the item: it is
+  // scrolled to the middle of the page. The tag is not shown.
+  async highlight(target, tag = '', opts) {
+    await this.dismissAll();
+    const { el, bb } = await this.reveal(target, opts);
+    await el.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'nearest' })).catch(() => {});
+    await sleep(300);
+    return bb;
   }
   async focusBox(target) {
     const { el } = await this.pointAt(target);
@@ -249,6 +262,7 @@ async function priv() {
   if (P && !P.page.isClosed()) return P;
   codeBrowser ||= await chromium.launch({ headless: true });
   const ctx = await codeBrowser.newContext({ viewport: { width: VIEW.full.width, height: VIEW.full.height }, deviceScaleFactor: VIEW.full.scale, locale: 'en-US' });
+  await ctx.addInitScript(NO_MARKS);
   await ctx.addInitScript(OVERLAY);
   const page = await ctx.newPage();
   P = Object.create(B);
@@ -332,14 +346,12 @@ async function runLog(id, name, job) {
 //   menu bar and Chrome's tab and address bars in its top 136 px: they are cut.
 // - The rest is cut to 16:9 (`anchor`: 0 keeps the top, 0.5 the middle) and
 //   scaled to 1920 x 1080.
-// - The Mac cockpit of 2026-11 drew its labels in orange (#F06A35-like) on
-//   the page it captured. The owner asked for no orange, so on a Mac capture
-//   those pixels are made neutral: the label fill becomes the dark pill, the
-//   ring a dark line, its glow light grey. Only that hue range (8-26 degrees,
-//   strong colour) is changed, and the glow only next to it; AWS's own amber
-//   (36 degrees) and red buttons are kept. A page's own orange UI (OrangeHRM)
-//   is never a Mac capture here and is not changed.
-const FILL_STILL = async ({ anchor }) => {
+// - `crop` ([x, y, w, h] in the file's pixels, after the Mac bars are cut) frames
+//   one part of the screen, for focus or to leave out a mark that a Mac capture
+//   has burned in (the Mac cockpit drew labels, rings and a pointer circle on
+//   the pages it captured). Nothing is painted over: a mark is cropped out, or
+//   the shot is not used (2026-12-02, the owner's rule).
+const FILL_STILL = async ({ anchor, crop }) => {
   const img = document.images[0];
   if (!img) return 'not an image';
   await img.decode().catch(() => {});
@@ -351,36 +363,19 @@ const FILL_STILL = async ({ anchor }) => {
   // browser applies the capture's colour profile).
   const mac = W === 1920 && H === 1242 && p[0] >= 38 && p[0] <= 72 && Math.abs(p[0] - p[1]) < 6 && Math.abs(p[1] - p[2]) < 6;
   const top = mac ? 136 : 0, R = 16 / 9;
-  let sx = 0, sy = top, sw = W, sh = H - top;
-  if (sw / sh > R) { const w = Math.round(sh * R); sx = Math.round((sw - w) / 2); sw = w; }
-  else { const h = Math.round(sw / R); sy = top + Math.round((sh - h) * anchor); sh = h; }
+  let [bx, by, bw, bh] = crop || [0, top, W, H - top];
+  by = Math.max(by, top); bh = Math.min(bh, H - by); bw = Math.min(bw, W - bx);
+  let sx = bx, sy = by, sw = bw, sh = bh;
+  if (sw / sh > R) { const w = Math.round(sh * R); sx = bx + Math.round((sw - w) / 2); sw = w; }
+  else { const h = Math.round(sw / R); sy = by + Math.round((sh - h) * anchor); sh = h; }
   const OW = 1920, OH = 1080;
   const out = document.createElement('canvas'); out.width = OW; out.height = OH;
-  const g = out.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high';
+  const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
   g.drawImage(src, sx, sy, sw, sh, 0, 0, OW, OH);
-  let changed = 0;
-  if (mac) {
-    const id = g.getImageData(0, 0, OW, OH), d = id.data, n = OW * OH;
-    const hsv = (i) => { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), c = mx - mn;
-      let h = 0; if (c) h = mx === r ? 60 * (((gg - b) / c) % 6) : mx === gg ? 60 * ((b - r) / c + 2) : 60 * ((r - gg) / c + 4); if (h < 0) h += 360;
-      return [h, mx ? c / mx : 0, mx]; };
-    const hot = new Uint8Array(n);
-    for (let k = 0; k < n; k++) { const [h, s, v] = hsv(k * 4); if (h >= 8 && h <= 26 && s > 0.2 && v > 150) hot[k] = 1; }
-    // the glow and the anti-aliased edge: up to 8 px from a label pixel
-    const near = new Uint8Array(n), tmp = new Uint8Array(n), RAD = 8;
-    for (let y = 0; y < OH; y++) { let last = -1e9; for (let x = 0; x < OW; x++) { if (hot[y * OW + x]) last = x; if (x - last <= RAD) tmp[y * OW + x] = 1; } last = 1e9; for (let x = OW - 1; x >= 0; x--) { if (hot[y * OW + x]) last = x; if (last - x <= RAD) tmp[y * OW + x] = 1; } }
-    for (let x = 0; x < OW; x++) { let last = -1e9; for (let y = 0; y < OH; y++) { if (tmp[y * OW + x]) last = y; if (y - last <= RAD) near[y * OW + x] = 1; } last = 1e9; for (let y = OH - 1; y >= 0; y--) { if (tmp[y * OW + x]) last = y; if (last - y <= RAD) near[y * OW + x] = 1; } }
-    for (let k = 0; k < n; k++) {
-      const i = k * 4;
-      if (hot[k]) { const a = Math.min(1, hsv(i)[1] / 0.78), v = Math.round(255 - a * (255 - 34)); d[i] = d[i + 1] = d[i + 2] = v; changed++; }
-      else if (near[k]) { const [h, s] = hsv(i); if (h >= 5 && h <= 45 && s > 0.05) { const L = Math.round(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = L; changed++; } }
-    }
-    g.putImageData(id, 0, 0);
-  }
   out.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;display:block';
   const st = document.createElement('style'); st.textContent = 'html,body{margin:0!important;background:#fff!important;overflow:hidden!important}body>img{display:none!important}';
   document.head.appendChild(st); document.body.appendChild(out);
-  return `${W}x${H}${mac ? ' (Mac capture: top 136 px cut)' : ''} -> ${sw}x${sh} at ${sx},${sy}${mac ? `; ${changed} label pixels made neutral` : ''}`;
+  return `${W}x${H}${mac ? ' (Mac capture: top 136 px cut)' : ''} -> ${sw}x${sh} at ${sx},${sy}`;
 };
 // A captured video fills the picture the same way (cut to 16:9, no controls).
 const FILL_VIDEO = async ({ at, anchor }) => {
@@ -525,7 +520,7 @@ async function act(a, s) {
       if (!/^file:/.test(a.url)) throw new Error('web.show is for local captured screens (a file:// address in steps.mjs)');
       await front('browser');
       await B.open(a.url, { settle: a.settle ?? 300 });
-      const r = await B.page.evaluate(FILL_STILL, { anchor: a.anchor ?? 0 });
+      const r = await B.page.evaluate(FILL_STILL, { anchor: a.anchor ?? 0, crop: a.crop || null });
       log(`[${s.id}] still: ${r}`);
       await cam.show(B.page);
       break;
