@@ -1,0 +1,51 @@
+# pwsh lab/scripts/mock-hr/Invoke-InboundProvisioning.ps1 -CsvPath <the rehearsal feed after the leaver> -EmployeeId 400104 -WhatIf
+# (the sender hr-feed.yml runs; -WhatIf prints the SCIM payload and sends nothing; no tenant ids are set on this PC)
+Access-change guard: no baseline yet (<scratch>\rh-state2.json) - first push, nothing to compare.
+Loaded 1 HR record(s) to process (filter: all, 1 named worker(s)).
+Mass-change guard (mass-disable): 1, threshold 10 (floor 10, percent 1).
+Prepared 1 batch(es) of up to 50 records each.
+What if: Performing the operation "POST 1 SCIM bulk batch(es)" on target "https://graph.microsoft.com/v1.0/servicePrincipals/00000000-0000-0000-0000-000000000000/synchronization/jobs/REPLACE_WITH_SYNC_JOB_ID/bulkUpload".
+
+--- [WhatIf] Batch 1/1 -> https://graph.microsoft.com/v1.0/servicePrincipals/00000000-0000-0000-0000-000000000000/synchronization/jobs/REPLACE_WITH_SYNC_JOB_ID/bulkUpload
+    Content-Type: application/scim+json
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:BulkRequest"
+  ],
+  "Operations": [
+    {
+      "method": "POST",
+      "bulkId": "400104",
+      "path": "/Users",
+      "data": {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:User",
+          "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
+          "urn:ietf:params:scim:schemas:extension:contoso:1.0:User"
+        ],
+        "externalId": "400104",
+        "userName": "sam.rivera@contosohealth.io",
+        "active": false,
+        "displayName": "Sam Rivera",
+        "name": {
+          "givenName": "Sam",
+          "familyName": "Rivera"
+        },
+        "title": "IAM Engineer",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+          "employeeNumber": "400104",
+          "department": "Information Technology",
+          "manager": {
+            "value": "400100"
+          }
+        },
+        "urn:ietf:params:scim:schemas:extension:contoso:1.0:User": {
+          "hireDate": "2026-12-02T00:00:00Z"
+        }
+      }
+    }
+  ],
+  "failOnErrors": null
+}
+
+Dry run - nothing was sent to https://graph.microsoft.com/v1.0/servicePrincipals/00000000-0000-0000-0000-000000000000/synchronization/jobs/REPLACE_WITH_SYNC_JOB_ID/bulkUpload.

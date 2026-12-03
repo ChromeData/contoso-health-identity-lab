@@ -1,0 +1,10 @@
+# REST basic auth as svc.hr-feed (GET of the view), with one sys_user flag changed at a time, then restored (2026-12-03 ~04:24Z).
+# The instance has glide.authenticate.multifactor.for_integrations=true.
+admin {"enable_multifactor_authn":"false","internal_integration_user":"false","identity_type":"unclassified","web_service_access_only":"false"}
+svc {"sys_id":"adc183a393b81310b2137fbcebba1047","enable_multifactor_authn":"false","internal_integration_user":"true","identity_type":"machine","web_service_access_only":"true"}
+as set up: 200
+internal_integration_user=false: 200
+identity_type=human: 401
+web_service_access_only=false: 200
+all three off (a plain user): 401
+restored: 200

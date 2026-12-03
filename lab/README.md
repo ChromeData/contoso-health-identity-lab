@@ -29,7 +29,7 @@ Each folder is one system or one exercise. Each has its own status line.
 
 | Folder | What it holds |
 |---|---|
-| [`hris/`](hris/README.md) | OrangeHRM, the HR system, and its connector to Entra inbound provisioning. |
+| [`hris/`](hris/README.md) | ServiceNow HR Service Delivery, the HR system (OrangeHRM as a fallback), and its connector to Entra inbound provisioning. |
 | [`servicenow/`](servicenow/README.md) | The help desk: access requests, the IAM queue and the leaver task. |
 | [`iga/`](iga/README.md) | Birthright rules, separation-of-duties rules and the review numbers. |
 | [`pam/`](pam/README.md) | Open-source stand-ins for PAM and IGA products, in Docker. |

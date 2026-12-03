@@ -21,6 +21,8 @@ pull requests.
 | 9 | 2026-11-05 | Two checks that could pass without checking |
 | 10 | 2026-11-05 | The audit evidence pack was one record short, and a KPI never counted the leaver |
 | 11 | 2026-12-01 | The Kerberoasting rule passed every test and could never fire |
+| 12 | 2026-12-03 | The HR view gave the connector one worker out of 14, and no error |
+| 13 | 2026-12-03 | The ServiceNow instance refused 4 requests in 10 |
 
 ---
 
@@ -316,6 +318,75 @@ the real rows. The lesson: write at least one test row from a real row of
 the log, not from the documentation.
 
 **Evidence.** [`lab/evidence/detection-proof/20261201T051529Z/`](../evidence/detection-proof/20261201T051529Z/README.md).
+
+---
+
+## 12. The HR view gave the connector one worker out of 14, and no error
+
+**What happened.** I moved the HR source to ServiceNow HR Service Delivery
+(ADR 0038). The connector reads one database view. First the view gave 0
+rows, to the admin as well. After a fix it gave the admin 14 rows, but the
+connector's own user got 1: Sam Rivera, the only worker with no job. Every
+call answered 200. A connector that trusts a 200 would see 13 workers
+"gone" and stay quiet (the rules never delete a row, so nothing worse
+would happen, but no change would go out either).
+
+**How I found it.** I read the view as the connector's user before I wrote
+any test against it, and counted the rows.
+
+**Root cause.** Three things, each silent:
+1. A view join can only use a column that the view lists. `usr_sys_id =
+   hrp_user` matched nothing while `hrp.user` was not in the field list.
+2. A boolean in a view join is `1`. `job_primary = true` matched nothing.
+3. HR Core has a security data filter on `sn_hr_core_job`: it hides job
+   records unless the user has `sn_hr_core.manager` or
+   `sn_hr_core.profile_reader`. The platform applies it to the view as
+   "no job, or the job is mine". The system log said so ("Data filter ...
+   on table u_contoso_worker_feed has invalid query condition"); the API
+   did not.
+
+**Fix.** The view lists its join keys (`lib/view.mjs`) and uses `= 1`. The
+job data filter points to a new security attribute: the same two HR roles
+OR the connector's reader role (the platform does not let an active, used
+attribute change its condition). Both HR roles read far more than eight
+fields, so the connector does not get them.
+
+**Control added.** The live test fails if the view gives no department,
+job title or manager, or misses a worker on `hr_feed.csv`. A unit test
+fails if a join uses a column the view does not list. The live test also
+proves the other side: birthday and salary refused.
+
+**Evidence.** L11; [`lab/evidence/servicenow-hr/20261203T042036Z/`](../evidence/servicenow-hr/20261203T042036Z/README.md).
+
+---
+
+## 13. The ServiceNow instance refused 4 requests in 10
+
+**What happened.** On 2026-12-03 the personal developer instance answered
+about 4 in 10 REST calls with an instant HTTP 500 from its load balancer
+(`snow_adc`), and for several periods of minutes it answered every call
+with 500. Setup runs and probes stopped half-way. One probe stopped after
+it had switched view tables off, so the view was broken until the next
+setup run.
+
+**How I found it.** Twelve calls, five seconds apart, as the connector's
+user: 200 and 500 mixed, each 500 in about 130 ms.
+
+**Root cause.** Not found. It is on ServiceNow's side, in front of the
+instance. It is not the request: the same call passed and failed.
+
+**Fix.** The connector tries a read again up to five times on a 5xx, then
+fails closed. The admin session tries a GET again, and the sign-in waits
+up to about ten minutes for the sign-in page. Writes are not repeated
+blindly: `setup.mjs` is re-run, and each "ensure" finds a write that
+landed. The broken view was fixed by the next setup run, which is the
+point of setup as code.
+
+**Control added.** A unit test for the retry (a 500 twice then 200 passes;
+500 every time throws; a 403 is not retried).
+
+**Evidence.** `lab/hris/connector/lib/servicenow.mjs` (`getWithRetry`),
+`tests/servicenow.test.mjs`.
 
 ---
 

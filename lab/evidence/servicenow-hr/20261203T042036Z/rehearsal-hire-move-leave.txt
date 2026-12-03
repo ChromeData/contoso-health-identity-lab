@@ -1,0 +1,40 @@
+hospital today: 2026-12-02
+--- 1 go-live
+2026-12-03T04:14:33Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:14:35Z  HELD  Sam Rivera (employee 400104): the HR profile is not finished (a primary Job with Department and Business title, and the profile's Employment start date, are all needed).
+2026-12-03T04:14:35Z  No change in ServiceNow HR (14 records read, 1 held).
+--- 2 hire, job saved, no manager
+2026-12-03T04:14:46Z  SAVED  hire 400104: primary Job Cloud Engineer (Information Technology), NO manager yet, start 2026-12-02
+2026-12-03T04:14:46Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:14:51Z  HELD  Sam Rivera (employee 400104): no manager on the primary Job yet.
+2026-12-03T04:14:51Z  No change in ServiceNow HR (14 records read, 1 held).
+--- 3 manager saved
+2026-12-03T04:15:02Z  SAVED  hire 400104: primary Job Cloud Engineer (Information Technology), manager set, start 2026-12-02
+2026-12-03T04:15:02Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:15:04Z  SEND  hire Sam Rivera, Cloud Engineer (Information Technology)
+2026-12-03T04:15:04Z  Written to the feed: commit local-1 at 2026-12-03T04:15:04.182Z. hr-feed.yml sends it as HR-SYNC.
+--- 4 next sync
+2026-12-03T04:15:04Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:15:04Z  No change in ServiceNow HR (14 records read, 0 held).
+--- 5 job change
+2026-12-03T04:15:14Z  SAVED  move 400104: business_title, job_code
+2026-12-03T04:15:14Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:15:24Z  SEND  Sam Rivera moves from Cloud Engineer (Information Technology) to IAM Engineer (Information Technology)
+2026-12-03T04:15:24Z  Written to the feed: commit local-1 at 2026-12-03T04:15:24.624Z. hr-feed.yml sends it as HR-SYNC.
+--- 6 leaver
+2026-12-03T04:20:35Z  SAVED  leave 400104: Employment end date 2026-12-02
+2026-12-03T04:20:36Z  HR connector: ServiceNow HR -> file:<scratch>\rehearsal-feed.csv. Limit: 10 leavers or job changes per sync.
+2026-12-03T04:20:36Z  SEND  Sam Rivera leaves
+2026-12-03T04:20:36Z  Written to the feed: commit local-1 at 2026-12-03T04:20:36.313Z. hr-feed.yml sends it as HR-SYNC.
+--- feed tail
+400103,Mei,Tanaka,Information Technology,Access Governance Lead,400100,active,2020-09-14,
+400104,Sam,Rivera,Information Technology,IAM Engineer,400100,leaver,2026-12-02,2026-12-02
+--- 7 reset the pre-hire, run setup again, sync the real feed (dry run)
+2026-12-03T04:21:55Z  SAVED  reset 400104: pre-hire again (no primary Job, no dates)
+ServiceNow HR setup on https://dev467702.service-now.com
+Integration password: stored and works (no change).
+No change: the instance already matches. Records the load owns: 6 department, 12 job profile, 14 user, 14 HR profile, 13 primary job, 13 user manager, 1 view, 5 view table, 8 view field, 6 view join key, 1 role, 6 ACL, 2 ACL role, 1 security attribute, 1 job data filter, 1 integration user, 1 user role.
+2026-12-03T04:22:19Z  HR connector: ServiceNow HR -> file:lab/scripts/mock-hr/hr_feed.csv (dry run). Limit: 10 leavers or job changes per sync.
+2026-12-03T04:22:34Z  HELD  Sam Rivera (employee 400104): the HR profile is not finished (a primary Job with Department and Business title, and the profile's Employment start date, are all needed).
+2026-12-03T04:22:34Z  No change in ServiceNow HR (14 records read, 1 held).
+# (The "6 ACL" in that line counted two ACLs twice; fixed in setup.mjs before the commit. The real count is 4.)
