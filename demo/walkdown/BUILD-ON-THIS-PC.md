@@ -51,7 +51,7 @@ Not ported (not on the walk-down path): `lab/hris/orangehrm/*` (HR moves to Serv
 
 ## 3. Offline rehearsal result (2026-12-03, `rehearse-offline.sh`)
 
-PASS: tools at their pinned versions; `after-signup.sh --help`; its dry run (steps A to F print, nothing runs); `terraform fmt`; `init -backend=false`, `validate` and the mocked tests of `envs/bootstrap`, `envs/dev`, `envs/operator`, `okta` and `aws`; the merge, Keychain, DC rotation, Cloud Sync, break-glass, pipeline-config, scanner, ServiceNow and KQL harness tests.
+PASS: tools at their pinned versions; `after-signup.sh --help`; its dry run (steps A to F print, nothing runs); `terraform fmt`; `init -backend=false`, `validate` and the mocked tests of `envs/bootstrap`, `envs/dev`, `envs/operator`, `okta` and `aws`; the merge, Keychain, DC rotation, Cloud Sync, break-glass, pipeline-config, scanner, ServiceNow and KQL harness tests. Pester + PSScriptAnalyzer (lab suite): 1,459 passed, 0 failed, 23 skipped. **32 of 34 steps passed** in the Windows clone.
 FAIL in the Windows clone only: the plain-English summary tests (the bot-gh test reads a worktree path that WSL git cannot follow) and the HR connector test (the shipped CSV has CRLF in a Windows checkout). Both pass in a WSL clone (step 1.1).
 
 ## 4. Not rehearsed: each needs a sign-in
