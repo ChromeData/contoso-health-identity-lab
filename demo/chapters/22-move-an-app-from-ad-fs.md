@@ -6,7 +6,7 @@ Migrations · [Contoso Health Identity Lab](../../README.md)
 
 ![Move an app from AD FS](../loops/22-move-an-app-from-ad-fs.webp)
 
-[Full clip, 1:22](../videos/N13-adfs-to-entra.mp4)
+[Full clip, 1:02](../videos/N13-adfs-to-entra.mp4)
 
 ## Where it lives
 

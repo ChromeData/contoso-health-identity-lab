@@ -6,7 +6,7 @@ Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
 ![Audit evidence](../loops/15-audit-evidence.webp)
 
-[Full clip, 1:27](../videos/N09-the-logbook.mp4)
+[Full clip, 1:12](../videos/N09-the-logbook.mp4)
 
 ## Where it lives
 
