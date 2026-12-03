@@ -22,8 +22,9 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 OP="$here/../operator/op"
 RG=rg-identity-lab
-CLOUDSYNC_SP=4c0d0455-9356-4954-b8ef-48edc1713efe
-HR_SP=876b6339-1332-422c-8c56-3783ad828d50
+# The first tenant's ids; a new tenant sets its own in the environment.
+CLOUDSYNC_SP="${CLOUDSYNC_SP:-4c0d0455-9356-4954-b8ef-48edc1713efe}"
+HR_SP="${HR_SP:-876b6339-1332-422c-8c56-3783ad828d50}"
 REPO=ChromeData/contoso-health-identity-lab
 DEMO_HIRE=400104
 fix=1; intune=0
@@ -98,10 +99,15 @@ docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^contoso-splunk' && ok "S
 # 5 min): its newest event in Splunk must be under 15 minutes old, or "Splunk watches
 # the live lab too" is not true right now. `check` searches as a search-only Splunk
 # user (password in Keychain), never the admin, and prints one line either way.
-feed_out="$(/usr/bin/python3 -I "$here/../monitoring/feed-splunk-live.py" check --max-age-minutes 15 2>&1)"; feed_rc=$?
-feed_line="$(printf '%s\n' "$feed_out" | tail -1)"
-if [ "$feed_rc" = 0 ]; then ok "$feed_line"
-else no "${feed_line:-Splunk live feed: check gave no answer} (lab/scripts/monitoring/README.md, The Splunk live feed)"; fi
+if [ "$(uname -s)" != Darwin ]; then
+  # The feed is a macOS LaunchAgent. On the Windows PC, Splunk gets the rows on demand.
+  warn "Splunk live feed: Mac only; on the PC run lab/splunk/ingest-from-loganalytics.sh --timespan PT24H"
+else
+  feed_out="$(/usr/bin/python3 -I "$here/../monitoring/feed-splunk-live.py" check --max-age-minutes 15 2>&1)"; feed_rc=$?
+  feed_line="$(printf '%s\n' "$feed_out" | tail -1)"
+  if [ "$feed_rc" = 0 ]; then ok "$feed_line"
+  else no "${feed_line:-Splunk live feed: check gave no answer} (lab/scripts/monitoring/README.md, The Splunk live feed)"; fi
+fi
 
 # ---- sign-ins (signin-doctor) -----------------------------------------------
 # Every identity the recording browser signs in as (lab/scripts/demo/signin/
@@ -117,7 +123,8 @@ else no "Sign-ins: ${doc_line:-signin-doctor gave no answer} (node lab/scripts/d
 # ---- time limits ------------------------------------------------------------
 end="$(g 'directory/subscriptions?$select=nextLifecycleDateTime,isTrial' "sort(value[?isTrial].nextLifecycleDateTime) | [0]")"
 if [ -n "$end" ]; then
-  days=$(( ($(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$end" +%s) - $(date +%s)) / 86400 ))
+  end_s=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$end" +%s 2>/dev/null || date -u -d "$end" +%s)   # BSD date (Mac) or GNU date (PC)
+  days=$(( (end_s - $(date +%s)) / 86400 ))
   [ $days -ge 3 ] && ok "Microsoft trials end ${end%%T*} ($days days left)" || no "Microsoft trials end ${end%%T*}: $days days left"
 fi
 et_h=$(TZ=America/New_York date +%H)

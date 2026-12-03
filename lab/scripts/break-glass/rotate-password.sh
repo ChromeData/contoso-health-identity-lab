@@ -54,7 +54,10 @@ if [[ ! "$acct" =~ ^bg-admin-[0-9]{2}$ ]]; then
 fi
 case "$mode" in --apply|--resume|--dry-run) ;; *) echo "unknown option: $mode" >&2; exit 2;; esac
 
-command -v security >/dev/null || { echo "macOS 'security' not found: this must run on the owner's Mac." >&2; exit 1; }
+# kc: `security` on a Mac; on the Windows PC, Credential Manager through
+# keychain_shim.py (the same calls and exit codes).
+# shellcheck source=../demo/signin/keychain.sh
+. "$(cd "$(dirname "$0")" && pwd)/../demo/signin/keychain.sh"
 command -v az >/dev/null || { echo "az CLI not found." >&2; exit 1; }
 
 repo="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -106,7 +109,7 @@ if [[ "$mode" != "--dry-run" ]]; then
 fi
 
 has_pending=no
-if security find-generic-password -s "$pending" -a "$upn" >/dev/null 2>&1; then
+if kc find-generic-password -s "$pending" -a "$upn" >/dev/null 2>&1; then
   has_pending=yes
   echo "Pending item:   ${pending} EXISTS (an earlier rotation did not finish; see the runbook)"
 fi
@@ -142,8 +145,8 @@ if [[ "$mode" == "--apply" ]]; then
   unset raw
 
   printf 'add-generic-password -s %s -a %s -l "Break-glass %s password (rotation pending)" -w %s\n' \
-    "$pending" "$upn" "$acct" "$pw" | security -i >/dev/null
-  readback="$(security find-generic-password -s "$pending" -a "$upn" -w)"
+    "$pending" "$upn" "$acct" "$pw" | kc -i >/dev/null
+  readback="$(kc find-generic-password -s "$pending" -a "$upn" -w)"
   if [[ "$readback" != "$pw" ]]; then
     unset pw readback
     echo "Keychain read-back did not match. Nothing sent to Entra." >&2; exit 1
@@ -151,7 +154,7 @@ if [[ "$mode" == "--apply" ]]; then
   unset readback
 else
   # --resume: send the value already saved under -pending, unchanged.
-  pw="$(security find-generic-password -s "$pending" -a "$upn" -w)"
+  pw="$(kc find-generic-password -s "$pending" -a "$upn" -w)"
 fi
 
 # --- 4. Reset in Entra through a private body file -------------------------
@@ -170,9 +173,9 @@ rm -f "$tmp/body.json"
 
 # --- 5. Promote the Keychain item -----------------------------------------
 printf 'add-generic-password -U -s %s -a %s -l "Break-glass %s password" -w %s\n' \
-  "$svc" "$upn" "$acct" "$pw" | security -i >/dev/null
+  "$svc" "$upn" "$acct" "$pw" | kc -i >/dev/null
 unset pw
-security delete-generic-password -s "$pending" -a "$upn" >/dev/null
+kc delete-generic-password -s "$pending" -a "$upn" >/dev/null
 
 # --- 6. Read back and write the record (no secret in it) -------------------
 after="$(az rest --method get --url "https://graph.microsoft.com/v1.0/users/${uid}?\$select=lastPasswordChangeDateTime" \

@@ -19,13 +19,13 @@ here="$(cd "$(dirname "$0")" && pwd)"
 op_load_config
 
 [ -f "$OP_HOME/operator.crt" ] || op_die "no $OP_HOME/operator.crt - run new-operator-cert.sh"
-left=$(( ($(date -j -f '%b %e %T %Y %Z' "$(openssl x509 -in "$OP_HOME/operator.crt" -noout -enddate | cut -d= -f2)" +%s) - $(date +%s)) / 86400 ))
+left=$(( ($(kc_epoch_of_cert_date "$(openssl x509 -in "$OP_HOME/operator.crt" -noout -enddate | cut -d= -f2)") - $(date +%s)) / 86400 ))
 [ "$left" -gt 0 ] || op_die "the operator certificate has expired - run new-operator-cert.sh and re-apply envs/operator"
 [ "$left" -gt 14 ] || echo "operator: WARNING the certificate expires in $left days - rotate it (new-operator-cert.sh + envs/operator apply)" >&2
 
 umask 077
 mkdir -p "$OP_HOME/session" "$AZURE_CONFIG_DIR"
-key_b64="$(security find-generic-password -s "$OP_KEYCHAIN_SERVICE" -w)" || op_die "Keychain item $OP_KEYCHAIN_SERVICE not found"
+key_b64="$(kc find-generic-password -s "$OP_KEYCHAIN_SERVICE" -w)" || op_die "secret store item $OP_KEYCHAIN_SERVICE not found (Keychain on a Mac, Credential Manager on the PC)"
 { printf '%s' "$key_b64" | base64 -d; cat "$OP_HOME/operator.crt"; } > "$OP_PEM"
 unset key_b64
 

@@ -222,6 +222,12 @@ jobs:
           bash .github/scripts/tests/pipeline-config.test.sh
           # after-signup.sh step B re-run: keeps settings added after setup, refuses a vault rename.
           python3 -I -m unittest discover -s lab/setup/tests -p 'test_merge_tfvars.py' -v
+          # The Keychain port to the Windows PC: keychain_shim.py, the scripts that use it,
+          # the bash `kc` function and store.mjs readSecret (fake wincred, no secret store).
+          python3 -I -m unittest discover -s lab/scripts/demo/signin/tests -p 'test_keychain_shim.py' -v
+          python3 -I -m unittest discover -s lab/scripts/dc/tests -p 'test_keychain_port.py' -v
+          bash lab/scripts/demo/tests/keychain-sh.test.sh
+          node --test lab/scripts/demo/signin/tests/store.test.mjs
           bash lab/scripts/demo/tests/reset-demo-hire.test.sh
           bash lab/scripts/demo/tests/close-build-noise.test.sh
           # Break-glass rotation: stub az + stub Keychain, no tenant (PR #226).
