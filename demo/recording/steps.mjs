@@ -695,8 +695,8 @@ export function stepsV2(c) {
     // apply" issue, and PR #228 (open) makes the owner name the exact saved
     // plan. The approval is ALWAYS the owner's own hand, never the cockpit's.
     { id: 'n01-gate', piece: 1, cloud: true,
-      say: S('The apply stops and waits for me. Only my approval lets Terraform change the tenant. The write identity is still Tier 0, and I recorded that risk.'),
-      previewSay: S(`The apply stops and waits for me. This is an earlier gate, from ${day(c.issue?.created)}. Only my approval lets Terraform change the tenant. The write identity is still Tier 0, and I recorded that risk.`),
+      say: S('The apply stops and waits for me. Only my approval gives the pipeline its write identity. The write identity is still Tier 0, and I recorded that risk.'),
+      previewSay: S(`The apply stops and waits for me. This is an earlier gate, from ${day(c.issue?.created)}. Only my approval gives the pipeline its write identity. The write identity is still Tier 0, and I recorded that risk.`),
       hand: 'Approve in GitHub yourself: open the run, click Review deployments, then Approve and deploy.',
       do: [{ do: 'web.open', url: (x) => x.issue.url }, { do: 'web.highlight', target: { re: 'is waiting for a human decision|waiting for' }, tag: 'The human gate' }, { do: 'web.focus', target: { css: 'textarea' } }],
       wait: { check: 'applyDone', waiting: 'Waiting for your approval, then building (about 4 minutes)', ready: 'Built: the change is live', onReady: [{ do: 'web.open', url: (x) => x.applyRun.url }] },
@@ -750,12 +750,14 @@ export function stepsV2(c) {
       previewSay: c.sam?.standIn ? S(`I built one account for two directories. Sam is not hired in the lab now, so this is ${c.sam.standIn}, hired the same way: in Active Directory and in Entra.`) : undefined,
       do: [{ do: 'find', what: 'sam' }, { do: 'web.open', url: userPage, settle: 6000 }, { do: 'web.click', target: { role: 'tab', name: 'Properties' } }, { do: 'web.highlight', target: { re: '^On-premises sync enabled', widen: 220 }, tag: 'One account, both places' }] },
     // 2026-12-01: no lab guide in the clips. The two guide steps became one step on the Cloud Sync log of the test hire (N02's evidence, read only).
-    { id: 'n03-sync', piece: 3, say: S("I chose Cloud Sync: one light agent writes HR's hires into Active Directory and syncs them to Entra, with no sync server. This log shows both jobs. It broke once: DC01 shuts down at night, and sync paused for six days. Now a pre-flight check clears it."),
+    { id: 'n03-sync', piece: 3, say: S("I chose Cloud Sync: one light agent writes HR's hires into Active Directory and syncs them to Entra, with no sync server. This log shows both jobs. It broke twice: DC01 shuts down at night, and sync paused, once for an evening and once for six days. Now a pre-flight check clears it."),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: OHRMEV_F('watch-hire.log'), line: 1, endLine: lineOf(OHRMEV_F('watch-hire.log'), /CloudSync .* create success/), highlight: true }] },
 
     // ================================================================= N04
     // v24 (2026-11-07): Sam (a Cloud Engineer) has no package until N01's
-    // change is applied (the owner's approval), so AWS and ServiceNow are shown
+    // change is applied (the owner's approval). In the walk-down (2026-12-05)
+    // chapter 19 runs on Day 3, before the hire, so a live take shows Sam's
+    // own package. In the 2026-11-07 capture AWS and ServiceNow are shown
     // from the earlier real test-nurse run (captures/test-nurse-run-2026-11-07),
     // and the lines say so. Sam's own first sign-in and his Conditional Access
     // log are real. Timings: hr-flow.md (ServiceNow ~27 min, AWS ~46 min).
@@ -763,7 +765,7 @@ export function stepsV2(c) {
     // 2026-12-02 (no marks in the clips): the Mac captures of the test-nurse run have labels, rings and a
     // pointer circle burned in. 01: replaced by the live Entra page (read only). 02, 03, 05: cropped so the
     // mark is outside the frame. 04 (a ring around the key row): dropped; its line is on the hire log.
-    { id: 'n04-nurse', piece: 4, say: S("I built access from the job, not from tickets. This is the nurse package in Entra. An automatic policy gives it to each nurse on day one, from HR's department and job title. Sam's own cloud-engineer access arrives once the change from part one is applied."),
+    { id: 'n04-nurse', piece: 4, say: S("I built access from the job, not from tickets. This is the nurse package in Entra. An automatic policy gives it to each nurse on day one, from HR's department and job title. Sam's own package comes from the code change in chapter 19, which I make before his hire."),
       do: [{ do: 'web.open', url: PKGS, settle: 8000 }, { do: 'web.click', target: { text: 'Nurse - Clinical Apps', exact: true } }, { do: 'web.click', target: { text: 'Assignments', exact: true } }] },
     { id: 'n04-aws', piece: 4, say: S('This is from an earlier run, on November 7. A nurse hired the same way signed in to the AWS access portal with the hospital login. I set up AWS IAM Identity Center to trust Entra, and Entra creates each user there.'),
       do: [{ do: 'web.show', url: NURSEEV('02-aws-access-portal.png'), crop: [0, 136, 1856, 1044], settle: 400 }] },
@@ -786,10 +788,12 @@ export function stepsV2(c) {
       previewStandIn: true, standIn: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: SAMSIGNIN, line: lineOf(SAMSIGNIN, /"authenticationDetails"/), endLine: lineOf(SAMSIGNIN, /"Temporary Access Pass"/) + 2, highlight: true }],
       do: [{ do: 'require', check: 'samSignin' }, { do: 'activate', app: 'browser' }, { do: 'find', what: 'sam' }, { do: 'web.open', url: userPage, settle: 6000 }, { do: 'web.click', target: { text: 'Sign-in logs', exact: true } }, { do: 'signin.openTap' },
         { do: 'web.click', target: [{ role: 'tab', name: 'Conditional Access' }, { text: 'Conditional Access', exact: true, nth: 1 }], timeout: 20000 }, { do: 'web.highlight', target: { re: 'Require MFA for all users', row: true }, tag: 'Every rule that looked at him' }] },
-    { id: 'n04-ca', piece: 4, lineWithAction: true, say: S('CA001 asks everyone for a second check. CA003 blocks old sign-in methods that cannot do one. Both are enforced. Why these rules? HIPAA requires each person to be proven. NIST and the CIS Controls name a second check as the standard way.'),
-      previewSay: S('CA001 asks everyone for a second check, and his pass met it. CA003 blocks old sign-in methods. My first try to enforce a policy failed: security defaults were still on. I turned them off and enforced CA001 first, so the gap without forced MFA lasted about an hour.'),
+    // 2026-12-05: in the walk-down, chapter 3 is Day 4 and the policies are enforced on Day 9 (chapter 7, part 2),
+    // so the live line says report-only. The previewSay is the 2026-11-07 capture, when both were enforced.
+    { id: 'n04-ca', piece: 4, lineWithAction: true, say: S('CA001 asks everyone for a second check. CA003 blocks old sign-in methods that cannot do one. Today both are report-only: they log, and block nothing. I enforce them on Day 9, one pull request each. Why these rules? HIPAA requires each person to be proven. NIST and the CIS Controls name a second check as the standard way.'),
+      previewSay: S('CA001 asks everyone for a second check, and his pass met it. CA003 blocks old sign-in methods. My first try to enforce a policy failed: security defaults were still on. I turned them off, and CA001 was on 66 minutes later. Three other policies went on before it.'),
       previewStandIn: true, standIn: [{ do: 'code.file', file: SAMSIGNIN, line: lineOf(SAMSIGNIN, /CA001 - Require MFA/) - 1, endLine: lineOf(SAMSIGNIN, /CA003 - Block legacy/) + 1, highlight: true }],
-      do: [{ do: 'web.highlight', target: { re: 'CA001 - Require MFA for all users', row: true }, tag: 'CA001: Success' }, { do: 'pause', ms: 3500 }, { do: 'web.highlight', target: { re: 'CA003 - Block legacy authentication', row: true }, tag: 'CA003: enforced' }] },
+      do: [{ do: 'web.highlight', target: { re: 'CA001 - Require MFA for all users', row: true }, tag: 'CA001' }, { do: 'pause', ms: 3500 }, { do: 'web.highlight', target: { re: 'CA003 - Block legacy authentication', row: true }, tag: 'CA003' }] },
 
     // ================================================================= N04b
     // ServiceNow depth (readiness/servicenow-depth.md, PR #254, read-only copy
@@ -833,7 +837,7 @@ export function stepsV2(c) {
       standIn: [{ do: 'private.highlight', target: { role: 'button', name: 'Activate', exact: true }, tag: 'Activate: a reason, then a second check' }] },
     { id: 'n05-active', piece: 5, cloud: true, say: S('It is on now, with an end time. When that passes, it switches off on its own. In Entra, no IT admin holds an admin role all day. The exceptions are the build account, the two emergency accounts, and the robot identities that build and run the lab. In Active Directory, four Domain Admin accounts are still standing, and PIM cannot reach them.'),
       do: [{ do: 'pim.showActive', group: 'PIM-Tier1-Helpdesk', tag: 'Active, ends on its own' }],
-      previewSay: S('This is from an earlier run, on November 7: Ava borrowed admin power the same way, and it shows as active. When its hour passes, it switches off on its own. I measured it: 2 of my 3 human admins hold admin rights only through activation. The build account still holds a standing role, and four Domain Admin accounts in Active Directory are still standing.'),
+      previewSay: S('This is from an earlier run, on November 7: Ava turned on a role the same way, here an Azure reader role, and it shows as active. When its hour passes, it switches off on its own. I measured it: 2 of my 3 named admins hold admin rights only through activation, and I play all three. The build account still holds a standing role, and four Domain Admin accounts in Active Directory are still standing.'),
       standIn: [{ do: 'web.show', url: BASTION('proof-admin/04-pim-active.png'), settle: 400 }] },
 
     // ================================================================= N06
@@ -900,11 +904,11 @@ export function stepsV2(c) {
       do: [{ do: 'web.open', url: OHRM_LIST, settle: 1000 }], standIn: [{ do: 'web.show', url: SAMHR('leave-02-terminated.png'), settle: 400 }] },
     { id: 'n08-connector', piece: 8, say: S('Within seconds, my connector sends one fact: not active. The reason stays in HR. These logs are from a test run.'),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: OHRMEV_F('connector.log'), line: lineOf(OHRMEV_F('connector.log'), /SEND {2}Test Hris leaves/), endLine: lineOf(OHRMEV_F('connector.log'), /ACCEPTED {2}HR: Test Hris leaves/), highlight: true }] },
-    { id: 'n08-ad', piece: 8, say: S('In that test run, Active Directory switched the account off within a minute. In my first measured leaver run: 7 seconds.'),
+    { id: 'n08-ad', piece: 8, say: S('In this test run, on November 7, Active Directory switched the account off 39 seconds after HR saved.'),   // capture log E176 (lab/hris/README.md, Measured times)
       do: [{ do: 'code.file', file: OHRMEV_F('watch-leave.log'), line: lineOf(OHRMEV_F('watch-leave.log'), /HR->AD .* other skipped/), endLine: lineOf(OHRMEV_F('watch-leave.log'), /HR->AD .* update success/), highlight: true }] },
-    { id: 'n08-entra', piece: 8, say: S('Entra followed on its next sync cycle: less than 3 minutes in the measured run.'),
+    { id: 'n08-entra', piece: 8, say: S('Entra followed on its next sync cycle: 10 minutes 37 seconds after HR, in this run.'),   // E176
       do: [{ do: 'code.file', file: OHRMEV_F('watch-leave.log'), line: lineOf(OHRMEV_F('watch-leave.log'), /enabled=False/), endLine: lineOf(OHRMEV_F('watch-leave.log'), /enabled=False/) + 1, highlight: true }] },
-    { id: 'n08-apps', piece: 8, say: S('ServiceNow and AWS followed. In the measured run, AWS took 9 minutes. My script said FAILED after AWS had already disabled the account: it read the wrong field. I fixed it.'),
+    { id: 'n08-apps', piece: 8, say: S('ServiceNow and AWS followed at their next sync: 20 minutes and 39 minutes in this run. In my first leaver, my script said FAILED after AWS had already disabled the account: it read the wrong field. I fixed it.'),   // E176; field note 3
       do: [{ do: 'code.file', file: OHRMEV_F('watch-leave.log'), line: lineOf(OHRMEV_F('watch-leave.log'), /ServiceNow .* disable success/), endLine: lineOf(OHRMEV_F('watch-leave.log'), /PROVLOG AWS .* disable success/), highlight: true }] },
     // 2026-12-01: no lab guide in the clips. This line stays on the leave log (do: [] keeps the screen).
     { id: 'n08-two', piece: 8, say: S('Two things are separate. The HR change switches the account off. The leaver workflow then removes access packages and ends sessions. I added a Logic App for the packages that came from the job; its test passed on November 10.'), do: [] },
@@ -977,7 +981,7 @@ export function stepsV2(c) {
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.stop', stop: 'pam-microsoft' }, { do: 'code.file', file: v2f('k8skv', 'lab/evidence/k8s-keyvault/20261107T013045Z/run.log'), line: 1304, endLine: 1326, highlight: true }] },
     { id: 'n11-leak', piece: 11, say: S('Terraform writes a state file as it works. I measured it on Key Vault: the usual read left the password in three files. The ephemeral read left it in none.'),
       do: [{ do: 'code.file', file: v2f('kvleak', 'lab/evidence/keyvault-state-leak/20261107T014803Z/run.txt'), line: 18, endLine: 21, highlight: true }] },
-    { id: 'n11-bastion-pim', piece: 11, lineWithAction: true, say: S('This is from an earlier run, on November 7. An admin could not open the domain controller until she turned on her role in PIM, for one hour.'),
+    { id: 'n11-bastion-pim', piece: 11, lineWithAction: true, say: S('This is from an earlier run, on November 7. An admin could not open the domain controller page until she turned on a read-only role in PIM, with no approval. The admin power came from a shared password.'),
       do: [{ do: 'web.show', url: BASTION('proof-admin/01-before-pim-no-access.png'), settle: 400 }, { do: 'pause', ms: 3500 }, { do: 'web.show', url: BASTION('proof-admin/04-pim-active.png'), settle: 400 }] },
     { id: 'n11-bastion', piece: 11, say: S('Then she connected through Azure Bastion from the browser. Bastion recorded the session, and a second admin played it back.'),
       do: [{ do: 'web.video', url: BASTION('proof-playback/video-reviewer/page@36c5d32a298a0a846569c4ac6b57b052.webm'), at: 38 }] },
@@ -1001,7 +1005,7 @@ export function stepsV2(c) {
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: ad('07-verify-and-signin.log'), line: 3, endLine: 19, highlight: true }] },
     { id: 'n12-why', piece: 12, say: S('Why tiers: an admin sign-in leaves a reusable credential on the computer. A domain admin on an infected nurse PC can lose the whole domain. With tiers, a Tier 0 login never touches a lower tier.'),
       do: [] },
-    { id: 'n12-gpo', piece: 12, say: S('My Group Policy denies Tier 0 accounts any sign-in to Tier 1 and Tier 2 computers. The limit: those tiers hold no computers yet, so today it denies nothing.'),
+    { id: 'n12-gpo', piece: 12, say: S('My Group Policy denies Tier 0 accounts any sign-in to Tier 1 and Tier 2 computers. No computer sits in those tiers yet. In a short test, a Tier 2 PC refused the Tier 0 admin, but the test sent Tier 0 passwords to that PC, so I rotated them.'),
       do: [{ do: 'code.file', file: ad('03-tiering-apply.log'), line: 12, endLine: 16, highlight: true }] },
     { id: 'n12-protected', piece: 12, say: S('I put the new admins in Protected Users, which blocks weaker sign-in methods. Three older admins stay out, because the remote path to DC01 still needs NTLM.'),
       do: [{ do: 'code.file', file: ad('03-tiering-apply.log'), line: 9, endLine: 11, highlight: true }] },
@@ -1066,11 +1070,11 @@ export function stepsV2(c) {
     // screens are that run's transcript and record. Azure least privilege:
     // the custom role, PIM and locks RAN (PR #246, open); the pipeline's
     // narrower scope is BUILT. The honest gaps are said.
-    { id: 'n15-ssm', piece: 15, say: S("I made one path for AWS admin work: a PIM activation in Entra. Session Manager opens a shell with no SSH key and no open port, and logs every command under the person's name."),
+    { id: 'n15-ssm', piece: 15, say: S("For people, AWS admin work has one path: a PIM activation in Entra. Session Manager opens a shell with no SSH key and no open port, and logs every command under the person's name."),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.stop', stop: 'ssm-least-priv' }, { do: 'code.file', file: v2f('ssm', 'lab/evidence/aws-session-manager/20261107T0113Z/session-terminal.txt'), line: 1, endLine: 12, highlight: true }] },
     { id: 'n15-refused', piece: 15, say: S("I tested the limits: port forwarding, remote commands, an untagged server and someone else's session were all refused."),
       do: [{ do: 'code.file', file: v2f('ssm', 'lab/evidence/aws-session-manager/20261107T0113Z/record.json'), line: 60, endLine: 76, highlight: true }] },
-    { id: 'n15-gaps', piece: 15, say: S('The gaps, plainly. When the activation ends, AWS refuses new access within about eight minutes, but an issued token can last up to an hour, and an open shell stays open. The server user can use sudo. The test server was torn down.'),
+    { id: 'n15-gaps', piece: 15, say: S('The gaps, plainly. When the activation ends, AWS refuses new access within about eight minutes, but an issued token can last up to an hour, and an open shell stays open. The server user can use sudo. My own automation role still had standing admin and opened a shell with no activation; its deny is written, not applied.'),
       do: [{ do: 'code.file', file: v2f('ssm', 'lab/evidence/aws-session-manager/20261107T0113Z/record.json'), line: 111, endLine: 117, highlight: true }] },
     { id: 'n15-azure', piece: 15, say: S('In Azure I wrote a narrow operations role: start and stop the lab servers and read their logs, but not change their network or run commands. Nobody holds it all day; it is activated in PIM with MFA and a reason.'),
       do: [{ do: 'code.file', file: v2f('azlp', 'lab/evidence/azure-least-privilege/20261107T0230Z/pim-vm-operator.txt'), line: 2, endLine: 13, highlight: true }] },
@@ -1096,7 +1100,7 @@ export function stepsV2(c) {
       do: [{ do: 'code.check', check: 'preflight' }] },
     { id: 'n17-actions', piece: 17, say: S('GitHub Actions runs it all: plans, applies, the HR sync, the nightly drift check and the evidence pack.'),
       do: [{ do: 'web.open', url: `${GH}/actions`, settle: 5000 }, { do: 'web.highlight', target: { re: '^\\d[\\d,]* workflow runs?$', nth: 0 }, tag: 'Every run' }] },
-    { id: 'n17-pr', piece: 17, say: S('Every change is a pull request. More than a hundred and thirty are merged, each with its checks and its plan.'),
+    { id: 'n17-pr', piece: 17, say: S('Every change is a pull request. More than a hundred and thirty are merged, each with its required checks.'),
       do: [{ do: 'web.open', url: `${GH}/pulls?q=is%3Apr+is%3Amerged`, settle: 5000 }, { do: 'web.highlight', target: { re: '^\\d[\\d,]* Closed$|Closed', nth: 0 }, tag: 'Merged, each with checks and a plan' }] },
     { id: 'n17-gate', piece: 17, cloud: true, say: S('And every Terraform apply waits for my approval, here.'),
       previewSay: S(`And every Terraform apply waits for my approval, here. This is an earlier gate, from ${day(c.issue?.created)}.`),
@@ -1116,7 +1120,7 @@ export function stepsV2(c) {
       do: [{ do: 'web.open', url: `${GH}/pull/79`, settle: 5000 }, { do: 'web.highlight', target: [{ re: 'CA001: report-only to enabled', nth: 0 }, { re: 'report-only to enabled', nth: 0 }], tag: 'One policy, one pull request' }] },
     { id: 'n18-portal', piece: 18, say: S('In Entra, 10 of my 12 policies are on.'),   // live read 2026-11-16: 12 policies, 10 enabled (CA061, the clinic app, came on 2026-11-08), 2 report-only
       do: [{ do: 'web.open', url: CAPOL, settle: 8000 }, { do: 'web.highlight', target: [{ re: 'CA001 - Require MFA for all users', row: true }, { re: '^CA001', nth: 0 }], tag: 'On: enforced' }] },
-    { id: 'n18-reportonly', piece: 18, say: S('Two stay report-only: CA002 and CA021. They need a hardware key for each admin first, and the lab has none. The goal of all twelve: a stolen password alone must not open an account.'),
+    { id: 'n18-reportonly', piece: 18, say: S('Two stay report-only. CA002 needs a hardware key for each admin first, and the lab has none. CA021 is dormant: PIM asks for its context only once it is enforced, so today the MFA check in PIM guards activation. The goal of all twelve: a stolen password alone must not open an account.'),
       do: [{ do: 'web.highlight', target: [{ re: '^CA002', row: true }, { re: '^CA002', nth: 0 }], tag: 'Report-only: logs, blocks nothing' }] },
 
     // ================================================================= N19
@@ -1134,27 +1138,27 @@ export function stepsV2(c) {
       do: [] },
 
     // ================================================================= N20
-    // The employee changes jobs (README chapter 5; capture-log E52). Files only.
+    // The employee changes jobs (README chapter 5; capture-log E52, its correction E52-corr, and E175). Files only.
     // 2026-12-01: no lab guide in the clips. The first line moved to the script; the last line stays on the capture log (do: []).
     { id: 'n20-script', piece: 20, say: S("I built the mover flow: HR changes the department, and no ticket goes to IT. My script does not write the department. It waits for HR's value to arrive, then checks the access."),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: MOVER, line: lineOf(MOVER, /^\.SYNOPSIS/), endLine: lineOf(MOVER, /^\.SYNOPSIS/) + 6, highlight: true }] },
-    { id: 'n20-rules', piece: 20, say: S("Access follows the job. Each package has one automatic policy, which reads HR's department and job title."),
+    { id: 'n20-rules', piece: 20, say: S("Access follows the job. Each birthright package has one automatic policy, which reads HR's department and job title. Requested access does not follow a move: it stays until it expires."),
       do: [{ do: 'code.file', file: BIRTHRIGHT, line: lineOf(BIRTHRIGHT, /"jobProfiles"/), endLine: lineOf(BIRTHRIGHT, /"jobProfiles"/) + 8, highlight: true }] },
-    { id: 'n20-run', piece: 20, say: S('In the first live run, Marcus Bello moved from Nursing to ICU. Active Directory had it first, and Entra at the next Cloud Sync cycle. That run waited: DC01 had shut down for the night, and sync was paused.'),
-      do: [{ do: 'code.file', file: CAPLOG, line: lineOf(CAPLOG, /^E52,/), endLine: lineOf(CAPLOG, /^E52,/), highlight: true }] },
+    { id: 'n20-run', piece: 20, say: S('In the first live run, Marcus Bello moved from Nursing to ICU. Active Directory had it first, and Entra at the next Cloud Sync cycle. That run waited: DC01 had shut down for the night. Its HR send time was not recorded; this correction row says so.'),
+      do: [{ do: 'code.file', file: CAPLOG, line: lineOf(CAPLOG, /^E52-corr,/), endLine: lineOf(CAPLOG, /^E52-corr,/), highlight: true }] },
     { id: 'n20-grace', piece: 20, say: S('The old access does not stop at once. Entra sets it to expire after 72 hours.'),
       do: [] },
 
     // ================================================================= N21
     // Service accounts and robots (README chapter 14; capture-log E21, E70, ADR 0018). Files only.
     // 2026-12-01: no lab guide in the clips. The first line moved to the script; the owner line stays on the summary (do: []).
-    { id: 'n21-script', piece: 21, say: S('I wrote an inventory of every non-human identity: the pipeline, the HR connector and the rest. It checks owners, secrets, permissions and the last sign-in.'),
+    { id: 'n21-script', piece: 21, say: S('I wrote an inventory of the app registrations, managed identities and outside apps: the pipeline, the HR connector and the rest. It checks owners, secrets, permissions and the last sign-in.'),
       do: [{ do: 'code.open', ws: c.v2?.ws }, { do: 'code.closeAll' }, { do: 'code.file', file: NHISCRIPT, line: lineOf(NHISCRIPT, /^\.SYNOPSIS/), endLine: lineOf(NHISCRIPT, /^\.SYNOPSIS/) + 7, highlight: true }] },
     { id: 'n21-findings', piece: 21, say: S('My first run in the tenant found 19 identities and 27 findings: 3 critical, 2 high, 19 medium and 3 low.'),
       do: [{ do: 'code.file', file: NHISUM, line: lineOf(NHISUM, /"findingsBySeverity"/), endLine: lineOf(NHISUM, /"findingsBySeverity"/) + 4, highlight: true }] },
     { id: 'n21-owasp', piece: 21, say: S('Each finding carries an ID from the OWASP Non-Human Identities Top 10.'),
       do: [{ do: 'code.highlight', file: NHISUM, line: lineOf(NHISUM, /"findingsByOwasp"/), endLine: lineOf(NHISUM, /"findingsByOwasp"/) + 10 }] },
-    { id: 'n21-owner', piece: 21, say: S('Eight identities had no named owner. I assigned owners, and a second run the same day found none.'),   // capture log E70a (the second run, after the owner work)
+    { id: 'n21-owner', piece: 21, say: S('Eight identities had no named owner. I assigned owners, and a second run the same day found none. Five pipeline identities are owned by a role, on purpose.'),   // capture log E70a (the second run, after the owner work)
       do: [] },
     { id: 'n21-policy', piece: 21, say: S('Then I blocked the fault on new apps: a new app cannot have a client secret, and a new certificate lives 180 days at most.'),
       do: [{ do: 'code.file', file: APPPOLICY, line: lineOf(APPPOLICY, /^\.SYNOPSIS/), endLine: lineOf(APPPOLICY, /^\.SYNOPSIS/) + 6, highlight: true }] },

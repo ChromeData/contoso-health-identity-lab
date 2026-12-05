@@ -1,0 +1,143 @@
+Summary,Description,Priority,Labels,Labels,Chapter
+Before N01-N08: read NETWORK-OVERVIEW and choose the days,"Request: Read demo/walkdown/backlog/NETWORK-OVERVIEW.md. Put the networking chapters on the days the overview gives (a DC day for N06, then N02 and its undo; one hub day for N01, N03, N05 and N07, with ONE hub PR that builds the hub, firewall, APP01, flow logs and VPN gateway in one apply, one access-policy PR for CA070 and CA072, and one end-of-day PR; N04 only inside an Entra Suite trial; N08 on the AWS day).
+
+Done when: each N ticket has a planned day, and the money rule (net_billing_while_idle empty at the end of each day) is in the day's checklist.
+
+Runbook: demo/walkdown/backlog/NETWORK-OVERVIEW.md",High,backlog-network,plan-net,N00
+"N01: hub VNet, Azure Firewall (explicit allow, default deny), forced routes, flow logs, one alarm","Request: Put the lab VNet behind a hub firewall. Only listed destinations leave the network, and the member server reaches DC01 only on AD ports. Drops raise an alarm. DC01's monitoring keeps working.
+
+Done when: APP01 reaches `login.microsoftonline.com`, cannot reach DC01 on 3389 or an unlisted website, the drop shows as a High alert, and DC01's Heartbeat stays fresh with the firewall in its path.
+
+Runbook: demo/walkdown/backlog/N01-hub-firewall-and-flow-logs.md",Medium,backlog-network,chapter-n01,N01
+N02: Key Vault and the evidence store reachable only through private endpoints; prove it inside and outside,"Request: Turn public network access off on the vault and the evidence store. Add a private endpoint for the evidence store's blob service. Prove the names resolve privately inside the VNet and are refused outside.
+
+Done when: `prove_private_access.py` exits 0 for both names.
+
+Runbook: demo/walkdown/backlog/N02-private-endpoints-and-private-dns.md",Medium,backlog-network,chapter-n02,N02
+"N03: Clinical Handbook published by Entra application proxy, pre-authentication, Kerberos SSO, CA070","Request: Clinicians reach one internal web app from anywhere, with no inbound port and no VPN. Entra signs them in first, Conditional Access applies, and the site sees their AD account. No Tier-0 credential is used on the app server.
+
+Done when: a test user opens the external URL, passes MFA, and the page shows `CORP\<user>`; CA070 shows in the sign-in log; APP01 is in the Tier 1 servers OU.
+
+Runbook: demo/walkdown/backlog/N03-publish-an-app-with-application-proxy.md",Medium,backlog-network,chapter-n03,N03
+N04: Private Access app segment for APP01:443 behind CA071; compare with the VPN,"Request: Reach the same internal site through Global Secure Access instead of a published URL or a VPN: one app segment, a compliant device and MFA in front, nothing else on the network reachable. Test from a device that is NOT inside the lab network.
+
+Done when: the chapter 32 device (compliant, client on, on the internet, not in the lab VNet) opens `https://app01.<domain>`; with the client off it cannot; the sign-in log shows CA071 report-only ""would block"" for a non-compliant attempt; the comparison table is filled.
+
+Runbook: demo/walkdown/backlog/N04-identity-based-network-access-private-access.md",Low,backlog-network,chapter-n04,N04
+"N05: point-to-site VPN on VpnGw1AZ with Entra ID sign-in, CA072, firewall in the path","Request: Show the classic remote-access path done well: the tunnel signs in with Entra ID, Conditional Access applies, and the VPN user reaches the internal site only.
+
+Done when: the Azure VPN Client connects after MFA, APP01:443 answers, DC01:3389 does not, and the sign-in log shows CA072.
+
+Runbook: demo/walkdown/backlog/N05-point-to-site-vpn-with-entra-sign-in.md",Medium,backlog-network,chapter-n05,N05
+N06: DC01 reachable for management only through Bastion; NSG says so; alarm on any other path,"Request: Write the admin path into DC01's network rules: RDP and SSH from AzureBastionSubnet only, management ports denied from every other source. The alarms agree with Bastion.
+
+Done when: RDP from another VNet host (the Intune PC) to DC01 opens before the change and is refused after it, and a Bastion session works, is recorded and raises no incident. (The alarm on a non-Bastion logon is proven by its harness cases, not live: a port test is not a logon.)
+
+Runbook: demo/walkdown/backlog/N06-tier0-admin-path-bastion-only.md",High,backlog-network,chapter-n06,N06
+N07: hybrid DNS both ways; AD CS certificate on the internal site; an expiry check that fails before the outage,"Request: Show how names resolve between AD and Azure, and put an AD CS certificate on the internal site. Show what breaks when a certificate expires and how the lab notices first.
+
+Done when: each direction of DNS resolves; the site serves the AD CS certificate; `Get-CertificateExpiry.ps1` reports every certificate with its days left and fails on a short-lived one.
+
+Runbook: demo/walkdown/backlog/N07-hybrid-dns-and-certificates.md",Medium,backlog-network,chapter-n07,N07
+"N08: Session Manager VPC with no way out, proved from the live VPC; the verifier fails on a hand-added internet route","Request: Show that the Session Manager server's subnet has no path to the internet, that the default security group is empty, and that a verifier that reads the live VPC catches a route someone adds by hand.
+
+Done when: the verifier exits 0, exits 1 after the hand-added route, and 0 again after it is removed; Session Manager still works.
+
+Time and cost: AWS day, with chapter 12 · 1 h · cost: **real money** (Paid plan, $0 credit): 4 interface endpoints at $0.01 an hour each and the t4g.micro, from chapter 12; this chapter's own resources are free. About $0.10 extra for 1 hour.
+
+Runbook: demo/walkdown/backlog/N08-aws-network-isolation.md",Medium,backlog-network,chapter-n08,N08
+D01: patient portal sign-up and sign-in in a separate External ID tenant,"Request: Patients must sign up and sign in without becoming staff. Build an external tenant, a sign-up flow with email one-time passcode and a ""preferred clinic"" field, branding, and a small app that signs a patient in with OpenID Connect.
+
+Done when: A new patient signs up, the portal shows name, email and preferred clinic, and the workforce tenant has no patient object.
+
+Runbook: demo/walkdown/backlog/D01-customer-identity.md",Medium,walkdown-backlog,chapter-d01,D01
+"D02: Entra certificate-based authentication with the lab CA, revocation proven","Request: Clinicians with a badge certificate must sign in with it, as MFA. Trust the lab CA in Entra, bind the certificate to the user, require it for a pilot group in report-only, and prove that a revoked certificate stops working.
+
+Done when: The pilot user signs in with the certificate (sign-in log: certificate, multifactor), and after revocation the same certificate is refused (the minutes noted).
+
+Runbook: demo/walkdown/backlog/D02-certificate-based-sign-in.md",Medium,walkdown-backlog,chapter-d02,D02
+D03: SSH to a Linux server with Entra ID; sudo only after a PIM activation,"Request: No copied SSH keys on servers. Staff sign in with their Entra account; sudo only through PIM; every sign-in in the logs; an alarm if anyone uses a local account.
+
+Done when: A user signs in without sudo, activates PIM and gets sudo, and a local-account sign-in raises the alarm.
+
+Runbook: demo/walkdown/backlog/D03-linux-in-the-same-identity-system.md",Medium,walkdown-backlog,chapter-d03,D03
+D04: Windows Hello for Business with cloud Kerberos trust on the pilot device,"Request: Staff on assigned Windows devices sign in with a PIN or face, not a password, and still reach on-premises shares.
+
+Done when: The pilot user signs in with a PIN on chapter 32's device; the Entra Kerberos server object on DC01 passes its 4 checks; the on-premises ticket exchange is explained (the device has no line of sight to DC01).
+
+Runbook: demo/walkdown/backlog/D04-windows-sign-in-without-passwords.md",Medium,walkdown-backlog,chapter-d04,D04
+D05: provision the shift-rota app through its own SCIM endpoint,"Request: The in-house rota app has a SCIM 2.0 API. Connect it to Entra as a non-gallery app: mappings, matching rule, scoping to one group, and show a create, an update and a disable in the provisioning log.
+
+Done when: Three provisioning-log rows (create, update, disable) show ""Success"", and the endpoint shows the user inactive.
+
+Runbook: demo/walkdown/backlog/D05-your-own-provisioning-endpoint.md",Medium,walkdown-backlog,chapter-d05,D05
+D06: token protection pilot (report-only) and a timed CAE revocation test,"Request: Show that a stolen token is worth less: device-bound session tokens for the pilot group, and a disabled user losing Microsoft 365 access within Microsoft's documented time.
+
+Done when: The sign-in log shows ""Token Protection - Sign In Session"" for pilot requests, and a disabled test user is refused within 15 minutes.
+
+Runbook: demo/walkdown/backlog/D06-tokens-that-are-harder-to-steal.md",Medium,walkdown-backlog,chapter-d06,D06
+"D07: review existing app grants, alarm on risky new consent, admin-consent request flow","Request: Find every permission third-party apps hold, revoke what is risky and unused, alert on consent to brand-new apps, and show how a user asks for a permission they cannot grant.
+
+Done when: The review CSV exists with an action per grant, one risky grant is revoked, the new rule fires on a test consent, and one admin-consent request is denied and one approved.
+
+Runbook: demo/walkdown/backlog/D07-third-party-app-permissions.md",Medium,walkdown-backlog,chapter-d07,D07
+"D08: restore drills for Entra objects, a Conditional Access policy, and an AD object","Request: Prove we can put identity back: a deleted user, group and app in Entra; a deleted Conditional Access policy; a deleted AD user with its groups. Time each one. (A wrong CA change put back from code is core chapter 35.)
+
+Done when: Three drill results with times, and the hard-delete alert seen.
+
+Runbook: demo/walkdown/backlog/D08-recovering-identity-after-a-disaster.md",High,walkdown-backlog,chapter-d08,D08
+D09: BloodHound CE review of the lab domain; classify every path to Tier 0; fix what is unintended; re-scan,"Request: Find the shortest paths from ordinary accounts to Domain Admins in our own lab domain. For each path, record whether it is by design (the vaulted Tier-0 accounts of chapter 31), a leftover to fix through the hardening scripts, or a risk we accept with a reason. Prove that each fixed path is gone.
+
+Done when: Before and after screenshots of the shortest-path search; a findings table with one row per path and its class; every fixed path absent after the re-scan; the throwaway store and the local zips deleted.
+
+Runbook: demo/walkdown/backlog/D09-reviewing-attack-paths-in-active-directory.md",High,walkdown-backlog,chapter-d09,D09
+C01: people reach Kubernetes through Entra groups; cluster admin only after a PIM activation,"Request: Replace the impersonated groups of ADR 0010 with real Entra groups. Readers see one namespace. Cluster admin exists only while a PIM activation runs. Show it on kind (free); optionally on AKS.
+
+Done when: A reader's real Entra token lists pods in `clinical-apps` and is refused in `kube-system`; an admin is refused before activation and allowed after it.
+
+Runbook: demo/walkdown/backlog/C01-kubernetes-and-identity.md",Medium,backlog,chapter-c01,C01
+"C02: the clinic database accepts only Entra sign-ins; the app uses a managed identity, the DBA activates in PIM","Request: Build an Azure SQL database on the free offer with Entra-only authentication. The app reads with its managed identity. The admin is a PIM group. Prove that a password login is refused.
+
+Done when: The password login says ""Login failed""; the app prints its rows; the DBA is refused before activation and allowed after.
+
+Runbook: demo/walkdown/backlog/C02-databases-without-passwords.md",Medium,backlog,chapter-c02,C02
+C03: the analytics team signs in to Google Cloud with Entra; the pipeline loads BigQuery with no key,"Request: Workforce identity federation for staff (no Google passwords, roles by Entra group, admin by PIM) and workload identity federation for the lab's main-branch pipeline (no key).
+
+Done when: A reader queries `clinical_analytics` after an Entra sign-in and cannot write; the admin is refused before PIM activation; the pipeline loads the table and a run from another branch is refused.
+
+Runbook: demo/walkdown/backlog/C03-a-third-cloud-federated.md",Medium,backlog,chapter-c03,C03
+"C04: refuse a Terraform plan that drops a break-glass exclusion, adds standing privilege or makes storage public","Request: Add the conftest rules to the pipeline, prove each rule refuses a bad plan, and add an SBOM and signed build provenance for the HR connector.
+
+Done when: A pull request that removes the break-glass exclusion fails with rule BG2; the normal plan passes; `gh attestation verify` succeeds on the connector package.
+
+Runbook: demo/walkdown/backlog/C04-rules-on-the-plan.md",High,backlog,chapter-c04,C04
+C05: the plan job on GitLab CI and Azure DevOps signs in to Azure with no stored secret,"Request: Mirror the repository to GitLab and Azure DevOps. Run the plan job on each with workload identity federation to the existing read-only PLAN app. Apply stays on GitHub (ADR 0024).
+
+Done when: A GitLab merge request and an Azure DevOps pull request each show a plan and the rules' result; a GitLab job from another project is refused by Entra.
+
+Runbook: demo/walkdown/backlog/C05-the-pipeline-on-gitlab-and-azure-devops.md",Low,backlog,chapter-c05,C05
+"C06: one workbook with the numbers a manager asks for, and an alarm when a number leaves its target","Request: Deploy the workbook (hire to account, leaver to disabled, standing admins, review completion, alarms by rule and how many were real) and two alerts. Send the latest KPI snapshot to it.
+
+Done when: The workbook shows every tile with data or ""not measured""; a snapshot with a breach raises an email.
+
+Runbook: demo/walkdown/backlog/C06-seeing-the-identity-system-work.md",Medium,backlog,chapter-c06,C06
+C07: drill the six-day sync stall of field note 4; measure time to detect and time to recover with and without the new alarm,"Request: Stop the Cloud Sync agent on DC01, send an HR change, and measure TTD and TTR twice: once with no alarm (a person checks every 2 hours), once with the `cloud-sync-stalled` alarm.
+
+Done when: Two drill records with TTD and TTR, and the change written in ADR 0086.
+
+Runbook: demo/walkdown/backlog/C07-measured-recovery.md",Medium,backlog,chapter-c07,C07
+C08: app-clinic-portal's client secret rotates by an event-driven function; a failed rotation leaves the old secret working,"Request: Build the rotation (Key Vault near-expiry event, Function, Graph), show a consumer pick up the new version, run one rotation with no person involved, and drill a failed rotation.
+
+Done when: Two versions exist, the consumer signs in with each during the overlap, the event-driven run made a version by itself, and the failure drill kept the old secret working and raised the alarm.
+
+Runbook: demo/walkdown/backlog/C08-secrets-that-rotate-themselves.md",Medium,backlog,chapter-c08,C08
+"Before C03: Google Cloud sign-ups (Cloud Identity Free, billing account with a card, project)","Request: Do S1 to S4 of runbook C03 the day before: Cloud Identity Free on contosohealthlab.com (TXT record at Porkbun), accept the console terms, a billing account (card; identity and payment verification), project contoso-health-analytics.
+
+Done when: gcloud organizations list shows the organization and the project is linked to billing.
+
+Runbook: demo/walkdown/backlog/C03-a-third-cloud-federated.md",Medium,backlog,chapter-c03,C03
+Before C05: GitLab.com and Azure DevOps sign-ups,"Request: Do S1 to S3 of runbook C05: a GitLab.com Free account and project (phone or card check possible, no charge), an Azure DevOps organization and project, and Azure DevOps billing linked to the lab subscription for the free hosted job.
+
+Done when: the GitLab project id is known and Azure DevOps shows 1 Microsoft-hosted parallel job.
+
+Runbook: demo/walkdown/backlog/C05-the-pipeline-on-gitlab-and-azure-devops.md",Low,backlog,chapter-c05,C05

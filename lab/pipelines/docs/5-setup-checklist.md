@@ -230,7 +230,10 @@ with no PR and no review, lock the WORM store irreversibly.
       - Required approvals: **1**
       - **Require review from Code Owners**: on
       - **Require approval of the most recent reviewable push**: on (a push
-        after the approval needs a new one)
+        after the approval needs a new one). **Not set:** the export of
+        2026-12-05 shows `require_last_push_approval: false`
+        ([`main-protection.json`](../ruleset/main-protection.json)). The
+        dismissal below still makes a push after the approval need a new one.
       - Dismiss stale pull request approvals when new commits are pushed: on
       - Bypass list: **empty** (no app, no role, not the owner)
       Then *Settings -> Actions -> General -> Workflow permissions*: **off**
@@ -253,6 +256,13 @@ with no PR and no review, lock the WORM store irreversibly.
       review. The owner reports that "Allow GitHub Actions to create and
       approve pull requests" is off; the bot cannot read that setting, so
       this is the owner's statement, not a read.
+      **Read 2026-12-05** (owner's `gh`, read-only): the setting is off
+      (`can_approve_pull_request_reviews: false` in
+      [`security-settings.json`](../ruleset/security-settings.json)). Since
+      2026-12-03 the agents, the bot key and the owner's own sign-ins are on
+      one Windows PC, not on the Mac: see
+      [the approval rule](3-why-a-public-repo.md#the-approval-rule) for the
+      limits and the sign-out step.
 - [ ] Require status checks to pass: `terraform plan`, `checkov (IaC scan)`,
       `trufflehog (secret scan)`, `terraform validate + test (mocked)` and
       `Pester + PSScriptAnalyzer + shell tests` (`lab-tests.yml`, no path

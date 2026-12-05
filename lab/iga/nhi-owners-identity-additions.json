@@ -1,0 +1,24 @@
+{
+  "$comment": [
+    "The robot accounts that the identity additions (chapters 25, 29 and 30; ADR 0040, 0044, 0045) add to the lab tenant. Same schema as nhi-owners.json (schemaVersion 2). Kept in its own file while several branches add chapters; merge it into nhi-owners.json when the branches meet.",
+    "Run the inventory with each file, or with the merged one: 06-NHI-Inventory.ps1 -OwnersRegisterPath lab/iga/nhi-owners-identity-additions.json.",
+    "None of these exists until its flag is on and the owner applies it. Object ids are not kept here."
+  ],
+  "schemaVersion": 2,
+  "roles": {},
+  "people": {
+    "adm-mei.tanaka": "Mei Tanaka, access governance lead",
+    "adm-ava.lin": "Ava Lin, IAM engineer (Tier-0 eligible through PIM)",
+    "grace.mwangi": "Grace Mwangi, nurse manager: SPONSOR of the agent (no technical rights)"
+  },
+  "identities": [
+    { "displayName": "Contoso Access Review Assistant (blueprint)", "ownerModel": "entra", "owners": ["adm-ava.lin", "adm-mei.tanaka"], "sponsor": "grace.mwangi", "managedBy": "post-apply/New-AgentIdentity.ps1 (identity) + modules/agent-runtime (federated credential body, enable_agent_runtime)", "why": "Agent ID blueprint. One federated credential (GitHub environment agent-runtime), no secret, no certificate. Holds no permission itself." },
+    { "displayName": "contoso-access-review-assistant", "ownerModel": "entra", "owners": ["adm-ava.lin", "adm-mei.tanaka"], "sponsor": "grace.mwangi", "managedBy": "post-apply/New-AgentIdentity.ps1 + modules/agent-runtime (grant, enable_agent_runtime)", "why": "Agent identity. Graph AccessReview.Read.All only, with an end date at most 90 days out (ADR 0040)." },
+    { "displayName": "Contoso Lab Results Feed API", "ownerModel": "entra", "owners": ["adm-ava.lin", "adm-mei.tanaka"], "managedBy": "envs/dev modules/app-to-app (enable_app_to_app)", "why": "The protected API of chapter 29. Defines the app role LabResults.Read.All; assignment required; no credential of its own." },
+    { "displayName": "contoso-lab-results-poller", "ownerModel": "entra", "owners": ["adm-ava.lin", "adm-mei.tanaka"], "managedBy": "envs/dev modules/app-to-app (enable_app_to_app)", "why": "The caller of chapter 29. One app role on the API, a certificate of at most 30 days (public key only in Terraform), no client secret (ADR 0044)." },
+    { "displayName": "Contoso Grafana (lab)", "ownerModel": "entra", "owners": ["adm-ava.lin", "adm-mei.tanaka"], "managedBy": "envs/dev modules/oidc-grafana (enable_grafana_oidc)", "why": "Grafana sign-in for people (chapter 30). Public client with PKCE: no secret, no certificate. App roles Viewer, Editor, Admin, each granted to one group; assignment required (ADR 0045)." }
+  ],
+  "outOfScope": [
+    { "what": "AWS IAM role gh-oidc-aws-identitycenter-readonly (chapter 30)", "why": "An AWS principal, not an Entra one: the read-only role gh-oidc-aws-identitycenter-readonly of lab/terraform/aws github-oidc.tf, trusted by this repository's main branch only (ADR 0045)." }
+  ]
+}

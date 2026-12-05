@@ -1,7 +1,7 @@
 # ADR 0005: Risk acceptance — the APPLY identity holds `RoleManagement.ReadWrite.Directory` (Tier 0)
 
 - **Status:** Accepted, as a time-boxed risk acceptance for the lab. Not acceptable for production as written (see Revisit trigger).
-- **Date:** 2026-10-20
+- **Date:** 2026-10-20 (amended 2026-12-05: the gate as it is now, see the amendment below)
 - **Risk owner:** Identity platform owner (in the lab, the repository maintainer)
 - **Next review:** 2027-01-20, or earlier on any revisit trigger
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
@@ -98,12 +98,37 @@ production design.
   coding assistant builds and proposes changes but never approves an apply;
   the gate refuses an approval that mentions "Claude" or "delegated". Earlier
   gates (before 2026-11-07) were approved by the assistant on the owner's
-  account; that is recorded in the approval issues and the README's "How
-  this lab was built".
+  account; that is recorded in the approval issues and in `platform-details.md`,
+  "How this lab was built" (the README said it then).
 - **Detection is partial.** APPLY's directory changes alert, but at Low or
   Medium, because most of them are expected: telling a reviewed change from
   misuse means matching each alert to a PR. Nothing alerts on APPLY signing
   in from outside GitHub Actions, or on a change to the diagnostic setting.
+
+## Amendment 2026-12-05: the gate as it is now
+
+The text above is the record of 2026-10-20 to 2026-11-07. Three parts of it
+changed later. The current rule is in
+[`lab/pipelines/docs/3-why-a-public-repo.md`, "The approval rule"](../../pipelines/docs/3-why-a-public-repo.md#the-approval-rule).
+
+- **The issue gate is gone.** Since 2026-11-07 the apply waits on GitHub's
+  Environment `prod` (Review deployments), not on an "Approve: apply" issue.
+  The gate script runs only in `GATE_MODE=check`.
+- **"Prevent self-review" is on** (settings snapshot 2026-12-05). It stops
+  the account that started the run from approving it. The bot authors and
+  merges each PR (`APPLY_BOT_LOGIN`, since 2026-11-08), so the bot starts the
+  run and the owner approves it. A PR needs 1 code-owner approval since PR
+  #274 (2026-11-10).
+- **The fingerprint covers values.** `plan-fingerprint.py` hashes resources,
+  actions and attribute values. The apply job plans again after the approval
+  and refuses unless the fingerprint is the same as the reviewed plan's and
+  the review plan is less than 60 minutes old.
+
+**What did not change: the solo-lab gap.** The owner is still the only human.
+When he writes a change himself, his PR approval is a self-review, and the bot
+is a second account, not a second person. The owner's GitHub sign-ins are on
+the same PC as the bot key and the AI agents. The two-person rule that this
+design assumes still does not hold.
 
 ## Revisit trigger
 

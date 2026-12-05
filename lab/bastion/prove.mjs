@@ -45,8 +45,11 @@ const OUT = path.resolve(opt('--out', 'bastion-proof'));
 const STEP = opt('--step', 'all');
 fs.mkdirSync(OUT, { recursive: true });
 
-const SUB = 'de0b2a93-1c62-47b3-aaaf-1bdd1939a274';
-const TENANT_DOMAIN = 'contosohealthlab.onmicrosoft.com';
+// The first tenant's ids are the defaults. A rebuilt lab sets its own, the same
+// variables as capture.sh (lab/setup/handback.env): LAB_SUBSCRIPTION_ID and
+// LAB_TENANT_DOMAIN (the onmicrosoft.com domain).
+const SUB = process.env.LAB_SUBSCRIPTION_ID || 'de0b2a93-1c62-47b3-aaaf-1bdd1939a274';
+const TENANT_DOMAIN = process.env.LAB_TENANT_DOMAIN || 'contosohealthlab.onmicrosoft.com';
 const RG = 'rg-identity-lab';
 const VM_ID = `/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Compute/virtualMachines/vm-dc01`;
 // Since ADR 0030 the Bastion lives in the sandbox resource group (capture.sh).

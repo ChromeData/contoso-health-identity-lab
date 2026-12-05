@@ -47,6 +47,9 @@
       phishing_resistant_pct          enabled members with a passkey / WHfB /
                                       platform credential (break-glass excluded)
       phishing_resistant_device_bound_pct   the attested-capable subset
+      admin_phishing_resistant_device_bound_pct   the same, for the standing
+                                      and eligible admins only (chapter 26:
+                                      the value of admins_with_passkey_pct)
       ca_mfa_coverage_pct             enabled members in scope of >= 1 ENABLED
                                       policy that requires MFA or an
                                       authentication strength for ALL apps with
@@ -609,6 +612,7 @@ function Measure-AdminPosture {
         PrivilegedServicePrincipalIds = @($sps)
         PctJustInTime                 = Get-Pct $eligibleOnly.Count ($standing.Count + $eligibleOnly.Count)
         StandingUserIds               = @($standing)
+        EligibleOnlyUserIds           = @($eligibleOnly)
         StandingUsersByTier           = $standingBy
         EligibleOnlyUsersByTier       = $eligibleBy
     }
@@ -1154,6 +1158,7 @@ if ($missingScopes) { Write-Warning "Current Graph context does not list: $($mis
 
 $now = (Get-Date).ToUniversalTime()
 $kpis = [ordered]@{}
+$adminUserIds = $null   # section 1 fills it; section 2 reads it
 $detail = [ordered]@{}
 function Write-KpiLine {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Interactive operator console (colour, -NoNewline): status lines for the person running the script, not pipeline data.')]
@@ -1255,6 +1260,9 @@ try {
     $kpis['admin_eligible_only_users'] = Get-KpiEntry -Status measured -Value $posture.EligibleOnlyUsers -Unit 'users' -Detail ([ordered]@{ byTier = $posture.EligibleOnlyUsersByTier })
     $kpis['admin_jit_pct'] = Get-KpiEntry -Status measured -Value $posture.PctJustInTime -Unit '%' -Numerator $posture.EligibleOnlyUsers -Denominator ($posture.StandingUsers + $posture.EligibleOnlyUsers)
     $detail['standing_user_ids'] = $posture.StandingUserIds
+    # The admins chapter 26's gate asks about (CA002 = admin roles): every
+    # person who holds a privileged role, standing or eligible.
+    $adminUserIds = @(@($posture.StandingUserIds) + @($posture.EligibleOnlyUserIds) | Where-Object { $_ } | Sort-Object -Unique)
 
     # Workload identities: a privileged directory role OR a high-privilege
     # Graph application permission. Its own failure fails only this KPI.
@@ -1305,7 +1313,17 @@ try {
     $kpis['phishing_resistant_device_bound_pct'] = Get-KpiEntry -Status measured -Value $pr.PctDeviceBound -Unit '%' -Numerator $pr.DeviceBound -Denominator $pr.Denominator
 }
 catch { foreach ($k in 'phishing_resistant_pct', 'phishing_resistant_device_bound_pct') { $kpis[$k] = Get-KpiEntry -Status failed -Note $_.Exception.Message } }
-'phishing_resistant_pct', 'phishing_resistant_device_bound_pct' | ForEach-Object { Write-KpiLine $_ }
+# Admins only (chapter 26, ADR 0041): the number the CA002 pull request
+# carries as admins_with_passkey_pct. Same device-bound test as above, over
+# the standing and eligible admins of section 1 (break-glass counted apart).
+try {
+    if ($null -eq $adminUserIds) { throw 'the admin read of section 1 failed' }
+    if (-not $regById.Count) { throw 'no registration details were read' }
+    $apr = Measure-PhishingResistant -EnabledMemberIds $adminUserIds -RegistrationById $regById -BreakGlassIds $bgIds
+    $kpis['admin_phishing_resistant_device_bound_pct'] = Get-KpiEntry -Status measured -Value $apr.PctDeviceBound -Unit '%' -Numerator $apr.DeviceBound -Denominator $apr.Denominator -Note 'standing and eligible holders of a privileged role; break-glass excluded'
+}
+catch { $kpis['admin_phishing_resistant_device_bound_pct'] = Get-KpiEntry -Status failed -Note $_.Exception.Message }
+'phishing_resistant_pct', 'phishing_resistant_device_bound_pct', 'admin_phishing_resistant_device_bound_pct' | ForEach-Object { Write-KpiLine $_ }
 
 # --- 3. CA coverage ----------------------------------------------------------------
 Write-Console "`n[3/8] Conditional Access MFA coverage" -ForegroundColor Cyan

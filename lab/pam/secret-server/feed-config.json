@@ -1,0 +1,37 @@
+{
+  "_about": [
+    "Maps Delinea Secret Server audit records to VaultCheckout_CL rows (ss_audit_feed.py, ADR 0050).",
+    "confirmed = false: the field names and action names below are NOT confirmed in Delinea's public documentation (checked 2026-12-05).",
+    "On trial day 1, export one secret's audit (console or Thycotic.SecretServer), compare the names, fix this file, set confirmed = true in the same commit."
+  ],
+  "confirmed": false,
+  "fields": {
+    "id": "secretAuditId",
+    "time": "dateRecorded",
+    "action": "action",
+    "user": "byUserDisplayName",
+    "secret": "secretName",
+    "folder": "folderPath",
+    "notes": "notes",
+    "ip": "ipAddress"
+  },
+  "actions": {
+    "CHECKOUT": "check-out",
+    "CHECKIN": "check-in",
+    "VIEW": "cred-read",
+    "PASSWORDDISPLAYED": "cred-read",
+    "COPYPASSWORD": "cred-read",
+    "LAUNCH": "cred-read",
+    "HEARTBEAT FAILED": "rotation-failed",
+    "PASSWORD CHANGE FAILED": "rotation-failed",
+    "UNLIMITED ADMIN ENABLED": "emergency-access-on",
+    "UNLIMITED ADMIN DISABLED": "emergency-access-off"
+  },
+  "secrets": {
+    "_comment": "Secret name in the vault -> the AD sAMAccountName it holds. Only these accounts are judged by tier0-logon-without-checkout.kql.",
+    "DC01 - tier0-admin-01": "tier0-admin-01",
+    "DC01 - tier0-admin-02": "tier0-admin-02"
+  },
+  "library": "delinea-secret-server",
+  "source_host": "delinea-secret-server-cloud"
+}

@@ -1,0 +1,70 @@
+// =============================================================================
+// Detection: directory sync stalled - HR changes reach AD, nothing reaches Entra
+// Lab:       Contoso Health Identity Platform (backlog chapter C07, ADR 0086)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   The HR feed writes to on-premises AD through inbound provisioning
+//   ("Contoso HR Inbound Provisioning"). Cloud Sync then copies AD to Entra
+//   about every 2 minutes. When the Cloud Sync agent stops, or Microsoft
+//   quarantines the sync job, HR changes keep landing in AD and none reach
+//   Entra. Field note 4: this happened for six days (2026-10-29 to 11-05)
+//   and nobody saw it until a readiness check before a recording.
+//   hr-leaver-lag.kql already alarms for ONE late leaver. This rule alarms
+//   for the whole pipe: any successful HR write to AD (hire, mover, leaver)
+//   that is 20 to 80 minutes old, with NO successful Cloud Sync write to
+//   Entra at all since the first such HR write. One row per stall.
+//
+// TABLE / SOURCE
+//   AADProvisioningLogs (column shapes as hr-leaver-lag.kql read them live):
+//     HR write   = ServicePrincipal.Name "Contoso HR Inbound Provisioning",
+//                  ProvisioningStatusInfo.Status "success", Action not "Other".
+//     Sync write = ServicePrincipal.Name = the AD domain (Cloud Sync job),
+//                  ProvisioningStatusInfo.Status "success".
+//
+// WHY 20 MINUTES
+//   About 10 Cloud Sync cycles. A slow cycle does not fire it; a stopped agent
+//   does, within 20 to 35 minutes of the first HR change (the rule runs every
+//   15 minutes). The drill (C07) measures it.
+//
+// BLIND SPOT, said plainly
+//   No HR change = no signal. A quiet weekend with the agent stopped is caught
+//   only by the first change after it. The heartbeat probe in C07 (a test
+//   change every hour, `sync_drill.py probe`, lab/monitoring/drills/) closes that.
+//
+// LICENSE
+//   Entra ID P1 (provisioning logs export to Log Analytics).
+//
+// MITRE ATT&CK
+//   Not an attack technique: a control failure. Its effect is T1078 Valid
+//   Accounts (leavers keep working accounts while sync is down).
+//
+// SEVERITY: High (every HR change is waiting, leavers included).
+// RESPONSE: runbook C07 "recover": agent service, then quarantine restart.
+// =============================================================================
+
+let Stall = 20m;
+let LookBack = 60m;         // judged once in each of 4 overlapping 15-minute runs
+let InboundApp = "Contoso HR Inbound Provisioning";
+let CloudSyncApp = "corp.contosohealthlab.com";
+let HrWrites = AADProvisioningLogs
+| where TimeGenerated between (ago(Stall + LookBack) .. ago(Stall))
+| where tostring(parse_json(ServicePrincipal).Name) == InboundApp
+| where tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| where Action !in~ ("Other", "")
+| summarize FirstHrWrite = min(TimeGenerated), LastHrWrite = max(TimeGenerated),
+            HrChanges = count(), Employees = make_set(tostring(parse_json(SourceIdentity).Id), 20);
+let SyncWrites = AADProvisioningLogs
+| where TimeGenerated > ago(Stall + LookBack)
+| where tostring(parse_json(ServicePrincipal).Name) == CloudSyncApp
+| where tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| summarize LastSyncWrite = max(TimeGenerated);
+HrWrites
+| where HrChanges > 0
+| extend k = 1
+| join kind=leftouter (SyncWrites | extend k = 1) on k
+| where isnull(LastSyncWrite) or LastSyncWrite < FirstHrWrite
+| extend MinutesWaiting = datetime_diff("minute", now(), FirstHrWrite)
+| extend Severity = "High"
+| extend Reason = strcat(HrChanges, " HR change(s) reached AD; no Cloud Sync write to Entra since ", format_datetime(FirstHrWrite, "yyyy-MM-dd HH:mm"), " UTC")
+| extend TimeGenerated = FirstHrWrite
+| project TimeGenerated, Severity, Reason, HrChanges, Employees, FirstHrWrite, LastHrWrite, LastSyncWrite, MinutesWaiting

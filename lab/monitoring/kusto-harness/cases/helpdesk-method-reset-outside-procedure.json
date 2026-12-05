@@ -1,0 +1,303 @@
+{
+ "rule": "helpdesk-method-reset-outside-procedure",
+ "about": "Engine versions of the KqlLite rows in lab/scripts/monitoring/tests/fixtures/identity-additions-cases.json (identity additions, 2026-12-05). The help-desk cases carry the PIM activation as a real AuditLogs row, so the rule's own RecoveryActivations let runs on the engine.",
+ "cases": [
+  {
+   "id": "negative-tap-after-a-ticketed-recovery-activation-is-the-pro",
+   "kind": "negative",
+   "label": "negative: TAP after a ticketed recovery activation is the procedure",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:2h",
+      "Category": "GroupManagement",
+      "LoggedByService": "PIM",
+      "OperationName": "Add member to role completed (PIM activation)",
+      "ActivityDisplayName": "Add member to role completed (PIM activation)",
+      "Result": "success",
+      "ResultReason": "INC0010042 V2 verified by callback",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "12121212-1212-1212-1212-121212121212",
+        "type": "Group",
+        "displayName": "PIM-Helpdesk-Recovery"
+       },
+       {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "type": "User",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com"
+       }
+      ]
+     },
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "positive-tap-with-no-recovery-activation-standing-role-high",
+   "kind": "positive",
+   "label": "positive: TAP with NO recovery activation (standing role) -> High",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "IsTap": true,
+     "Finding": "no recovery activation in the 8 hours before",
+     "Method": "temporary access pass"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-tap-under-an-activation-with-no-incident-number-hig",
+   "kind": "positive",
+   "label": "positive: TAP under an activation with no incident number -> High",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:2h",
+      "Category": "GroupManagement",
+      "LoggedByService": "PIM",
+      "OperationName": "Add member to role completed (PIM activation)",
+      "ActivityDisplayName": "Add member to role completed (PIM activation)",
+      "Result": "success",
+      "ResultReason": "caller locked out, urgent",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "12121212-1212-1212-1212-121212121212",
+        "type": "Group",
+        "displayName": "PIM-Helpdesk-Recovery"
+       },
+       {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "type": "User",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com"
+       }
+      ]
+     },
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "Finding": "recovery activation without an incident number"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-method-deleted-under-an-activation-with-no-incident",
+   "kind": "positive",
+   "label": "positive: method deleted under an activation with no incident number -> Medium",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:2h",
+      "Category": "GroupManagement",
+      "LoggedByService": "PIM",
+      "OperationName": "Add member to role completed (PIM activation)",
+      "ActivityDisplayName": "Add member to role completed (PIM activation)",
+      "Result": "success",
+      "ResultReason": "caller locked out, urgent",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "12121212-1212-1212-1212-121212121212",
+        "type": "Group",
+        "displayName": "PIM-Helpdesk-Recovery"
+       },
+       {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "type": "User",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com"
+       }
+      ]
+     },
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin deleted security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin deleted Authenticator App method for user",
+      "CorrelationId": "c1"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "Medium",
+     "IsTap": false
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "negative-the-joiner-workflow-an-application-actor-is-out-of-",
+   "kind": "negative",
+   "label": "negative: the joiner workflow (an application actor) is out of scope",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "app": {
+        "displayName": "Lifecycle Workflows"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "negative-a-user-registering-their-own-method",
+   "kind": "negative",
+   "label": "negative: a user registering their own method",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "User registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "User registered Passkey",
+      "CorrelationId": "c1"
+     }
+    ]
+   }
+  }
+ ]
+}

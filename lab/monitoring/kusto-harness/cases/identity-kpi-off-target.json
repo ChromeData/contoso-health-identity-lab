@@ -1,0 +1,419 @@
+{
+  "rule": "identity-kpi-off-target",
+  "about": "Backlog C06 (ADR 0085). IdentityKpi_CL rows as send_kpi_snapshot.py writes them from a 08-Measure-KPIs.ps1 snapshot (values in the good set are from lab/evidence/kpis/20261105T151958Z.json where measured).",
+  "cases": [
+    {
+      "id": "all-in-target",
+      "kind": "negative",
+      "label": "Every KPI measured and inside its target",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 1
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "access_review_completion_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 100.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "standing-admins-up",
+      "kind": "positive",
+      "label": "Three standing privileged humans: High",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 3
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "access_review_completion_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 100.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "High",
+          "KpiName": "admin_standing_users"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "latest-value-wins",
+      "kind": "negative",
+      "label": "Yesterday 3 standing admins, today 1: the latest value counts",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 1
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "access_review_completion_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 100.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          },
+          {
+            "TimeGenerated": "ago:30h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "review-completion-low",
+      "kind": "positive",
+      "label": "Review completion 60 %: Medium",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 1
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "access_review_completion_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 60.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Medium",
+          "KpiName": "access_review_completion_pct"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "not-measured-is-not-zero",
+      "kind": "positive",
+      "label": "Review completion not measured: a Low row, never a silent pass",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 1
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "access_review_completion_pct",
+            "Status": "not-measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:6h",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Low",
+          "KpiName": "access_review_completion_pct"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "stale-snapshot",
+      "kind": "positive",
+      "label": "The last snapshot is 3 days old: every KPI is reported as not measured",
+      "tables": {
+        "IdentityKpi_CL": [
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "admin_standing_users",
+            "Status": "measured",
+            "Unit": "users",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 1
+          },
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "admin_jit_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 95.0
+          },
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "access_review_completion_pct",
+            "Status": "measured",
+            "Unit": "%",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 100.0
+          },
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "hr_to_disable_minutes",
+            "Status": "measured",
+            "Unit": "minutes",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2.7
+          },
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "nhi_expired_or_orphaned",
+            "Status": "measured",
+            "Unit": "NHIs",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 0
+          },
+          {
+            "TimeGenerated": "ago:3d",
+            "KpiName": "privileged_service_principals",
+            "Status": "measured",
+            "Unit": "service principals",
+            "Label": "after",
+            "SnapshotSha256": "abababababababababababababababababababababababababababababababab",
+            "Value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Low"
+        }
+      ],
+      "expectRows": 6
+    }
+  ]
+}

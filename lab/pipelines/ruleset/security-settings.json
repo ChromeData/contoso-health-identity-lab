@@ -1,0 +1,63 @@
+{
+  "captured_utc": "2026-12-05T05:51:42Z",
+  "captured_with": "gh api (read-only GETs, signed in as the repository owner)",
+  "repository": "ChromeData/contoso-health-identity-lab",
+  "visibility": "public",
+  "security_and_analysis": {
+    "secret_scanning": {
+      "status": "enabled"
+    },
+    "secret_scanning_push_protection": {
+      "status": "enabled"
+    },
+    "dependabot_security_updates": {
+      "status": "enabled"
+    },
+    "secret_scanning_non_provider_patterns": {
+      "status": "disabled"
+    },
+    "secret_scanning_validity_checks": {
+      "status": "disabled"
+    }
+  },
+  "dependabot_security_updates": {
+    "enabled": true,
+    "paused": false
+  },
+  "code_scanning_open_alerts": 0,
+  "code_scanning_default_setup": "not-configured",
+  "actions_workflow_permissions": {
+    "default_workflow_permissions": "read",
+    "can_approve_pull_request_reviews": false
+  },
+  "stored_secrets": {
+    "actions": 0,
+    "dependabot": 0,
+    "environment_prod": 0
+  },
+  "environment_prod": {
+    "can_admins_bypass": false,
+    "deployment_branch_policy": {
+      "protected_branches": false,
+      "custom_branch_policies": true
+    },
+    "protection_rules": [
+      {
+        "type": "required_reviewers",
+        "prevent_self_review": true,
+        "reviewers": [
+          "ChromeData"
+        ]
+      },
+      {
+        "type": "branch_policy",
+        "prevent_self_review": null,
+        "reviewers": []
+      }
+    ],
+    "deployment_branches": [
+      "main"
+    ]
+  },
+  "ruleset": "main-protection.json (same folder)"
+}

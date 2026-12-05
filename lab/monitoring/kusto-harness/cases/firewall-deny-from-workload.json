@@ -1,0 +1,61 @@
+{
+  "rule": "firewall-deny-from-workload",
+  "about": "Azure Firewall network-rule drops from snet-apps (10.42.4.0/24) or the VPN pool (172.16.201.0/24). High towards snet-identity (10.42.2.0/24, Tier 0), Medium elsewhere. Allowed flows, drops from other sources and old rows must not alert. Backlog chapter N01, ADR 0060.",
+  "defaults": {
+    "AZFWNetworkRule": {
+      "Action": "Deny", "ActionReason": "Default Action", "Protocol": "TCP",
+      "SourceIp": "10.42.4.4", "SourcePort": 50123, "DestinationIp": "10.42.2.4", "DestinationPort": 3389,
+      "Policy": "", "Rule": "", "RuleCollection": "", "RuleCollectionGroup": "", "TimeGenerated": "ago:10m"
+    }
+  },
+  "cases": [
+    {
+      "id": "app01-rdp-to-dc01-dropped",
+      "kind": "positive",
+      "label": "APP01 tries RDP to DC01: no rule allows 3389, the firewall drops it",
+      "tables": {"AZFWNetworkRule": [{}]},
+      "expect": [{"Severity": "High", "SourceIp": "10.42.4.4", "DestinationIp": "10.42.2.4", "ToTier0": true, "Attempts": 1, "DefaultDeny": true,
+                  "Verdict": "A workload address tried to reach Tier 0 on a port the firewall does not allow"}]
+    },
+    {
+      "id": "vpn-client-to-dc01-smb-dropped",
+      "kind": "positive",
+      "label": "A VPN client tries SMB to DC01: High",
+      "tables": {"AZFWNetworkRule": [{"SourceIp": "172.16.201.10", "DestinationPort": 445}, {"SourceIp": "172.16.201.10", "DestinationPort": 445, "TimeGenerated": "ago:5m"}]},
+      "expect": [{"Severity": "High", "SourceIp": "172.16.201.10", "ToTier0": true, "Attempts": 2}]
+    },
+    {
+      "id": "app01-to-internet-outside-allow-list",
+      "kind": "positive",
+      "label": "APP01 tries an unlisted internet address on 8443: Medium",
+      "tables": {"AZFWNetworkRule": [{"DestinationIp": "203.0.113.80", "DestinationPort": 8443}]},
+      "expect": [{"Severity": "Medium", "DestinationIp": "203.0.113.80", "ToTier0": false,
+                  "Verdict": "A workload address tried to leave the network outside the allow list"}]
+    },
+    {
+      "id": "drop-action-spelling-also-counts",
+      "kind": "positive",
+      "label": "The same drop written with Action Drop (the value Learn does not name): still alerts",
+      "tables": {"AZFWNetworkRule": [{"Action": "Drop"}]},
+      "expect": [{"Severity": "High", "ToTier0": true}]
+    },
+    {
+      "id": "allowed-kerberos-is-quiet",
+      "kind": "negative",
+      "label": "APP01 to DC01 on 88, allowed by app01-to-dc01-ad-tcp: no alert",
+      "tables": {"AZFWNetworkRule": [{"Action": "Allow", "ActionReason": "", "DestinationPort": 88, "Rule": "app01-to-dc01-ad-tcp", "RuleCollection": "allow-network", "RuleCollectionGroup": "rcg-allow"}]}
+    },
+    {
+      "id": "drop-from-identity-subnet-is-not-a-workload",
+      "kind": "negative",
+      "label": "A drop whose source is DC01 itself (Tier 0 egress) belongs to another review, not this rule",
+      "tables": {"AZFWNetworkRule": [{"SourceIp": "10.42.2.4", "DestinationIp": "203.0.113.80", "DestinationPort": 25}]}
+    },
+    {
+      "id": "old-drop-outside-look-back",
+      "kind": "negative",
+      "label": "A drop 3 hours ago is outside the 1-hour look-back",
+      "tables": {"AZFWNetworkRule": [{"TimeGenerated": "ago:3h"}]}
+    }
+  ]
+}

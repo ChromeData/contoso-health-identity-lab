@@ -1,0 +1,54 @@
+// =============================================================================
+// Detection: a new hire's cloud account is over its target time (KPI alarm)
+// Lab:       Contoso Health Identity Platform (backlog chapter C06, ADR 0085)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   The KPI "time from hire to account" left its target. The clock starts
+//   when inbound provisioning creates the AD account from the HR record
+//   ("Contoso HR Inbound Provisioning", Action Create, success) and stops
+//   when Cloud Sync creates the Entra account for that AD object (same AD
+//   objectGUID, Action Create, success). Target: 60 minutes (ADR 0085; the
+//   lab measured about 2 to 9 minutes when sync was healthy, ADR 0027 / E52).
+//   One row per hire that is still waiting after 60 minutes, or that took
+//   longer than 60 minutes.
+//
+//   This is the alarm twin of the workbook tile "Hire to account (minutes)"
+//   (lab/monitoring/workbooks/identity-kpis/), built from the same join.
+//   The leaver twin is hr-leaver-lag.kql (target 15 minutes).
+//
+// TABLE / SOURCE
+//   AADProvisioningLogs, shapes as in hr-leaver-lag.kql (read live 2026-11-07).
+//   The clock does NOT include time before HR saved the record: the logs do
+//   not hold it. The HR system's own audit trail does (ServiceNow sys_audit).
+//
+// LICENSE: Entra ID P1 (provisioning logs export).
+// SEVERITY: Medium (a person cannot work yet; no access is wrongly open).
+// =============================================================================
+
+let Target = 60m;
+let LookBack = 60m;     // hires whose AD account was created 60 to 120 minutes ago
+let InboundApp = "Contoso HR Inbound Provisioning";
+let CloudSyncApp = "corp.contosohealthlab.com";
+let Hires = AADProvisioningLogs
+| where TimeGenerated between (ago(Target + LookBack) .. ago(Target))
+| where tostring(parse_json(ServicePrincipal).Name) == InboundApp
+| where Action =~ "Create" and tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| project HrCreated = TimeGenerated, AdObjectGuid = tostring(parse_json(TargetIdentity).Id),
+          EmployeeId = tostring(parse_json(SourceIdentity).Id);
+let CloudCreates = AADProvisioningLogs
+| where TimeGenerated > ago(Target + LookBack)
+| where tostring(parse_json(ServicePrincipal).Name) == CloudSyncApp
+| where Action =~ "Create" and tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| project CloudCreated = TimeGenerated, AdObjectGuid = tostring(parse_json(SourceIdentity).Id),
+          EntraObjectId = tostring(parse_json(TargetIdentity).Id);
+Hires
+| join kind=leftouter CloudCreates on AdObjectGuid
+| summarize CloudCreated = minif(CloudCreated, CloudCreated >= HrCreated),
+            EntraObjectId = take_anyif(EntraObjectId, CloudCreated >= HrCreated)
+    by HrCreated, AdObjectGuid, EmployeeId
+| extend Minutes = iff(isnull(CloudCreated), datetime_diff("minute", now(), HrCreated), datetime_diff("minute", CloudCreated, HrCreated))
+| where isnull(CloudCreated) or CloudCreated - HrCreated > Target
+| extend Reason = iff(isnull(CloudCreated), strcat("no Entra account ", Minutes, " minutes after HR created the AD account"),
+                      strcat("Entra account took ", Minutes, " minutes (target 60)"))
+| extend Severity = "Medium", TimeGenerated = HrCreated
+| project TimeGenerated, Severity, Reason, EmployeeId, AdObjectGuid, EntraObjectId, HrCreated, CloudCreated, Minutes

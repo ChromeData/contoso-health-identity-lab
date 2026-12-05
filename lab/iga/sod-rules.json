@@ -35,7 +35,7 @@
       ],
       "mitigatingControlIfException": "Separate time-boxed override package (Microsoft's pattern for SoD exceptions) with 90-day expiry and monthly Pharmacy Director review; daily automated-dispensing-cabinet discrepancy report; every controlled-substance waste witnessed by a second licensed person.",
       "supersedes": "The single nurse/pharmacy pair in modules/entitlement var.sod_incompatible_pairs (legacy post-apply/Set-AccessPackageSoD.ps1, now a shim for Set-IncompatibleAccessPackages.ps1).",
-      "preventiveNote": "Links sit only on the requestable packages: Pharmacy X {Nurse, ICU, ICU - Float Access, All-Nurses, All-ICU} and ICU - Float Access X {Pharmacy, App-Pharmacy-Dispensing-Users}. Nurse and ICU are birthright and never gated; a pharmacist whose HR record moves to Nursing or ICU is caught by 09-SoD-Report.ps1."
+      "preventiveNote": "Links sit only on the requestable packages: Pharmacy X {Nurse, ICU, ICU - Float Access, All-Nurses, All-ICU} and ICU - Float Access X {Pharmacy, App-Pharmacy-Dispensing-Users}. Nurse and ICU are birthright and never gated; a pharmacist whose HR record moves to Nursing or ICU keeps the requested Pharmacy package (nothing removes requested access on a move) and is caught by the Sentinel rule sod-violation-granted (detects, does not block) or by 09-SoD-Report.ps1 (run by hand, not scheduled)."
     },
     {
       "id": "SOD-02",

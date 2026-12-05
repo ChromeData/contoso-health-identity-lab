@@ -1,0 +1,76 @@
+// =============================================================================
+// Detection: An application asks for a token to the lab's protected API and
+//            is not one of its approved callers
+// Lab:       Contoso Health Identity Platform  (lab/ - identity additions, ADR 0044)
+// SPL twin:  none yet (Sentinel only)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   "Contoso Lab Results Feed API" (modules/app-to-app) is called by ONE
+//   application, "contoso-lab-results-poller", which holds the app role
+//   LabResults.Read.All. The API's service principal has
+//   appRoleAssignmentRequired = true, so Entra refuses a token to any client
+//   without a role (AADSTS501051). This rule raises an alert on any
+//   app-only sign-in to the API by a client that is not on the caller list:
+//     * refused (the requirement worked): someone is trying - Medium;
+//     * SUCCEEDED: the requirement was switched off or a role was granted
+//       outside code - High.
+//   It also flags the approved caller signing in with a CLIENT SECRET: the
+//   design is certificate or federated credential only - High.
+//
+// SEVERITY (the Severity column)
+//   High   : an unexpected client got a token; or the approved caller used a
+//            client secret.
+//   Medium : an unexpected client was refused.
+//
+// TABLE / SOURCE
+//   AADServicePrincipalSignInLogs (diagnostic category
+//   ServicePrincipalSignInLogs, exported by modules/entra-diagnostics by
+//   default). Columns AppId, ResourceIdentity, ResultType, ResultSignature,
+//   ClientCredentialType, ServicePrincipalName, IPAddress (Learn, table
+//   reference, ms.date 2026-08-27). verify: the ClientCredentialType value
+//   text for a secret on the first lab sign-in ("clientSecret" in the Graph
+//   signIn resource).
+//
+// LICENSE
+//   Service principal sign-in logs export needs Entra ID P1 or P2 (E5 trial).
+//
+// MITRE ATT&CK
+//   T1550.001 Use Alternate Authentication Material: Application Access Token
+//   T1078.004 Valid Accounts: Cloud Accounts
+//
+// FALSE-POSITIVE NOTES
+//   - The runbook's own refusal demo (a second app with no role) gives one
+//     Medium alert on purpose.
+//
+// TUNABLE
+//   LookBack 1h. ApiAppIds and AllowedCallerAppIds are rendered by Terraform
+//   (modules/identity-additions-detections, from modules/app-to-app).
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 1h, period 1h, one alert per row, Severity column. Entities:
+//   Application = ClientAppId, IP = IPAddress.
+//
+// AUTOMATED RESPONSE
+//   Notify. On High: remove the role assignment or the secret by PR, then
+//   check the API's own log for what the caller read.
+// =============================================================================
+
+let LookBack = 1h;
+let ApiAppIds = dynamic([]); // @@API_APP_IDS@@
+let AllowedCallerAppIds = dynamic([]); // @@ALLOWED_CALLER_APP_IDS@@
+AADServicePrincipalSignInLogs
+| where TimeGenerated > ago(LookBack)
+| where ResourceIdentity in (ApiAppIds)
+| extend ClientAppId = AppId
+| extend ApprovedCaller = ClientAppId in (AllowedCallerAppIds)
+| extend Succeeded = ResultType == "0"
+| extend UsedSecret = ClientCredentialType =~ "clientSecret"
+| where not(ApprovedCaller) or UsedSecret
+| extend Finding = case(
+    ApprovedCaller and UsedSecret, "approved caller used a client secret",
+    Succeeded, "unexpected client got a token",
+    "unexpected client was refused")
+| extend Severity = iff(Succeeded or UsedSecret, "High", "Medium")
+| project TimeGenerated, Severity, Finding, ClientAppId, ServicePrincipalName, ResourceIdentity,
+          ResourceDisplayName, ResultType, ResultSignature, ClientCredentialType, IPAddress, CorrelationId
+| sort by TimeGenerated desc

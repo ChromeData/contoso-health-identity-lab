@@ -8,15 +8,27 @@
 > just-in-time access. CyberArk and Conjur are not part of the lab. The Vault
 > and Guacamole harness below stays as an earlier, local-only build until a
 > later PR retires it.
+>
+> **Status (2026-12-05): this whole folder is an earlier local build,
+> superseded.** It is kept until the Delinea Secret Server chapter runs: that
+> chapter becomes the lab's vault for admin passwords, and Azure Key Vault
+> stays for application and pipeline secrets. No current chapter, walk-down
+> step or detection depends on anything here. Nothing here rotates the AD
+> accounts it once managed (`svc-vault-rotator`, `svc-backup`,
+> `tier0-admin-01/02`; see `lab/docs/standards/nhi-standard.md`). The
+> midPoint campaign below is also part of this earlier build; the lab's
+> governance runs in Entra ID Governance (chapter 13).
 
 SailPoint and Saviynt are enterprise-licensed, and the author holds no
-licence. This folder runs the closest **real, open-source or community**
-equivalents on your laptop for $0. It is built to run against DC01, the lab's
-AD domain controller in Azure; today it runs against a Samba AD DC harness
-(status below). Every stand-in is named on camera. The exact lines are in
+licence. This folder ran the closest **real, open-source or community**
+equivalents on a laptop for $0, against a Samba AD DC harness, never against
+DC01 (status below). The stand-in lines are in
 [`../docs/STAND-INS.md`](../docs/STAND-INS.md).
 
-| Container | Real product | Stands in for | What the demo proves |
+The third column says what each container **was** a stand-in for (ADR 0007).
+Since ADR 0036 the Microsoft products named there are the lab's real path.
+
+| Container | Real product | Was a stand-in for (ADR 0007) | What the demo proves |
 |---|---|---|---|
 | `vault` | HashiCorp Vault Community 2.1 | **Azure Key Vault** (secrets) + **Windows LAPS** (rotation), ADR 0036 | AD account discovery → bulk onboarding → dependency-gated rotation → reconciliation; exclusive check-out, rotate-on-check-in, audit log |
 | `guacd` + `guacamole` | Apache Guacamole 1.6 | **Azure Bastion session recording** (Premium SKU), ADR 0036 | Brokered SSH to a Linux host and brokered RDP to a Linux xrdp stand-in (both RAN · harness), RDP to DC01 itself (BUILT, needs DC01); each session belongs to one named operator who never sees the credential, recorded, and the recording checked for playback |

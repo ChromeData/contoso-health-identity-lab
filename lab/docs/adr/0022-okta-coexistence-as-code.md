@@ -14,11 +14,8 @@ one at a time with a rollback each. Everything in Phase 1 was a sequence of
 portal clicks in two admin consoles, which is exactly the kind of change the
 rest of this platform refuses to make by hand (ADR 0004).
 
-Okta is also the second most-named product in senior identity postings
-read in October 2026 (10 of 24), usually as "Okta or Entra". The one
-hands-on prescription the career material the author follows makes for IAM
-is "federate Okta and Entra end to end and be able to talk about it". The
-free Okta Integrator org makes that possible at lab scale.
+A hospital that acquires a clinic on Okta must run both for a time. The free Okta
+Integrator org makes that possible at lab scale.
 
 ## Options considered
 

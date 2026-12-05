@@ -4,9 +4,9 @@ Day 5 · 45 min · cost: $0
 
 ## Ticket (open it first)
 
-- **Summary:** Ch14: inventory every non-human identity and give each one an owner
+- **Summary:** Ch14: inventory the apps and managed identities and give each app an owner
 - **Priority:** Medium
-- **Request:** List all app registrations, managed identities and third-party apps in the new tenant, with findings by severity, and record two owners for each.
+- **Request:** List all app registrations, managed identities and third-party apps in the new tenant, with findings by severity. Record two named owners for each app in scope; the Tier-0 pipeline identities are owned by a role.
 - **Done when:** The second inventory run shows 0 identities with no owner.
 
 ## Must already exist
@@ -24,8 +24,8 @@ Chapters 3 and 4 (the apps exist). `lab/iga/nhi-owners.json` updated with the ne
 ## Say this (in your own words)
 
 - The first inventory found 19 non-human identities and 27 findings; 8 had no accountable person. (E70)
-- After the owner work the re-run found 0 without an owner. (E70a)
-- Each non-human identity has two owners, a monthly inventory, and a hand-off when an owner leaves. (ADR 0018)
+- After the owner work the re-run found 0 without an owner: 8 apps have two named owners, and the 5 Tier-0 pipeline identities have no Entra owner on purpose, a role owns them. Managed identities and vendor apps are out of scope. (E70a, ADR 0018)
+- User-type service accounts are not in this inventory: `svc-soc-automation`, `adm-labops`, and the AD accounts `svc-backup` and `svc-vault-rotator`. Nothing rotates the AD two since Vault was retired. (E70, ADR 0036)
 
 ## If it goes wrong
 

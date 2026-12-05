@@ -1,0 +1,40 @@
+# =============================================================================
+# The lab's plan-and-apply flow on Azure DevOps Pipelines (ADR 0084, runbook C05).
+# Port of .github/workflows/terraform-plan.yml + terraform-apply.yml.
+#
+# This file only says WHEN the pipeline runs. WHAT runs is in the extended
+# template (templates/iac.yml), so the service connections can carry a
+# "Required template" check: a pipeline that does not extend the approved
+# template cannot use them. (Pattern from the archived pipeline-ports lab,
+# PAM-Cloud-Labs archive/lab-15-pipeline-ports.)
+#
+# Sign-in to Azure: two service connections of type Azure Resource Manager,
+# "Workload identity federation (manual)", each pointing at an EXISTING app
+# from modules/pipeline-identity (plan: read-only; apply: write). Azure DevOps
+# stores no secret for them. modules/pipeline-ports-identity adds the
+# federated credential the connection page shows.
+# =============================================================================
+
+trigger:
+  batch: true
+  branches:
+    include: [main]
+
+# Build validation (the merge check) comes from a branch policy on main.
+# YAML cannot set that; runbook C05 step 6 does.
+pr:
+  branches:
+    include: [main]
+  drafts: false
+
+extends:
+  template: templates/iac.yml
+  parameters:
+    planServiceConnection: sc-contoso-plan
+    applyServiceConnection: sc-contoso-apply
+    # false until the reviewed second apply path exists (enable_ado_apply).
+    applyEnabled: false
+    # The free self-hosted job (an agent in WSL, pool "Default"), granted at
+    # once. Set "" to use Microsoft-hosted agents once the free hosted job is
+    # granted (runbook C05, S3; ADR 0084 amendment).
+    selfHostedPool: Default

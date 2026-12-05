@@ -14,7 +14,7 @@ Identity lifecycle · [Contoso Health Identity Lab](../../README.md)
 |---|---|
 | **Code** | [The mover script](../../lab/scripts/powershell/03-Mover.ps1) · [Birthright rules](../../lab/iga/birthright-rules.json) |
 | **Test** | [Mover tests](../../lab/scripts/powershell/tests/03-Mover.Tests.ps1) |
-| **Evidence** | [Capture log, row E52](../../lab/evidence/capture-log.csv) |
+| **Evidence** | [Capture log, rows E175, E52-corr](../../lab/evidence/capture-log.csv) |
 | **Decision** | [ADR 0006: API-driven inbound provisioning](../../lab/docs/adr/0006-api-driven-inbound-provisioning-vs-workday-connector.md) |
 
 ---

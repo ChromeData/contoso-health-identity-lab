@@ -674,7 +674,7 @@ Describe '08-Measure-KPIs.ps1 end to end (mocked Graph, -SkipPam)' {
         $j = Get-Content -LiteralPath $script:File.FullName -Raw | ConvertFrom-Json -AsHashtable
         $j['schema'] | Should -Be 'contoso-identity-kpis/v1'
         foreach ($k in 'admin_standing_users', 'admin_eligible_only_users', 'admin_jit_pct', 'privileged_service_principals', 'phishing_resistant_pct',
-            'phishing_resistant_device_bound_pct', 'ca_mfa_coverage_pct', 'ca_mfa_coverage_incl_report_only_pct', 'access_review_completion_pct',
+            'phishing_resistant_device_bound_pct', 'admin_phishing_resistant_device_bound_pct', 'ca_mfa_coverage_pct', 'ca_mfa_coverage_incl_report_only_pct', 'access_review_completion_pct',
             'access_review_revocation_pct', 'access_review_revocation_applied_pct', 'stale_accounts', 'hr_to_disable_minutes',
             'nhi_expired_or_orphaned', 'nhi_with_expired_credential', 'nhi_orphaned', 'pam_vaulted_pct', 'pam_rotated_within_policy_pct', 'pam_sessions_recorded_pct',
             'secure_score_pct') {
@@ -699,6 +699,9 @@ Describe '08-Measure-KPIs.ps1 end to end (mocked Graph, -SkipPam)' {
         $j['kpis']['privileged_service_principals']['detail']['viaGraphApplicationPermission'] | Should -Be 1
         $j['kpis']['privileged_service_principals']['detail']['byPermission']['RoleManagement.ReadWrite.Directory'] | Should -Be 1
         $j['kpis']['phishing_resistant_pct']['value'] | Should -Be 50           # Dana yes, Grace phone only; break-glass excluded
+        # Admins only (chapter 26): Grace (standing, phone) and Dana (eligible, device-bound passkey).
+        $j['kpis']['admin_phishing_resistant_device_bound_pct']['value'] | Should -Be 50
+        $j['kpis']['admin_phishing_resistant_device_bound_pct']['denominator'] | Should -Be 2
         $j['kpis']['ca_mfa_coverage_pct']['value'] | Should -Be 100
         $j['kpis']['stale_accounts']['value'] | Should -Be 1                    # Grace
         $j['kpis']['nhi_expired_or_orphaned']['value'] | Should -Be 1

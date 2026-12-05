@@ -1,0 +1,41 @@
+# =============================================================================
+# kind cluster "pc3-entra": people sign in to Kubernetes with Entra (C01,
+# ADR 0080, PATH A). A TEMPLATE: up.sh replaces __AUTH_CONFIG_DIR__ with the
+# absolute path of the rendered auth folder before kind reads it.
+#
+# kube-apiserver reads a structured AuthenticationConfiguration
+# (--authentication-config) that trusts Microsoft Entra ID as a JWT issuer.
+# No client secret: the API server only checks signatures against Entra's
+# published keys.
+# =============================================================================
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: pc3-entra
+networking:
+  # Loopback only, a fixed port in this chapter's range (25000-25999).
+  apiServerAddress: "127.0.0.1"
+  apiServerPort: 25443
+nodes:
+  - role: control-plane
+    # The same pinned image as lab/k8s/kind/cluster.yaml (ADR 0010).
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    extraMounts:
+      - hostPath: __AUTH_CONFIG_DIR__
+        containerPath: /etc/kubernetes/entra
+        readOnly: true
+    kubeadmConfigPatches:
+      # kubeadm v1beta4 (Kubernetes >= 1.36): extraArgs is a list of
+      # {name, value}; kind merges it by name (see lab/k8s/kind/cluster.yaml).
+      - |
+        apiVersion: kubeadm.k8s.io/v1beta4
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            - name: authentication-config
+              value: /etc/kubernetes/entra/auth-config.yaml
+          extraVolumes:
+            - name: entra-auth
+              hostPath: /etc/kubernetes/entra
+              mountPath: /etc/kubernetes/entra
+              readOnly: true
+              pathType: Directory

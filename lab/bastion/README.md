@@ -15,8 +15,19 @@ The run below happened under the old model, when the operator held subscription
 Owner and made the admin's PIM eligibility itself. Since ADR 0030 the operator
 is read-only between owner-opened write sessions and can write no PIM request
 or role assignment outside the sandbox. So the capture now works like this.
-It is **BUILT, not yet run**; it needs `envs/operator` (PR #249) applied and a
-write session open.
+It needs `envs/operator` (PR #249) applied and a write session open. It ran
+on 2026-11-10 (below).
+
+**What both runs really proved (2026-12-05).** The admin activated a
+read-only role with no approval (Reader in E133, `PIM-Demo-Readers` in
+E186), and signed in to DC01 as the shared built-in `contosoadmin`. The
+activation opened the portal's connect page; the Domain Admin power came
+from a shared password. The rebuild (`demo/walkdown/10-...md`) uses a named
+Tier-0 admin, Contributor on `rg-identity-lab` through
+`PIM-Azure-RG-Contributors` (Tier-0 approval), and the named AD account
+`t0-adm-01`. For that admin, run `owner-steps` with `BASTION_ADMIN_UPN` set.
+A rebuilt tenant also sets `LAB_SUBSCRIPTION_ID`, `LAB_TENANT_ID` and
+`LAB_TENANT_DOMAIN`; without them the script refuses the new tenant.
 
 | Who | What | How |
 |---|---|---|
@@ -119,7 +130,9 @@ password box. It is never printed, logged or put on a command line.
   default policy: up to 8 hours, a reason, no approval, no MFA on
   activation (read 2026-11-07). The admin signed in with a passkey. A
   Tier-0 policy (1 hour cap, approval by PIM-Approvers-Tier0) is DESIGNED,
-  not built.
+  not built. (2026-12-05: the Tier-0 gate the rebuild uses is
+  `PIM-Azure-RG-Contributors`, `modules/pim` azure.tf: BUILT, flag off,
+  approval by PIM-Approvers-Tier0, 4-hour cap.)
 - **DC01 is started through `preflight.sh` only if it is off, and never
   deallocated by this script** (program 2026-11-08: the leaver helper owns
   DC01's start and stop). `up` and `down` log "DC01 needed by" and "done" in

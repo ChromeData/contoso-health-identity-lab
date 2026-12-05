@@ -1,0 +1,81 @@
+# policy-gate.yml - TEMPLATE for runbook C04 (ADR 0083). Not active here:
+# GitHub runs only files in .github/workflows/. Copy it there in the C04
+# pull request.
+#
+# On every pull request that touches Terraform or the rules:
+#   1. installs OPA and conftest, pinned by version AND by SHA-256;
+#   2. lab/policy/run.sh: the rule unit tests, then the positive control
+#      (the good fixture passes, the bad fixture is refused with all 8 rule
+#      ids). A gate that is not seen to fail is not reported as a pass;
+#   3. makes a software bill of materials (CycloneDX) of the HR connector
+#      (lab/hris/connector, the code that pushes HR changes to Entra) and
+#      attests it, so a reader can check later which packages ran.
+#
+# The plan itself is judged in terraform-plan.yml (one added step, C04 step 3),
+# because only that job holds the plan JSON. No secret is used here, and the
+# only write permissions are id-token and attestations (for step 3).
+name: policy-gate
+
+on:
+  pull_request:
+    paths:
+      - lab/terraform/**
+      - lab/policy/**
+      - lab/hris/connector/**
+      - .github/workflows/policy-gate.yml
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: rules on the plan (unit tests + positive control)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OPA and conftest (pinned, SHA-256 checked)
+        run: bash lab/policy/install-tools.sh "${RUNNER_TEMP}/policy-tools"
+      - name: Rules, then the positive control
+        run: |
+          export PATH="${RUNNER_TEMP}/policy-tools:${PATH}"
+          bash lab/policy/run.sh
+
+  sbom:
+    name: SBOM of the HR connector, attested
+    # Attestations write to the public Sigstore log for a public repository.
+    # A pull request from a fork gets no id-token, so this job skips there.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write          # Sigstore signing certificate for the attestation
+      attestations: write      # store the attestation with the repository
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the SBOM (syft, CycloneDX JSON)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: lab/hris/connector
+          format: cyclonedx-json
+          output-file: hr-connector.cdx.json
+          upload-artifact: false
+      - name: Package the connector (the subject the SBOM describes)
+        run: tar --sort=name --mtime='2026-01-01' --owner=0 --group=0 -czf hr-connector.tgz -C lab/hris connector
+      - name: Attest the SBOM to the package
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: hr-connector.tgz
+          sbom-path: hr-connector.cdx.json
+      - name: Attest build provenance of the package
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: hr-connector.tgz

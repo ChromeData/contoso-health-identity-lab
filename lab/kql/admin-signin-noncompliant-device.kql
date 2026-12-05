@@ -1,0 +1,60 @@
+// =============================================================================
+// Detection: an admin signed in (or tried to) from a device that is not
+//            compliant - what CA031 would block, or did block
+// Lab:       Contoso Health Identity Platform (lab/ - chapter 32, ADR 0051)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   Every sign-in where CA031 ("Admin roles need a compliant device") did not
+//   pass. One row per user, app and device per hour:
+//     Outcome = would-block  CA031 is report-only and reports "failure"
+//                            (reportOnlyFailure): the admin got in today, and
+//                            would be refused once CA031 is enforced. During
+//                            the rollout this list IS the readiness report.
+//     Outcome = blocked      CA031 is enforced and refused the sign-in. An
+//                            admin credential used from an unmanaged device
+//                            is worth a look (stolen password, or a person
+//                            on a home PC).
+//   DeviceDetail tells which: IsManaged false = never enrolled (the owner's
+//   PC); IsManaged true and IsCompliant false = enrolled but failing a
+//   check (the firewall turned off in the demo).
+//
+// TABLE / SOURCE
+//   SigninLogs (interactive), Entra diagnostic settings (Entra ID P1).
+//   ConditionalAccessPolicies[].result values used here: "failure" and
+//   "reportOnlyFailure" (Learn, signIn resource, conditionalAccessPolicy
+//   result; verify the report-only value name on the first sign-in).
+//
+// LICENCE: Entra ID P1 for the sign-in export and Conditional Access.
+//
+// SEVERITY
+//   blocked = Medium; would-block = Low (a rollout fact, not an attack).
+//
+// FALSE-POSITIVE NOTES
+//   - In report-only, every admin sign-in from the owner's PC lands here.
+//     That is expected and is the reason CA031 is not enforced.
+// =============================================================================
+
+let Lookback = 1h;
+let PolicyPrefix = "CA031";
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| mv-expand Cap = ConditionalAccessPolicies
+| where tostring(Cap.displayName) startswith PolicyPrefix
+| extend CapResult = tostring(Cap.result)
+| where CapResult in ("failure", "reportOnlyFailure")
+| extend Outcome = iff(CapResult == "failure", "blocked", "would-block")
+| extend IsManaged = tobool(DeviceDetail.isManaged),
+         IsCompliant = tobool(DeviceDetail.isCompliant),
+         DeviceName = tostring(DeviceDetail.displayName),
+         DeviceOs = tostring(DeviceDetail.operatingSystem)
+| extend DeviceState = case(isnull(IsManaged) or IsManaged == false, "not managed",
+                            IsCompliant == true, "compliant",
+                            "managed, not compliant")
+| summarize TimeGenerated = max(TimeGenerated), SignIns = count(),
+            IpAddresses = make_set(IPAddress, 10)
+            by UserPrincipalName, AppDisplayName, Outcome, DeviceState, DeviceName, DeviceOs,
+               HourBin = bin(TimeGenerated, 1h)
+| extend Severity = iff(Outcome == "blocked", "Medium", "Low")
+| project TimeGenerated, Severity, Outcome, UserPrincipalName, AppDisplayName, DeviceState,
+          DeviceName, DeviceOs, SignIns, IpAddresses
+| sort by TimeGenerated desc

@@ -327,7 +327,8 @@ Describe 'Write-EvidencePackSummary.ps1 - the plain-English story' {
         Set-StoreMock -Mode 'Unlocked'
         Invoke-Publish $dir
         $text = Invoke-Summary @{ ManifestPath = (Join-Path $dir 'manifest.json'); PublishResultPath = $script:PubResult }
-        $text | Should -Match 'nobody can change or delete these files for 2190 days\.'
+        $text | Should -Match 'the evidence writers cannot change or delete these files for 2190 days\.'
+        $text | Should -Not -Match 'nobody can change or delete'
         $text | Should -Match 'still in its trial setting: an Azure administrator could shorten it'
     }
 

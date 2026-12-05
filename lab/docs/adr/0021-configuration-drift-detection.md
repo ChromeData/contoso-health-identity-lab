@@ -27,9 +27,9 @@ whole tenant configuration the code claims to own, compares it with the
 committed baseline and the declared intent, and raises a finding when they
 differ, whether or not a detection fired at the time.
 
-Senior and architect postings read in October 2026 name this directly:
-"automation that detects drift and triggers remediation" and "identity
-guardrails embedded in Terraform and CI/CD".
+For the hospital this is the control that keeps the identity configuration
+equal to the reviewed code: drift is detected, and the fix goes back through
+a pull request (the guardrails in Terraform and CI/CD).
 
 ## Options considered
 

@@ -1,0 +1,81 @@
+// =============================================================================
+// Detection: a user consents to an app that arrived in the tenant today
+// Lab:       Contoso Health Identity Platform - backlog D07 (ADR 0076)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   The consent-phishing pattern that app-consent-granted.kql scores by
+//   permission alone: a brand-new multi-tenant app (its service principal was
+//   ADDED to this tenant in the last 24 hours) gets a USER consent. The lab's
+//   consent policy (Set-ConsentPolicy.ps1) lets users consent only to apps
+//   from verified publishers, for the low-impact sign-in scopes. So:
+//     - any permission OUTSIDE that low-impact list means the policy was
+//       bypassed or changed: High;
+//     - a new app with only low-impact scopes is allowed by policy, but a
+//       first-day app is exactly what a phishing kit registers: Medium, for
+//       the app review (D07 step 2) rather than containment.
+//   Admin consent is not in scope here (the admin-consent workflow and
+//   app-consent-granted.kql cover it).
+//
+// TABLE / SOURCE
+//   AuditLogs, Category ApplicationManagement:
+//     "Add service principal"   the app's first appearance in the tenant
+//     "Consent to application"  the consent; ConsentContext.IsAdminConsent,
+//                               ConsentAction.Permissions ("Scope: a b c")
+//   The two rows join on the service principal's object id.
+//   verify: on the first D07 run, that a user's first consent to a
+//   multi-tenant app writes "Add service principal" with the same target id
+//   as "Consent to application" (community rules say so; no Microsoft schema
+//   page lists it).
+//
+// LICENSE: AuditLogs export to Log Analytics; no premium licence needed.
+//
+// MITRE ATT&CK: T1528 Steal Application Access Token;
+//               T1566.002 Phishing: Spearphishing Link (the consent link)
+//
+// FALSE-POSITIVE NOTES
+//   - A new, sanctioned SaaS tool that staff start using on day one: Medium,
+//     closed by the app review with a ticket.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 15m - Lookback 1h (consent) + 24h (first appearance) - one alert
+//   per row - Severity column - Entities: Account = ConsentingUser,
+//   CloudApplication = AppName, IP = ActorIp.
+// =============================================================================
+
+let ConsentLookBack = 1h;
+let NewAppWindow = 24h;
+// Keep in step with Set-ConsentPolicy.ps1 (the scopes users may consent to).
+let LowImpactScopes = dynamic(["openid", "profile", "email", "offline_access", "User.Read"]);
+let NewApps = AuditLogs
+    | where TimeGenerated > ago(NewAppWindow)
+    | where Category == "ApplicationManagement" and Result =~ "success"
+    | where OperationName =~ "Add service principal"
+    | mv-expand tr = TargetResources
+    | where tostring(tr.type) =~ "ServicePrincipal"
+    | summarize FirstSeen = min(TimeGenerated) by SpObjectId = tostring(tr.id);
+AuditLogs
+| where TimeGenerated > ago(ConsentLookBack)
+| where Category == "ApplicationManagement" and Result =~ "success"
+| where OperationName =~ "Consent to application"
+| extend ConsentingUser = tostring(InitiatedBy.user.userPrincipalName)
+| extend ActorIp = tostring(InitiatedBy.user.ipAddress)
+| where isnotempty(ConsentingUser)
+| mv-apply tr = TargetResources on (
+    where tostring(tr.type) =~ "ServicePrincipal"
+    | take 1
+    | extend SpObjectId = tostring(tr.id), AppName = tostring(tr.displayName), ModProps = tr.modifiedProperties
+  )
+| mv-apply mp = ModProps on (
+    summarize IsAdminConsentRaw = take_anyif(tostring(mp.newValue), tostring(mp.displayName) =~ "ConsentContext.IsAdminConsent"),
+              PermissionsRaw    = take_anyif(tostring(mp.newValue), tostring(mp.displayName) =~ "ConsentAction.Permissions")
+  )
+| where trim(@'"', IsAdminConsentRaw) !~ "True"
+| join kind=inner NewApps on SpObjectId
+| extend Permissions = extract_all(@"([A-Za-z][A-Za-z0-9_.-]*)",
+                                   strcat_array(extract_all(@"Scope:\s*([^,\]]+)", PermissionsRaw), " "))
+| extend BeyondLowImpact = set_difference(Permissions, LowImpactScopes)
+| extend HoursSinceFirstSeen = round((TimeGenerated - FirstSeen) / 1h, 1)
+| extend Severity = iff(array_length(BeyondLowImpact) > 0, "High", "Medium")
+| project TimeGenerated, Severity, ConsentingUser, ActorIp, AppName, SpObjectId, FirstSeen,
+          HoursSinceFirstSeen, Permissions, BeyondLowImpact, CorrelationId
+| sort by TimeGenerated desc

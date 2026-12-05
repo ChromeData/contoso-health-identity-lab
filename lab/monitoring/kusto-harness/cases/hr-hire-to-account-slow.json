@@ -1,0 +1,135 @@
+{
+  "rule": "hr-hire-to-account-slow",
+  "about": "Backlog C06 (ADR 0085): the alarm twin of the workbook's hire-to-account tile. Shapes from cases/hr-leaver-lag.json (live AADProvisioningLogs, 2026-11-07).",
+  "cases": [
+    {
+      "id": "still-waiting",
+      "kind": "positive",
+      "label": "AD account made 90 minutes ago, no Entra account yet",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:90m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400201\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Medium",
+          "EmployeeId": "400201"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "took-too-long",
+      "kind": "positive",
+      "label": "Entra account came 75 minutes after the AD account",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:100m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400202\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"cccccccc-cccc-cccc-cccc-cccccccccccc\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:25m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"cccccccc-cccc-cccc-cccc-cccccccccccc\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Medium",
+          "EmployeeId": "400202",
+          "Minutes": 75
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "in-target",
+      "kind": "negative",
+      "label": "Entra account 4 minutes after the AD account",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:90m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400203\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:86m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-object-synced",
+      "kind": "negative",
+      "label": "Hire 30 minutes ago (inside target), a different object synced",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:30m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400204\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:20m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"cccccccc-cccc-cccc-cccc-cccccccccccc\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-create-not-a-hire",
+      "kind": "negative",
+      "label": "The inbound create failed: not counted as a hire (hr-leaver-lag and the provisioning alert cover failures)",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:90m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400205\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"failure\"}",
+            "CycleId": "c1"
+          }
+        ]
+      }
+    }
+  ]
+}

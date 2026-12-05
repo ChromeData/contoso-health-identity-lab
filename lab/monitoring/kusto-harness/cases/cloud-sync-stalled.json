@@ -1,0 +1,177 @@
+{
+  "rule": "cloud-sync-stalled",
+  "about": "Backlog C07 (ADR 0086). Row shapes copied from cases/hr-leaver-lag.json (live AADProvisioningLogs shapes, 2026-11-07). The stall of field note 4: HR writes keep reaching AD, Cloud Sync writes nothing.",
+  "cases": [
+    {
+      "id": "agent-stopped-three-changes",
+      "kind": "positive",
+      "label": "Three HR changes 25-40 minutes ago, no Cloud Sync write since: one High row",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Create",
+            "SourceIdentity": "{\"Id\": \"400101\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400102\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:25m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400104\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:70m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "High",
+          "HrChanges": 3
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "sync-only-failures",
+      "kind": "positive",
+      "label": "Cloud Sync runs but every export fails (quarantine-like): still a stall",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:30m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400104\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:28m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"failure\"}"
+          },
+          {
+            "TimeGenerated": "ago:15m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"failure\"}"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "High",
+          "HrChanges": 1
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "sync-healthy",
+      "kind": "negative",
+      "label": "HR change 30 minutes ago, Cloud Sync wrote 3 minutes later",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:30m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400104\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          },
+          {
+            "TimeGenerated": "ago:27m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "change-too-new",
+      "kind": "negative",
+      "label": "HR change only 10 minutes ago: inside the 20-minute grace",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:10m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400104\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}",
+            "CycleId": "c1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-hr-write-only",
+      "kind": "negative",
+      "label": "The HR write itself failed: nothing waits for sync (hr-leaver-lag covers a failed leaver)",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:30m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"Contoso HR Inbound Provisioning\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"400104\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"failure\"}",
+            "CycleId": "c1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-hr-change",
+      "kind": "negative",
+      "label": "Quiet hour, no HR change at all: no signal (the blind spot the probe closes)",
+      "tables": {
+        "AADProvisioningLogs": [
+          {
+            "TimeGenerated": "ago:50m",
+            "ServicePrincipal": "{\"Id\": \"x\", \"Name\": \"corp.contosohealthlab.com\"}",
+            "Action": "Update",
+            "SourceIdentity": "{\"Id\": \"dddddddd-dddd-dddd-dddd-dddddddddddd\", \"Name\": \"\"}",
+            "TargetIdentity": "{\"Id\": \"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\", \"Name\": \"\"}",
+            "ProvisioningStatusInfo": "{\"Status\": \"success\"}"
+          }
+        ]
+      }
+    }
+  ]
+}

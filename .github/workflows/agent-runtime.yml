@@ -1,0 +1,62 @@
+# =============================================================================
+# agent-runtime.yml  -  Contoso Health Identity Platform (lab/), ADR 0040
+# -----------------------------------------------------------------------------
+# The runtime of the lab's AI agent identity, "Contoso Access Review
+# Assistant". Manual start only. The job runs in the GitHub environment
+# `agent-runtime`; give that environment a required reviewer, so every run
+# waits for a person.
+#
+# No stored secret: the job asks GitHub for an OIDC token (id-token: write),
+# and the agent's blueprint trusts exactly this repository's `agent-runtime`
+# environment (modules/agent-runtime, output agent_runtime_fic_request).
+# The settings below are environment VARIABLES (ids, not credentials).
+#
+# What it does: gets the agent's own token, calls the one Graph API the agent
+# is for (expects 200) and one step outside it (expects 403). It prints no
+# token. Summary artifact: agent-run.json.
+# =============================================================================
+
+name: agent-runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-runtime
+  cancel-in-progress: false
+
+jobs:
+  run-agent:
+    name: access review assistant (one run)
+    runs-on: ubuntu-latest
+    environment: agent-runtime
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the agent
+        env:
+          AGENT_TENANT_ID: ${{ vars.AGENT_TENANT_ID }}
+          AGENT_BLUEPRINT_APP_ID: ${{ vars.AGENT_BLUEPRINT_APP_ID }}
+          AGENT_APP_ID: ${{ vars.AGENT_APP_ID }}
+          AGENT_ALLOWED_ROLES: ${{ vars.AGENT_ALLOWED_ROLES }}
+          AGENT_SUMMARY_PATH: agent-run.json
+        run: node lab/agents/access-review-assistant/agent.mjs
+
+      - name: Keep the summary (no token inside)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-run
+          path: agent-run.json
+          if-no-files-found: warn
+          retention-days: 30

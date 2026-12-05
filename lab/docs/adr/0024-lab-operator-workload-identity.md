@@ -128,7 +128,7 @@ switch.
 > Retired 2026-11-06: an identity must not apply changes to its own
 > permissions. Only the owner applies `envs/operator` (ADR 0030).
 
-The owner asked for the lab's remaining work to run without them. From this
+The lab has one operator, so its remaining work must run with no person at the keyboard. From this
 date, after the first human apply, changes to `envs/operator` are applied by
 the operator itself once their pull request is reviewed and merged. This
 removes the last human-only change step for the operator, which was already a

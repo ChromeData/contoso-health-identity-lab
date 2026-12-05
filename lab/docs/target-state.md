@@ -4,6 +4,12 @@
 fictional 5,000-user hospital used as this lab's scenario. Not a real
 organization.
 
+> **A dated plan (2026-10-20).** The principles below still hold. The
+> "today" columns and lines such as "the lab runs in a real tenant" describe
+> the first run, which ended on 2026-11-26. What ran, and when:
+> [`platform-details.md`](platform-details.md). PAM now follows ADR 0036
+> (Key Vault, Bastion, LAPS, EPM, PIM), not the Vault and Guacamole harness.
+
 This maps the platform to the four layers of Microsoft's Enterprise Access
 Model (EAM): control plane, management plane, data and workload plane, and
 user and app access. For each layer it states the target, what the lab

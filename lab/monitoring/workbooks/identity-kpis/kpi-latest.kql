@@ -1,0 +1,21 @@
+// Workbook table: the latest snapshot of each KPI from 08-Measure-KPIs.ps1
+// (IdentityKpi_CL, sent by lab/scripts/kpi/send_kpi_snapshot.py), with the
+// target from lab/kql/identity-kpi-off-target.kql. "not-measured" shows as
+// such, never as 0.
+let Targets = datatable(KpiName:string, Target:string) [
+    "admin_standing_users", "<= 1",
+    "admin_eligible_only_users", "up",
+    "admin_jit_pct", ">= 90",
+    "access_review_completion_pct", ">= 95",
+    "hr_to_disable_minutes", "<= 30",
+    "nhi_expired_or_orphaned", "<= 0",
+    "privileged_service_principals", "<= 2",
+    "phishing_resistant_pct", "up",
+    "stale_accounts", "down"
+];
+IdentityKpi_CL
+| where TimeGenerated > ago(35d)
+| summarize arg_max(TimeGenerated, Status, Value, Unit, SnapshotSha256) by KpiName
+| join kind=leftouter Targets on KpiName
+| project KpiName, Now = iff(Status =~ "measured", strcat(Value, " ", Unit), Status), Target = coalesce(Target, ""), MeasuredAt = TimeGenerated, SnapshotSha256
+| order by KpiName asc

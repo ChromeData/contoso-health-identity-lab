@@ -1,6 +1,6 @@
 # ADR 0036: Microsoft-native PAM
 
-- **Status:** Accepted (2026-11-06). **Supersedes [ADR 0007](0007-pam-stand-ins-vault-guacamole-conjur-vs-cyberark.md) and [ADR 0019](0019-pam-vault-high-availability-and-dr.md).** This PR removes CyberArk and Conjur from the lab. Each Microsoft piece has its own status in the table below. On 2026-11-07 two pieces ran in the tenant: the Key Vault leak proof (PR #235, merged; E132 is on `main`) and Bastion session recording (PR #247, merged 2026-11-08 after the run; capture log E133). EPM and LAPS on the Intune PC are BUILT and wait for a person (they need an Intune write permission the operator does not hold).
+- **Status:** Accepted (2026-11-06). **Partly superseded by [ADR 0050](0050-delinea-secret-server-beside-key-vault-and-bastion.md) once it is accepted (Proposed 2026-12-05; chapter 31, not run): the rows "Domain privileged and service accounts" and "Lost: exclusive check-out".** **Supersedes [ADR 0007](0007-pam-stand-ins-vault-guacamole-conjur-vs-cyberark.md) and [ADR 0019](0019-pam-vault-high-availability-and-dr.md).** This PR removes CyberArk and Conjur from the lab. Each Microsoft piece has its own status in the table below. On 2026-11-07 two pieces ran in the tenant: the Key Vault leak proof (PR #235, merged; E132 is on `main`) and Bastion session recording (PR #247, merged 2026-11-08 after the run; capture log E133). EPM and LAPS on the Intune PC are BUILT and wait for a person (they need an Intune write permission the operator does not hold). **Since then (amendment 2026-12-05, below):** the Bastion capture ran again on 2026-11-10 (E186), and EPM and the Intune PC's LAPS ran in the tenant on 2026-11-10 (E188). Both recorded sessions used the shared `contosoadmin`, not a named account.
 - **Date:** 2026-11-06
 - **Risk owner:** Identity platform owner (in the lab, the repository maintainer)
 - **Next review:** 2027-02-06, or earlier on any revisit trigger
@@ -71,7 +71,10 @@ Each job goes to one Microsoft product:
 The local Vault and Guacamole harness in `lab/pam/` stays for now as an
 earlier build of the same ideas, with CyberArk and Conjur removed. A
 later PR retires it once Bastion recording and LAPS are proven in the
-tenant.
+tenant. (Amended 2026-12-05: both were proven, E133 and E117, and the
+harness was not retired. It is an earlier local build, superseded, and
+kept until the Delinea Secret Server chapter runs. No current chapter
+depends on it.)
 
 ## Costs
 
@@ -175,7 +178,7 @@ session was 1.3 MB) and the outbound data after the first 5 GB.
 - Microsoft changes the Bastion recording SKU or limits.
 - EPM leaves the E5 SKU, or the trial ends (2026-11-26) before the EPM
   proof runs.
-- A real employer requires a PAM vendor product.
+- The hospital's auditors or insurer require a PAM vendor product.
 
 ## Evidence
 
@@ -191,6 +194,41 @@ session was 1.3 MB) and the outbound data after the first 5 GB.
 - PR #213: closed unmerged with a decision comment, 2026-11-06.
 - Key Vault leak proof: PR #235, capture log E132.
 - Bastion recording: PR #247 (merged after the run), capture log E133.
+
+## Amendment (2026-12-05): what the recorded sessions really used
+
+Source: logic review of parts 3 to 5, finding 1. History above stays as
+written. This section says where it is stronger than the record.
+
+- **"Nobody shares a password" and "the admin signs in with their own
+  named account" (Consequences) are the target, not what ran.** Both
+  recorded sessions signed in to DC01 as the shared built-in
+  `contosoadmin`, with its password from the Mac's Keychain: E133
+  (2026-11-07, adm-ava.lin) and E186 (2026-11-10, adm-presenter;
+  `whoami` printed `corp\contosoadmin`).
+- **The PIM step gated a portal page, not the power.** E133 activated
+  Reader on `rg-identity-lab` (Azure's default policy: no approval). E186
+  activated `PIM-Demo-Readers` (Global Reader, Security Reader and Azure
+  Reader; MFA and a reason, no approval) on a read-only presenter account.
+  Reader lets Bastion open the connect page. The Domain Admin power came
+  from the shared password, which was held all day.
+- **The rebuild changes the session** (`demo/walkdown/10-...md`): a named
+  Tier-0 admin (adm-ava.lin) activates Contributor on `rg-identity-lab`
+  through `PIM-Azure-RG-Contributors` (Tier-0 approval, `modules/pim`
+  azure.tf), and signs in to DC01 as the named Tier-0 AD account
+  `t0-adm-01`. `capture.sh owner-steps` prints the Bastion-host Reader
+  that the admin also needs (`BASTION_ADMIN_UPN`). verify: `t0-adm-01` is
+  in Protected Users (no NTLM), and the Bastion portal path has used NTLM
+  (hardening README), so Windows may refuse it. If it does, the clip says
+  so; the account stays in Protected Users.
+- **Still true after the rebuild:** `t0-adm-01` is one account per tier,
+  not one per person; its password sits in Windows Credential Manager on
+  the owner's PC. The production shape stays the domain accounts row:
+  one named account per person, smart card required.
+- **EPM:** the "How it is measured" row says DESIGNED. It ran on
+  2026-11-10 (E188): one support-approved elevation, with the default
+  response set to "Require support approval" because the rule policy
+  never reached the PC.
 
 ## Sources (checked 2026-11-07)
 

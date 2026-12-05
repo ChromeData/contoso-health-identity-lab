@@ -1,0 +1,43 @@
+# =============================================================================
+# Kubernetes RBAC for the two Entra groups (C01, ADR 0080). A TEMPLATE:
+# up.sh replaces __READERS_GROUP__ and __ADMINS_GROUP__ with the group object
+# ids. The API server maps the token's groups claim to "entra:<object id>".
+#
+#   K8s-Clinical-Readers    view in namespace clinical-apps only
+#   PIM-K8s-Cluster-Admins  cluster-admin. The group has NO standing member:
+#                           this binding does nothing until someone activates
+#                           in PIM and signs in again (a new token).
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clinical-apps
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: entra-clinical-readers-view
+  namespace: clinical-apps
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: "entra:__READERS_GROUP__"
+roleRef:
+  kind: ClusterRole
+  apiGroup: rbac.authorization.k8s.io
+  name: view
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: entra-pim-cluster-admins
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: "entra:__ADMINS_GROUP__"
+roleRef:
+  kind: ClusterRole
+  apiGroup: rbac.authorization.k8s.io
+  name: cluster-admin

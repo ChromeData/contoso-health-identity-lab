@@ -15,9 +15,9 @@ Chapters 2 and 16. DC01 SecurityEvent rows in the workspace: `SecurityEvent | wh
 
 ## Steps
 
-1. [PC] WSL: the harness, offline: [`lab/monitoring/kusto-harness/README.md`](../../lab/monitoring/kusto-harness/README.md) (`run.sh --accept-eula` after you read the licence). → All cases pass, including the five in the real shape. **LIVE (offline, can be done before the clock)**
+1. [PC] WSL: the harness, offline: [`lab/monitoring/kusto-harness/README.md`](../../lab/monitoring/kusto-harness/README.md) (`run.sh --accept-eula` after you read the licence). → All 15 Kerberoasting cases pass, including the five in the real shape. (The last full run, on the workspace engine, had 1 FAIL and 16 SKIPPED: limits of that path, `lab/kql/README.md`.) **LIVE (offline, can be done before the clock)**
 2. [PC] VS Code: [`lab/kql/kerberoast-rc4-service-ticket.kql`](../../lab/kql/kerberoast-rc4-service-ticket.kql): the rule reads each column, and reads `EventData` when the column is empty. **LIVE**
-3. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-24-release-dc-rules`: remove `kerberoast_rc4_service_ticket` (and the other DC01 rules with rows) from `itdr_exclude_rules`. → The plan adds the rules. **LIVE**
+3. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-24-release-dc-rules`: remove `kerberoast_rc4_service_ticket` from `itdr_exclude_rules` if it is still there (the fixed KQL file is already in `main`). Keep `tier0_logon_without_checkout` and `dc_logon_outside_operator_allowlist` excluded: their sources are gone, and when on they alert on every DC logon. → The plan adds the Kerberoasting rule with the fixed query. **LIVE**
 4. [PC] Sentinel > Analytics > the Kerberoasting rule. → Enabled. **LIVE**
 5. [PC, WSL] From a lab test box only, a lab Kerberoast of the planted SPN accounts (evidence plan E51b). → Sentinel > Incidents: the Kerberoasting incident. **LIVE**
 6. [PC] The earlier proof: [`lab/evidence/detection-proof/20261201T051529Z/README.md`](../../lab/evidence/detection-proof/20261201T051529Z/README.md). **RECORD**
@@ -35,4 +35,4 @@ Chapters 2 and 16. DC01 SecurityEvent rows in the workspace: `SecurityEvent | wh
 
 ## Undo
 
-Put the key back in `itdr_exclude_rules` by PR.
+Nothing to undo. Do not put the key back in `itdr_exclude_rules`: that turns off a live detection.

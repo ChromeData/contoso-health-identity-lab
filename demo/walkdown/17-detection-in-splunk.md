@@ -4,7 +4,7 @@ Day 8 · 1 h · cost: $0 (Splunk in a container in WSL on this PC)
 
 ## Ticket (open it first)
 
-- **Summary:** Ch17: the same detection rules in Splunk, on the same tenant logs
+- **Summary:** Ch17: the same detection rules in Splunk, tested on the same test events, then on live rows
 - **Priority:** Low
 - **Request:** Run the SPL twins of the KQL rules in Splunk: first on the synthetic cases, then on the live rows copied from Log Analytics.
 - **Done when:** Splunk shows the PIM activation search returning the same activation as Sentinel in chapter 16.
@@ -24,8 +24,8 @@ Splunk in WSL Ubuntu (Docker; the clone at `/opt/contoso-health-identity-lab`; S
 ## Say this (in your own words)
 
 - The first Splunk run replayed 215 synthetic events; 14 of 22 searches fired, 3 stayed quiet on cases that should fire. (E59)
-- After the fixes, 277 cases: 22 of 22 searches returned rows, the same as the KQL side. (E61)
-- In the first run, a feed copied the new Log Analytics rows to Splunk every 300 seconds. (E113)
+- After the fixes, 277 cases: 22 of 22 searches returned rows, the same as the KQL side. The 7 rules written later have SPL twins that never ran in Splunk. (E61, `lab/kql/README.md`)
+- In the first run, a feed on the Mac copied the new Log Analytics rows to Splunk every 300 seconds. On those live rows, one search fired: the failed sign-in spike, as its Sentinel twin did. (E113)
 
 ## If it goes wrong
 

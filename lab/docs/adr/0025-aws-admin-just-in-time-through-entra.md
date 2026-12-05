@@ -201,6 +201,31 @@ use Azure Bastion.
   via aws:ssmmessages:session-id), "Session document schema", "Logging
   session data", VPC endpoints for Systems Manager.
 
+## Amendment (2026-12-05): what is still standing
+
+Source: logic review of parts 3 to 5, findings 3, 4, 5 and 15. History
+above stays as written.
+
+- **"The only AWS admin path is a PIM activation" is true for people, not
+  for the operator.** The operator keeps standing AdministratorAccess minus
+  the denied writes. In the live run it opened a server shell with no
+  activation (E126). Guardrails v3 and v4 were never applied; no capture
+  row records them. The rebuild applies them in chapter 12 and proves the
+  refusal (`demo/walkdown/12-...md`, step 4).
+- **Root has no MFA (still).** No row records the hardware key. This is the
+  owner's real account, so it is owner task B17, before Day 0
+  (`demo/walkdown/RUN-PLAN.md`). Only root can switch the identity source
+  to a rebuilt tenant.
+- **"The lab has one human admin" (Why no approval)** means one real
+  person. The register and the KPI count three admin personas, all played
+  by that person. `adm-labops` is a fourth account, driven by helper
+  scripts: it can activate AWS admin with no approval. Its password and
+  authenticator code are now in Windows Credential Manager on the owner's
+  PC, not the Mac's Keychain.
+- **The quarterly review with silence = deny (Compensating controls) was
+  not created** in the first run (E110: left to the lead). The rebuild
+  creates it with the other rendered reviews (chapter 13).
+
 ## Revisit trigger
 
 - A second human admin: turn on `aws_admin_require_approval`, and give that

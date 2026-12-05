@@ -1,0 +1,65 @@
+// =============================================================================
+// Detection: SSH sign-in to a Linux server with a LOCAL account
+// Lab:       Contoso Health Identity Platform - backlog D03 (ADR 0072)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   On vm-lnx01 every person signs in with Microsoft Entra ID (`az ssh vm`,
+//   an OpenSSH certificate from Entra; the account name is the user's UPN, so
+//   it contains "@"). The one local account Azure requires at create time
+//   (lnxbreakglass) keeps no usable key after the build. So an ACCEPTED sshd
+//   sign-in whose user name has no "@" is a local account, and that is either
+//   a break-glass use or a key someone kept or planted.
+//   Also caught: a local password sign-in (password authentication is off on
+//   this VM, so one means the sshd configuration was changed).
+//
+// SEVERITY
+//   High   : root, the bootstrap account, or any password sign-in.
+//   Medium : any other local account (a new local user is itself a finding).
+//
+// TABLE / SOURCE
+//   Syslog, Facility auth/authpriv, ProcessName sshd. Sent by the Azure
+//   Monitor Agent through the data collection rule in
+//   modules/linux-entra-vm (collect_auth_logs). Message shape (OpenSSH):
+//     "Accepted publickey for <user> from <ip> port <n> ssh2: <key type> ..."
+//     "Accepted password for <user> from <ip> port <n> ssh2"
+//   Entra sign-ins log a certificate key type (for example RSA-CERT).
+//   verify: the exact message an Entra sign-in writes on Ubuntu 24.04 with
+//   aadsshlogin, on the first live run (D03 step 5); the "@" test is the
+//   rule's anchor, the key type is only reported.
+//
+// LICENSE
+//   Syslog ingestion to Log Analytics (pay per GB; a few KB a day here).
+//
+// MITRE ATT&CK
+//   T1078.003 Valid Accounts: Local Accounts
+//   T1098.004 Account Manipulation: SSH Authorized Keys
+//
+// FALSE-POSITIVE NOTES
+//   - The documented break-glass use (runbook D03, "If it goes wrong"): it
+//     still alerts, on purpose; close it with the ticket number.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 5m - Lookback 1h - one alert per row - Severity column -
+//   Entities: Host = Computer, Account = LocalUser, IP = SourceIp.
+// =============================================================================
+
+let LookBack = 1h;
+let BootstrapAccounts = dynamic(["lnxbreakglass", "azureuser", "root"]);
+Syslog
+| where TimeGenerated > ago(LookBack)
+| where Facility in~ ("auth", "authpriv")
+| where ProcessName =~ "sshd"
+| where SyslogMessage startswith "Accepted "
+| extend Method    = extract(@"^Accepted (\S+) for ", 1, SyslogMessage)
+| extend LocalUser = extract(@"^Accepted \S+ for (\S+) from ", 1, SyslogMessage)
+| extend SourceIp  = extract(@" from (\S+) port ", 1, SyslogMessage)
+| extend KeyType   = extract(@" ssh2: (\S+)", 1, SyslogMessage)
+| where isnotempty(LocalUser)
+// Entra accounts are UPNs; anything without "@" is a local account.
+| where LocalUser !contains "@"
+| extend Severity = case(
+    LocalUser in~ (BootstrapAccounts), "High",
+    Method =~ "password",              "High",
+    "Medium")
+| project TimeGenerated, Severity, Computer, LocalUser, Method, KeyType, SourceIp, SyslogMessage
+| sort by TimeGenerated desc

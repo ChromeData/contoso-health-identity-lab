@@ -1,0 +1,22 @@
+// Workbook tile: time from hire to account (minutes), last 30 days.
+// Same join as lab/kql/hr-hire-to-account-slow.kql: inbound provisioning
+// creates the AD account (clock starts), Cloud Sync creates the Entra
+// account for that AD object (clock stops). Target 60 minutes (ADR 0085).
+let InboundApp = "Contoso HR Inbound Provisioning";
+let CloudSyncApp = "corp.contosohealthlab.com";
+let Hires = AADProvisioningLogs
+| where TimeGenerated > ago(30d)
+| where tostring(parse_json(ServicePrincipal).Name) == InboundApp
+| where Action =~ "Create" and tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| project HrCreated = TimeGenerated, AdObjectGuid = tostring(parse_json(TargetIdentity).Id);
+let CloudCreates = AADProvisioningLogs
+| where TimeGenerated > ago(30d)
+| where tostring(parse_json(ServicePrincipal).Name) == CloudSyncApp
+| where Action =~ "Create" and tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| project CloudCreated = TimeGenerated, AdObjectGuid = tostring(parse_json(SourceIdentity).Id);
+Hires
+| join kind=inner CloudCreates on AdObjectGuid
+| where CloudCreated >= HrCreated
+| summarize CloudCreated = min(CloudCreated) by HrCreated, AdObjectGuid
+| extend Minutes = datetime_diff("minute", CloudCreated, HrCreated)
+| summarize Hires = count(), MedianMinutes = percentile(Minutes, 50), P90Minutes = percentile(Minutes, 90), Over60 = countif(Minutes > 60)

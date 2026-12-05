@@ -10,8 +10,10 @@
 .DESCRIPTION
     A "mover" is not a status flag in the HR feed; it is an *active* worker whose
     dept/title now differs from what the directory holds (see ../mock-hr/README.md).
-    Default subject is Marcus Bello, who ships in hr_feed.csv as Nursing; the
-    demo edits his row to ICU and re-runs inbound provisioning.
+    Default subject is Marcus Bello. hr_feed.csv ships him in ICU (the end
+    state of the first run, 2026-10-28); the walk-down moves him back to
+    Nursing in HR before the roster load (demo/walkdown/01, H5), and chapter 5
+    moves him to ICU in HR. This script then checks the result.
 
     WHO OWNS THE ATTRIBUTE (hybrid-aware)
       * Synced user (onPremisesSyncEnabled = true) -- the lab default. HR is the

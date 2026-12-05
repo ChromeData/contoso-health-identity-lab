@@ -35,6 +35,8 @@ PWSH_VERSION=7.7.0                # same as PowerShell 7 on the Windows side
 PWSH_SHA=c89d9c682d2c403dfe726f3df948e359675235a5bd6fab535776de69729ca0cb
 NODE_VERSION=24.22.0
 NODE_SHA=cc2f601cee82d9a5a233302fe307abc600727035fd7d2c3a3571755989e95008
+TFDOCS_VERSION=0.25.1             # lab-tests.yml pins the same file and hash (module READMEs)
+TFDOCS_SHA=246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76
 GRAPH_VERSION=2.41.2              # lab-tests.yml pins
 PESTER_VERSION=5.7.1
 PSSA_VERSION=1.25.0
@@ -60,6 +62,7 @@ v_aws()  { "$BIN/aws" --version 2>/dev/null | sed -E 's#^aws-cli/([^ ]+).*#\1#';
 v_ssm()  { "$BIN/session-manager-plugin" --version 2>/dev/null; }
 v_pwsh() { "$BIN/pwsh" -NoProfile -NoLogo -Command '$PSVersionTable.PSVersion.ToString()' 2>/dev/null; }
 v_node() { "$BIN/node" --version 2>/dev/null | sed 's/^v//'; }
+v_tfdocs() { "$BIN/terraform-docs" --version 2>/dev/null | head -1 | sed -E 's/^terraform-docs version v?([0-9.]+).*/\1/'; }
 v_mod()  { "$BIN/pwsh" -NoProfile -NoLogo -Command "(Get-Module -ListAvailable $1 | Where-Object Version -eq '$2' | Select-Object -First 1).Version.ToString()" 2>/dev/null; }
 
 # Terraform: a versioned file, never "terraform" on PATH, so an old one in
@@ -109,6 +112,13 @@ if ! have node "$(v_node)" "$NODE_VERSION"; then
   for b in node npm npx; do ln -sf "$OPT/node/bin/$b" "$BIN/$b"; done
 fi
 
+# terraform-docs: lab/terraform/tools/module-docs.sh writes the module READMEs
+# with it, and lab-tests.yml fails a PR whose READMEs are old (chapter 19).
+if ! have terraform-docs "$(v_tfdocs)" "$TFDOCS_VERSION"; then
+  get "https://github.com/terraform-docs/terraform-docs/releases/download/v$TFDOCS_VERSION/terraform-docs-v${TFDOCS_VERSION}-linux-amd64.tar.gz" tfdocs.tgz; sha tfdocs.tgz "$TFDOCS_SHA"
+  tar -xzf "$TMP/tfdocs.tgz" -C "$TMP" terraform-docs && install -m 0755 "$TMP/terraform-docs" "$BIN/terraform-docs"
+fi
+
 # PowerShell modules, CurrentUser scope, the versions lab-tests.yml installs.
 for spec in "Pester $PESTER_VERSION" "PSScriptAnalyzer $PSSA_VERSION" $(for m in $GRAPH_MODULES; do echo "$m@$GRAPH_VERSION"; done); do
   spec="${spec/@/ }"; name="${spec% *}"; ver="${spec#* }"
@@ -123,7 +133,7 @@ done
   echo "# Recorded by lab/setup/install-wsl-tools.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   say terraform "$(v_tf)   (TERRAFORM_BIN=$BIN/terraform-$TF_VERSION)"
   say gh "$(v_gh)"; say az "$(v_az)"; say aws "$(v_aws)"; say session-manager-plugin "$(v_ssm)"
-  say pwsh "$(v_pwsh)"; say node "$(v_node)"; say jq "$(jq --version 2>/dev/null)"; say python3 "$(python3 --version 2>&1)"
+  say pwsh "$(v_pwsh)"; say node "$(v_node)"; say terraform-docs "$(v_tfdocs)"; say jq "$(jq --version 2>/dev/null)"; say python3 "$(python3 --version 2>&1)"
   say Pester "$(v_mod Pester "$PESTER_VERSION")"; say PSScriptAnalyzer "$(v_mod PSScriptAnalyzer "$PSSA_VERSION")"
   for m in $GRAPH_MODULES; do say "$m" "$(v_mod "$m" "$GRAPH_VERSION")"; done
 } | tee "$REC"

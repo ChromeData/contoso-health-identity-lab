@@ -1,0 +1,400 @@
+diff --git a/lab/docs/STAND-INS.md b/lab/docs/STAND-INS.md
+index d96a9f6..5493d62 100644
+--- a/lab/docs/STAND-INS.md
++++ b/lab/docs/STAND-INS.md
+@@ -27,7 +27,7 @@ map, whose caption names what it replaces.
+ | Evolveum **midPoint**: a certification campaign run headless over its REST API | **SailPoint IdentityNow / Saviynt** | No individual trial. The campaign certifies users built from the mock-HR personas, not Entra users. midPoint's REST API has no decision endpoint, so a script records each decision through the same service call the GUI uses, inside the assigned reviewer's own security context: midPoint applies that reviewer's authorizations, and no reviewer signs in. Reading Entra users through the Microsoft Graph connector is a tenant-time step and hasn't run | `lab/pam/midpoint/` (campaign; hashed evidence in `lab/evidence/midpoint/`), `lab/pam/README.md` (midPoint section) | RAN · harness · walkthrough §9 | "midPoint stands in for SailPoint or Saviynt. This campaign ran against users built from the mock HR feed, and a script entered each reviewer's decision under that reviewer's own permissions; nobody clicked through it. When certification has to cover SAP, Epic and mainframe, not just Entra apps, this is where SailPoint or Saviynt goes." Only if the Entra aggregation has run and is on screen, add: "These users come from Entra, through Graph." |
+ | **Okta Integrator Free** org | The acquired clinic's enterprise Okta tenant | Free plan of the real product | `lab/terraform/okta/` (the Okta side: IdP, routing rule, Clinic-Staff, one legacy app; human-applied), `lab/terraform/modules/apps/okta.tf` (the Entra side, `enable_okta_federation`), `lab/docs/okta-migration-runbook.md` (Phases 0–4; ADR 0022) | RAN · tenant (E58: applied against an Okta Integrator Free org) · walkthrough §1 (map) | "Okta, the acquired clinic's reception, is built as code and applied (E58): Entra as its identity provider, one routing rule, one legacy app." (Nothing of Okta is on screen, so nothing is claimed to run. If a cut ever shows the Integrator Free org working, say: "Okta here is the real product, its free Integrator plan, standing in for an enterprise Okta tenant.") |
+ | **ServiceNow Personal Developer Instance** | Production ServiceNow | Free developer instance of the real product | `lab/monitoring/playbook-notify.json` (incidents); `lab/pam/lib.sh` `itsm_validate` (change tickets and their approvals, including Tier-0 dual control, before a PAM check-out, tenant time) | RAN · tenant (E57: SAML SSO) · walkthrough §5, §6; PAM cut §5 | "ServiceNow is a free developer instance: same platform, same Table API." |
+-| AWS IAM Identity Center (and the ServiceNow PDI's SAML app) as a nurse's apps | **Clinical apps** (the EHR) | No EHR sandbox for an individual; the SSO + provisioning pattern (package → app group → SAML + SCIM) is the same for any app | `lab/terraform/modules/apps` (`servicenow.tf` for ServiceNow), `lab/terraform/aws` | RAN · tenant (AWS SAML + SCIM, E22/E23; ServiceNow SAML, E57); DESIGNED (ServiceNow provisioning) · walkthrough §3 (AWS only) | "A real nurse gets the health-record system, not AWS. AWS stands in for clinical apps, and the pattern, package to app group to SAML and SCIM, is the same." |
++| The ServiceNow PDI's SAML app as a nurse's app (AWS IAM Identity Center played this part until nurses lost AWS to the cloud engineers) | **Clinical apps** (the EHR) | No EHR sandbox for an individual; the SSO + provisioning pattern (package → app group → SAML + SCIM) is the same for any app | `lab/terraform/modules/apps` (`servicenow.tf` for ServiceNow), `lab/terraform/aws` | RAN · tenant (AWS SAML + SCIM, E22/E23; ServiceNow SAML, E57); DESIGNED (ServiceNow provisioning) · walkthrough §3 (AWS only) | "A real nurse gets the health-record system, not AWS. ServiceNow stands in for clinical apps, and the pattern, package to app group to SAML and SCIM, is the same. AWS goes to the cloud engineers, who run the patient portal there." |
+ | **Splunk Enterprise 60-day trial** (RAN · harness 2026-10-31: 22 of 22 saved searches fired on synthetic events (E61); **RAN · tenant 2026-11-05: fed live from the tenant every 5 minutes (E113)**) + `lab/scripts/monitoring/feed-splunk-live.py` (LaunchAgent on the operator Mac: new Log Analytics rows → HEC as the lab operator, watermark + record-id de-dup; `lab/splunk/ingest-from-loganalytics.sh` is the older on-demand replay) | Production Splunk; **Entra → Event Hub → Splunk Add-on for Microsoft Cloud Services** | Time-limited trial; a 5-minute pull from the workspace instead of a stream (Entra-to-workspace lag 2-15 min, then up to 5 min); runs while the operator Mac is on; zero new secrets for reading (operator certificate), one local HEC token in the Keychain; no app registration, no Event Hub, no Splunkbase account | `lab/splunk/` (`docker-compose.yml`, `splunk-up.sh`), `lab/scripts/monitoring/feed-splunk-live.py`, `lab/scripts/monitoring/launchd/` | RAN · tenant (E113) · walkthrough §6 (with a caption naming the production path: Entra → Event Hub → Splunk Add-on for Microsoft Cloud Services) | "Splunk watches the live lab too, fed every five minutes, running the same detections. In production it would stream from an Event Hub; two SIEMs is a migration state, and Microsoft-first shops keep Sentinel." |
+ | **Microsoft Sentinel 31-day trial** → Log Analytics scheduled queries | Production Sentinel | Time-limited trial. LA alerts mute repeat notifications for one window (Sentinel groups per entity instead) | `lab/terraform/modules/monitoring` (`enable_sentinel` / `enable_la_alerts`) | RAN · tenant (E15, E15b) · walkthrough §6 | "I'm on Sentinel's trial for the recording. After it, the identical KQL runs as Log Analytics alerts, and that path is in the same module." |
+ | Microsoft **trial licenses** (M365 E5, Entra ID Governance; Teams if the E5 trial comes without it) | Purchased licenses | 30-day trials | `lab/terraform/envs/dev/README.md` (Staging flags) | DESIGNED (no tenant yet) · walkthrough §1, PAM cut §1 | "Licensing is trial; nothing I configure depends on that." |
+diff --git a/lab/docs/your-turn/07-apps-sso.md b/lab/docs/your-turn/07-apps-sso.md
+index 068142b..5932249 100644
+--- a/lab/docs/your-turn/07-apps-sso.md
++++ b/lab/docs/your-turn/07-apps-sso.md
+@@ -23,6 +23,9 @@ decides who gets in; AWS decides what they get.
+ 
+ **Starts from:** `turn where` says `dc`, and run sheet 06 is done: Dana holds
+ **Nurse - Clinical Apps**, which puts her in `App-AWS-IdentityCenter-Users`.
++(That is how the first run went. Nurses no longer get AWS: on a rebuild, use
++a cloud engineer holding **IT - Cloud Engineering Apps** wherever this sheet
++says Dana.)
+ 
+ **Heads-up:** step 2 gives the pipeline's APPLY identity a second Tier-0
+ permission (`AppRoleAssignment.ReadWrite.All`, ADR 0005). AWS shows the SCIM
+diff --git a/lab/docs/your-turn/11-leaver.md b/lab/docs/your-turn/11-leaver.md
+index 3db54d7..236ee54 100644
+--- a/lab/docs/your-turn/11-leaver.md
++++ b/lab/docs/your-turn/11-leaver.md
+@@ -12,7 +12,9 @@ disabled becomes a measured number.
+ then *Contoso 08 · Leaver + non-human identities*.
+ 
+ **Starts from:** run sheets 06 and 07 are done: Dana holds **Nurse - Clinical
+-Apps** and has an AWS account created by SCIM. `turn where` says `apps` or
++Apps** and has an AWS account created by SCIM. (First run only: nurses no
++longer get AWS, so on a rebuild the AWS steps 14, 16 and 17 need a cloud
++engineer leaver.) `turn where` says `apps` or
+ later. You have `<spId>` and `<jobId>`.
+ 
+ **Heads-up (first run, 2026-10-28):** DC01 must be running - the HR agent and Cloud Sync agent live on it and the 19:00 auto-shutdown put both Cloud Sync jobs in quarantine (`HybridIdentityServiceNoActiveAgents`); start the VM, restart `AADConnectProvisioningAgent`, then restart + start the jobs. Marcus moved to ICU (AD 7 s after the push, Entra at the next 20-minute cycle); `03-Mover.ps1` then waits for the ICU birthright package (PR #84 fixed its crash after the wait). Dana's leaver: AD disabled + OU=Disabled 7 s after the push, Entra `accountEnabled=false` 3 minutes later, `04-Leaver.ps1` revoked sessions, removed the package and the three app groups, then waited on the package removal.
+diff --git a/lab/iga/access-catalog.json b/lab/iga/access-catalog.json
+index 5639101..ec0d459 100644
+--- a/lab/iga/access-catalog.json
++++ b/lab/iga/access-catalog.json
+@@ -15,9 +15,19 @@
+       "flag": "enable_governance",
+       "tier": "T3",
+       "assignment": "automatic",
+-      "resources": ["App-ServiceNow-Users", "App-AWS-IdentityCenter-Users"],
++      "resources": ["App-ServiceNow-Users"],
+       "note": "Birthright for nursing staff (ADR 0012 T3). Modelled assumption: the EHR role inside it carries break-the-glass (SOD-07)."
+     },
++    {
++      "name": "IT - Cloud Engineering Apps",
++      "status": "terraform",
++      "source": "modules/entitlement var.access_packages.cloud_engineering",
++      "flag": "enable_governance",
++      "tier": "T3",
++      "assignment": "automatic",
++      "resources": ["App-ServiceNow-Users", "App-AWS-IdentityCenter-Users"],
++      "note": "Birthright for cloud engineers (ADR 0012 T3): they run the patient portal in AWS. The AWS grant is the ViewOnlyAccess permission set (lab/terraform/aws); anything stronger is privileged and goes through PIM, never birthright."
++    },
+     {
+       "name": "ICU - Critical Care Apps",
+       "status": "terraform",
+diff --git a/lab/scripts/powershell/02-Joiner.ps1 b/lab/scripts/powershell/02-Joiner.ps1
+index 6b983a6..20221bc 100644
+--- a/lab/scripts/powershell/02-Joiner.ps1
++++ b/lab/scripts/powershell/02-Joiner.ps1
+@@ -17,9 +17,10 @@
+       2. BIRTHRIGHT -- All-Nurses is DYNAMIC on (department -eq "Nursing"), so
+          she is added AUTOMATICALLY by Entra. This script only *verifies* it
+          (you cannot, and must not, manually add to a dynamic group).
+-      3. APP GROUPS (fallback only) -- add her to App-ServiceNow-Users and
+-         App-AWS-IdentityCenter-Users directly when the access package is not
+-         available (the no-Governance path).
++      3. APP GROUPS (fallback only) -- add her to App-ServiceNow-Users
++         directly when the access package is not available (the
++         no-Governance path). Nurses get no AWS: that is the cloud
++         engineers' package.
+       4. ACCESS PACKAGE -- the governed path, by the package's assignment model
+          in lab/iga/access-catalog.json (ADR 0012):
+            automatic (T3 birthright, e.g. "Nurse - Clinical Apps")
+@@ -141,7 +142,7 @@ param(
+ 
+     [Parameter()]
+     [ValidateNotNullOrEmpty()]
+-    [string[]]$AppGroupMailNicknames = @('app-servicenow-users', 'app-aws-identitycenter-users'),
++    [string[]]$AppGroupMailNicknames = @('app-servicenow-users'),
+ 
+     [Parameter()]
+     [bool]$UseAccessPackage = $true,
+diff --git a/lab/scripts/powershell/tests/02-Joiner.Tests.ps1 b/lab/scripts/powershell/tests/02-Joiner.Tests.ps1
+index 0647477..56074b6 100644
+--- a/lab/scripts/powershell/tests/02-Joiner.Tests.ps1
++++ b/lab/scripts/powershell/tests/02-Joiner.Tests.ps1
+@@ -160,7 +160,7 @@ Describe '02-Joiner.ps1' {
+         Set-JoinerMocks
+         & $script:Joiner -UserPrincipalName 'dana.okafor@contoso.test' -LicenseSkuPartNumber 'SPE_E5' -UseAccessPackage:$false -WarningAction SilentlyContinue
+         $LASTEXITCODE | Should -Be 0
+-        Should -Invoke New-MgGroupMember -Times 2 -Exactly
++        Should -Invoke New-MgGroupMember -Times 1 -Exactly
+         Should -Invoke New-MgGroupMember -ParameterFilter { $GroupId -eq 'g-app-servicenow-users' -and $DirectoryObjectId -eq 'u-dana' }
+         Should -Invoke New-MgEntitlementManagementAssignmentRequest -Times 0
+     }
+diff --git a/lab/scripts/powershell/tests/Set-AutoAssignmentPolicies.Tests.ps1 b/lab/scripts/powershell/tests/Set-AutoAssignmentPolicies.Tests.ps1
+index eef9f07..7fb82b6 100644
+--- a/lab/scripts/powershell/tests/Set-AutoAssignmentPolicies.Tests.ps1
++++ b/lab/scripts/powershell/tests/Set-AutoAssignmentPolicies.Tests.ps1
+@@ -25,15 +25,15 @@ BeforeAll {
+     function Set-TenantMock {
+         # In-memory tenant: packages by name, their policies, resource scopes,
+         # groups (isAssignableToRole) and assignments. Writes are recorded.
+-        param([hashtable]$Packages = @{ 'Nurse - Clinical Apps' = 'ap-nurse'; 'ICU - Critical Care Apps' = 'ap-icu'; 'Pharmacy - Controlled Substances Apps' = 'ap-pharm' },
++        param([hashtable]$Packages = @{ 'Nurse - Clinical Apps' = 'ap-nurse'; 'ICU - Critical Care Apps' = 'ap-icu'; 'IT - Cloud Engineering Apps' = 'ap-cloud'; 'Pharmacy - Controlled Substances Apps' = 'ap-pharm' },
+             [hashtable]$Policies = @{},
+             # Group scopes per package; the default matches access-catalog.json 'resources' (the guard compares the counts).
+-            [hashtable]$Resources = @{ 'ap-nurse' = @('g-sn', 'g-aws'); 'ap-icu' = @('g-sn', 'g-icu'); 'ap-pharm' = @('g-pharm') },
++            [hashtable]$Resources = @{ 'ap-nurse' = @('g-sn'); 'ap-icu' = @('g-sn', 'g-icu'); 'ap-cloud' = @('g-sn', 'g-aws'); 'ap-pharm' = @('g-pharm') },
+             [hashtable]$Groups = @{}, [object[]]$Assignments = @(), [string[]]$FailUris = @(),
+             # pkgId -> the raw resourceRoleScopes response to return instead (shape tests).
+             [hashtable]$RawScopes = @{},
+             # Enabled Member users the hire-date preflight reads (department, employeeHireDate).
+-            [object[]]$Users = @(@{ id = 'u-dana'; department = 'Nursing'; employeeHireDate = '2026-10-19T00:00:00Z' }, @{ id = 'u-ava'; department = 'ICU'; employeeHireDate = '2022-01-10T00:00:00Z' }))
++            [object[]]$Users = @(@{ id = 'u-dana'; department = 'Nursing'; employeeHireDate = '2026-10-19T00:00:00Z' }, @{ id = 'u-ava'; department = 'ICU'; employeeHireDate = '2022-01-10T00:00:00Z' }, @{ id = 'u-sam'; department = 'Information Technology'; employeeHireDate = '2026-11-02T00:00:00Z' }))
+         $global:SaaTest = @{ Packages = $Packages; Policies = $Policies; Resources = $Resources; Groups = $Groups; Assignments = $Assignments; FailUris = $FailUris; RawScopes = $RawScopes; Users = $Users
+             Writes = [System.Collections.Generic.List[object]]::new() }
+         Mock Write-Host {}
+@@ -153,6 +153,11 @@ Describe 'Membership rule rendering' {
+         }
+     }
+ 
++    It 'renders the Cloud Engineering rule: Information Technology + Cloud Engineer only' {
++        (Get-DesiredFor 'IT - Cloud Engineering Apps').MembershipRule |
++            Should -BeExactly '(user.accountEnabled -eq true) -and (user.userType -eq "Member") -and (user.employeeHireDate -le system.now) -and ((user.department -eq "Information Technology" -and user.jobTitle -in ["Cloud Engineer"]))'
++    }
++
+     It 'uses the job-code attribute in jobCode mode' {
+         $d = Get-DesiredAutoPolicy -Rules $script:Rules -MatchOn jobCode | Where-Object Package -eq 'ICU - Critical Care Apps'
+         $d.MembershipRule | Should -Match 'user\.extensionAttribute1 -in \["NUR-MGR","NUR-RN"\]'
+@@ -252,23 +257,24 @@ Describe 'Set-AutoAssignmentPolicies.ps1 - live path (mocked Graph)' {
+         $out = @(& $script:Saa -Confirm:$false -WarningAction SilentlyContinue)
+         $LASTEXITCODE | Should -Be 0
+         $posts = @($global:SaaTest.Writes | Where-Object Method -eq 'POST')
+-        $posts.Count | Should -Be 2
+-        @($posts | ForEach-Object { $_.Body['accessPackage']['id'] } | Sort-Object) | Should -Be @('ap-icu', 'ap-nurse')
++        $posts.Count | Should -Be 3
++        @($posts | ForEach-Object { $_.Body['accessPackage']['id'] } | Sort-Object) | Should -Be @('ap-cloud', 'ap-icu', 'ap-nurse')
+         foreach ($p in $posts) { $p.Uri | Should -BeLike '*/identityGovernance/entitlementManagement/assignmentPolicies'; $p.Body['allowedTargetScope'] | Should -Be 'specificDirectoryUsers' }
+         @($out | Where-Object Action -eq 'skipped-planned' | ForEach-Object { $_.Package } | Sort-Object) | Should -Be @('Billing - Charge Entry & Coding Apps', 'Radiology - Imaging Apps')
+         Should -Invoke Connect-MgGraph -Times 0
+     }
+ 
+     It 'is idempotent: an automatic policy that already matches gets no write' {
+-        $nurse = Get-DesiredFor 'Nurse - Clinical Apps'; $icu = Get-DesiredFor 'ICU - Critical Care Apps'
++        $nurse = Get-DesiredFor 'Nurse - Clinical Apps'; $icu = Get-DesiredFor 'ICU - Critical Care Apps'; $cloud = Get-DesiredFor 'IT - Cloud Engineering Apps'
+         Set-TenantMock -Policies @{
+             'ap-nurse' = @((New-AutoPolicy 'pol-n' $nurse.MembershipRule), @{ id = 'pol-n-req'; displayName = 'Nurse - 180 day'; automaticRequestSettings = $null })
+             'ap-icu'   = @((New-AutoPolicy 'pol-i' $icu.MembershipRule 'P3D' $icu.DisplayName))
++            'ap-cloud' = @((New-AutoPolicy 'pol-c' $cloud.MembershipRule 'P3D' $cloud.DisplayName))
+         }
+         $out = @(& $script:Saa -Confirm:$false -WarningAction SilentlyContinue)
+         $LASTEXITCODE | Should -Be 0
+         $global:SaaTest.Writes.Count | Should -Be 0
+-        @($out | Where-Object Action -eq 'in-sync').Count | Should -Be 2
++        @($out | Where-Object Action -eq 'in-sync').Count | Should -Be 3
+     }
+ 
+     It 'drift: PUTs the merged policy to the existing automatic policy' {
+@@ -288,7 +294,7 @@ Describe 'Set-AutoAssignmentPolicies.ps1 - live path (mocked Graph)' {
+         $out = @(& $script:Saa -WhatIf -WarningAction SilentlyContinue)
+         $LASTEXITCODE | Should -Be 0
+         $global:SaaTest.Writes.Count | Should -Be 0
+-        @($out | Where-Object Action -eq 'would-create').Count | Should -Be 2
++        @($out | Where-Object Action -eq 'would-create').Count | Should -Be 3
+     }
+ 
+     It 'refuses a package with two automatic policies (overlap unsupported), exit 1' {
+@@ -301,7 +307,7 @@ Describe 'Set-AutoAssignmentPolicies.ps1 - live path (mocked Graph)' {
+     }
+ 
+     It 'fails closed when the package reaches a role-assignable group' {
+-        Set-TenantMock -Resources @{ 'ap-nurse' = @('g-priv', 'g-aws') } -Groups @{ 'g-priv' = @{ id = 'g-priv'; displayName = 'Some-Admins'; isAssignableToRole = $true } }
++        Set-TenantMock -Resources @{ 'ap-nurse' = @('g-priv') } -Groups @{ 'g-priv' = @{ id = 'g-priv'; displayName = 'Some-Admins'; isAssignableToRole = $true } }
+         $out = @(& $script:Saa -AccessPackage 'Nurse - Clinical Apps' -Confirm:$false -WarningAction SilentlyContinue)
+         $LASTEXITCODE | Should -Be 1
+         ($out | Where-Object Package -eq 'Nurse - Clinical Apps').Detail | Should -BeLike '*never birthright*'
+@@ -309,17 +315,17 @@ Describe 'Set-AutoAssignmentPolicies.ps1 - live path (mocked Graph)' {
+     }
+ 
+     It 'fails closed when the privileged-resource response <Case>' -ForEach @(
+-        @{ Case = 'has no resourceRoleScopes key'; Raw = @{ id = 'ap-nurse' } }
+-        @{ Case = 'has a scope without originId'; Raw = @{ id = 'ap-nurse'; resourceRoleScopes = @(@{ scope = @{ originSystem = 'AadGroup' } }, @{ scope = @{ originSystem = 'AadGroup'; originId = 'g-aws' } }) } }
+-        @{ Case = 'has a scope without originSystem'; Raw = @{ id = 'ap-nurse'; resourceRoleScopes = @(@{ scope = @{ originId = 'g-sn' } }, @{ scope = @{ originSystem = 'AadGroup'; originId = 'g-aws' } }) } }
+-        @{ Case = 'is empty while the catalog lists two groups'; Raw = @{ id = 'ap-nurse'; resourceRoleScopes = @() } }
+-        @{ Case = 'lists fewer group scopes than the catalog'; Raw = @{ id = 'ap-nurse'; resourceRoleScopes = @(@{ scope = @{ originSystem = 'AadGroup'; originId = 'g-sn' } }) } }
++        @{ Case = 'has no resourceRoleScopes key'; Raw = @{ id = 'ap-cloud' } }
++        @{ Case = 'has a scope without originId'; Raw = @{ id = 'ap-cloud'; resourceRoleScopes = @(@{ scope = @{ originSystem = 'AadGroup' } }, @{ scope = @{ originSystem = 'AadGroup'; originId = 'g-aws' } }) } }
++        @{ Case = 'has a scope without originSystem'; Raw = @{ id = 'ap-cloud'; resourceRoleScopes = @(@{ scope = @{ originId = 'g-sn' } }, @{ scope = @{ originSystem = 'AadGroup'; originId = 'g-aws' } }) } }
++        @{ Case = 'is empty while the catalog lists two groups'; Raw = @{ id = 'ap-cloud'; resourceRoleScopes = @() } }
++        @{ Case = 'lists fewer group scopes than the catalog'; Raw = @{ id = 'ap-cloud'; resourceRoleScopes = @(@{ scope = @{ originSystem = 'AadGroup'; originId = 'g-sn' } }) } }
+     ) {
+-        Set-TenantMock -RawScopes @{ 'ap-nurse' = $Raw }
+-        $out = @(& $script:Saa -AccessPackage 'Nurse - Clinical Apps' -Confirm:$false -WarningAction SilentlyContinue)
++        Set-TenantMock -RawScopes @{ 'ap-cloud' = $Raw }
++        $out = @(& $script:Saa -AccessPackage 'IT - Cloud Engineering Apps' -Confirm:$false -WarningAction SilentlyContinue)
+         $LASTEXITCODE | Should -Be 1
+-        ($out | Where-Object Package -eq 'Nurse - Clinical Apps').Action | Should -Be 'failed'
+-        ($out | Where-Object Package -eq 'Nurse - Clinical Apps').Detail | Should -BeLike '*failing closed*'
++        ($out | Where-Object Package -eq 'IT - Cloud Engineering Apps').Action | Should -Be 'failed'
++        ($out | Where-Object Package -eq 'IT - Cloud Engineering Apps').Detail | Should -BeLike '*failing closed*'
+         $global:SaaTest.Writes.Count | Should -Be 0
+     }
+ 
+@@ -360,7 +366,7 @@ Describe 'Set-AutoAssignmentPolicies.ps1 -RenderOnly' {
+         Mock Write-Host {}
+         Mock Invoke-MgGraphRequest { throw 'no Graph in -RenderOnly' }
+         $d = @(& $script:Saa -RenderOnly)
+-        @($d.Package) | Should -Be @('Billing - Charge Entry & Coding Apps', 'ICU - Critical Care Apps', 'Nurse - Clinical Apps', 'Radiology - Imaging Apps')
++        @($d.Package) | Should -Be @('Billing - Charge Entry & Coding Apps', 'ICU - Critical Care Apps', 'IT - Cloud Engineering Apps', 'Nurse - Clinical Apps', 'Radiology - Imaging Apps')
+         Should -Invoke Invoke-MgGraphRequest -Times 0
+     }
+ }
+@@ -392,6 +398,6 @@ Describe 'Set-AutoAssignmentPolicies.ps1 - hire-date preflight' {
+         & $script:Saa -Confirm:$false -WarningVariable wv -WarningAction SilentlyContinue | Out-Null
+         $LASTEXITCODE | Should -Be 0
+         ($wv -join "`n") | Should -Match '1 of 2 in-scope user\(s\) have no employeeHireDate'
+-        @($global:SaaTest.Writes | Where-Object Method -eq 'POST').Count | Should -Be 2
++        @($global:SaaTest.Writes | Where-Object Method -eq 'POST').Count | Should -Be 3
+     }
+ }
+diff --git a/lab/terraform/aws/README.md b/lab/terraform/aws/README.md
+index bf4b064..c4c1a9f 100644
+--- a/lab/terraform/aws/README.md
++++ b/lab/terraform/aws/README.md
+@@ -37,8 +37,8 @@ Provider: **hashicorp/aws `~> 6.0`** (6.69.1 current on 2026-10-19).
+ ## The identity chain this closes
+ 
+ ```
+-HR feed ─► AD ─► Cloud Sync ─► Entra user (Dana)
+-  ─► access package "Nurse – Clinical Apps"          modules/entitlement
++HR feed ─► AD ─► Cloud Sync ─► Entra user (a cloud engineer, e.g. Sam Rivera)
++  ─► access package "IT – Cloud Engineering Apps"    modules/entitlement
+   ─► Entra group App-AWS-IdentityCenter-Users        modules/groups
+   ─► SCIM (Entra provisioning, ~40-min cycle / on demand)
+   ─► Identity Store group, same DisplayName          READ by this root
+@@ -46,6 +46,10 @@ HR feed ─► AD ─► Cloud Sync ─► Entra user (Dana)
+   ─► IAM role AWSReservedSSO_ViewOnlyAccess_<suffix> in the target account
+ ```
+ 
++Nurses no longer get AWS: cloud engineers do, because they run the patient
++portal there. The first run (E22 to E24) went through Dana and "Nurse –
++Clinical Apps" before that change, so "Dana" below means that run.
++
+ **Ownership boundary.** This root never creates an `aws_identitystore_group`
+ and never touches group membership. An AWS-local group would sit outside the
+ Entra lifecycle, and the leaver flow (`04-Leaver.ps1` → SCIM deprovision)
+diff --git a/lab/terraform/aws/main.tf b/lab/terraform/aws/main.tf
+index 4f2c156..609117e 100644
+--- a/lab/terraform/aws/main.tf
++++ b/lab/terraform/aws/main.tf
+@@ -16,8 +16,8 @@
+ #
+ # THE IDENTITY CHAIN this completes (joiner/mover/leaver end to end):
+ #
+-#   HR feed -> AD -> Cloud Sync -> Entra user (Dana)
+-#     -> access package "Nurse - Clinical Apps" (modules/entitlement)
++#   HR feed -> AD -> Cloud Sync -> Entra user (a cloud engineer)
++#     -> access package "IT - Cloud Engineering Apps" (modules/entitlement)
+ #     -> Entra group App-AWS-IdentityCenter-Users (modules/groups)
+ #     -> SCIM (Entra provisioning service, ~40-min cycle or on demand)
+ #     -> Identity Store group with the same DisplayName      <- READ here
+diff --git a/lab/terraform/docs/module-map.md b/lab/terraform/docs/module-map.md
+index 80e5295..93c88e7 100644
+--- a/lab/terraform/docs/module-map.md
++++ b/lab/terraform/docs/module-map.md
+@@ -8,7 +8,7 @@
+ | **groups** | `azuread_user` (`bg-admin-01/02` on onmicrosoft.com), `azuread_directory_role_assignment` (Global Admin → Break-Glass-Admins), `azuread_group` (All-Nurses / All-ICU dynamic, Break-Glass-Admins + Privileged-IAM-Admins role-assignable, App-ServiceNow/AWS/Okta/ICU/Pharmacy assigned, CA005-Pilot-CompliantDevice assigned pilot, Admin-Accounts role-assignable and standing with no role (the admin passkey target; `post-apply/New-AdminAccounts.ps1` sets its membership); optional App-Consent-Reviewers (`enable_nhi_governance`) and dynamic All-Workforce = enabled HR-synced members (`enable_phishing_resistant_all_users`)), `random_password` | The identity cast everything else references. Workforce users come from HR, not here. |
+ | **conditional-access** | `azuread_conditional_access_policy` ×5 (+8 behind flags), `azuread_named_location`, `azuread_authentication_strength_policy` ×3, `azuread_group` (CA008 pilot), optional `azuread_authentication_strength_policy_fido2_combination_configuration` | CA001 MFA for all, CA002 phishing-resistant for admins, CA003 block legacy auth, CA004 block countries, CA005 *compliant device for the admin portals* (**CA005-Pilot-CompliantDevice only**). Behind flags: **CA006** user risk High → MFA + secure password change and **CA007** sign-in risk High → block (`enable_identity_protection_ca`, P2, [ADR 0015](../../docs/adr/0015-risk-based-conditional-access-thresholds.md)); **CA008** phishing-resistant strength for the workforce (`enable_phishing_resistant_all_users`; all users = measure, pilot = enforce; all-users enforcement needs a second key; the rollout needs `admin_fido2_allowed_aaguids` or `accept_admin_synced_passkey_risk`, [ADR 0016](../../docs/adr/0016-passkey-profiles-and-phone-method-retirement.md)); **CA009** registering security info needs a one-time TAP or a phishing-resistant method (`enable_registration_ca`); **CA010** block the device code flow (`enable_device_code_block`); **CA020** admin-portal sign-in every 4 h (`enable_admin_session_controls`); **CA022** the PSM app (guacamole-psm) + admin portals need the ADMIN strength (`enable_pam_oidc_app`, was CA009); **CA060** shared clinical workstations (`enable_shared_clinical_ca`, [ADR 0014](../../docs/adr/0014-shared-clinical-workstation-authentication.md)). **CA021** (PIM step-up on authentication context `c1`, `enable_pim_auth_context`) is rendered as output `pim_auth_context_requests` and written by `post-apply/Set-AuthContextPolicies.ps1`: the provider can create neither the context nor a policy that targets it. **CA023** (step-up on a second context, `c2`, for the protected actions *update / delete a CA policy or named location*, `enable_protected_actions_ca`) follows the same pattern (output `protected_actions_auth_context_requests`, same script); binding `c2` to the protected actions is a manual step once CA023 is enforced. CA011 (Token Protection) is a Graph script too (`post-apply/Set-TokenProtectionPolicy.ps1`). Per-policy state in `ca_policy_states`, all **report-only** by default; break-glass excluded on every policy ([ADR 0003](../../docs/adr/0003-ca-exclusions-and-break-glass.md)). |
+ | **pim** | `azuread_directory_role_assignment` (group → role, AU-scoped where set), `azuread_group_role_management_policy`, `azuread_group` (tier, approver and Azure groups), `azuread_administrative_unit`, `azurerm_pim_eligible_role_assignment`, `azurerm_role_management_policy` | Privileged-IAM-Admins (User Administrator): eligible membership, MFA + justification + approval, 4h, eligibility expires after 365 days. `enable_pim_tiers`: **8 Tier-0 groups** (Security, CA, Privileged Role, Privileged Authentication (2h), Hybrid Identity, Application, Cloud Application and Authentication Policy Administrator: MFA (or authentication context `c1` once CA021 is enforced) + justification + ticket + approval by `PIM-Approvers-Tier0`, 4h, eligibility 180 days) and **8 Tier-1 groups** (Intune with approval, Identity Governance + Lifecycle Workflows Administrator with approval, Helpdesk + Authentication Administrator, Groups, Exchange, SharePoint, Teams, License: MFA + justification, 8h, eligibility 365 days). `enable_helpdesk_au_scoping`: the help-desk roles scoped to `AU-Workforce-Standard`. `enable_global_admin_pim_policy`: Global Administrator's own policy (approval, 2h, named eligibility for 180 days), rendered for `post-apply/Set-DirectoryRolePimPolicies.ps1`. `enable_pim_azure_resources`: PIM-Azure-RG-Contributors **eligible** for Contributor on the lab RG (approval, 4h; human applier). `enable_pim_aws_admin`: PIM-AWS-Lab-Admins, eligible-only AWS admin (2h, MFA + justification, every activation mailed; ADR 0025). Outputs feed the privileged access reviews. [ADR 0020](../../docs/adr/0020-pim-activation-design.md); see [`modules/pim/README.md`](../modules/pim/README.md). |
+-| **entitlement** | `azuread_access_package_catalog`, `azuread_access_package` ×4, `azuread_access_package_resource_catalog_association`, `azuread_access_package_resource_package_association`, `azuread_access_package_assignment_policy` (request packages only, + `assignment_review_settings` by tier) | Packages from `var.access_packages`, matching `lab/iga/access-catalog.json`: "Nurse – Clinical Apps" and "ICU – Critical Care Apps" are **T3 birthright** (no Terraform policy: their only policy is the HR-attribute automatic assignment from `post-apply/Set-AutoAssignmentPolicies.ps1`); "ICU – Float Access" and "Pharmacy – Controlled Substances Apps" are **T2 requestable** (approval, justification, 180-day expiry). Assigned groups only. Reviews per [ADR 0012](../../docs/adr/0012-access-review-no-response-and-clinical-lockout.md), one flag per tier: `enable_access_reviews_privileged` (T1, quarterly, default deny), `enable_access_reviews_requestable` (T2, half-yearly, only on packages that outlive 180 days or allow extension), `enable_access_reviews_inactive`; a birthright clinical package is never reviewed by a person. Standalone review bodies (privileged, inactive-user) are rendered as output `access_review_definitions` for `post-apply/New-AccessReviewDefinitions.ps1`. `enable_b2b_governance`: external "Affiliated Partners" catalog + "Affiliated Physicians" package (connected-org requestors, sponsor approval, 90-day expiry, monthly review); connected org via `post-apply/New-B2BConnectedOrganization.ps1`. See [`modules/entitlement/README.md`](../modules/entitlement/README.md). |
++| **entitlement** | `azuread_access_package_catalog`, `azuread_access_package` ×5, `azuread_access_package_resource_catalog_association`, `azuread_access_package_resource_package_association`, `azuread_access_package_assignment_policy` (request packages only, + `assignment_review_settings` by tier) | Packages from `var.access_packages`, matching `lab/iga/access-catalog.json`: "Nurse – Clinical Apps", "ICU – Critical Care Apps" and "IT – Cloud Engineering Apps" are **T3 birthright** (no Terraform policy: their only policy is the HR-attribute automatic assignment from `post-apply/Set-AutoAssignmentPolicies.ps1`); "ICU – Float Access" and "Pharmacy – Controlled Substances Apps" are **T2 requestable** (approval, justification, 180-day expiry). Assigned groups only. Reviews per [ADR 0012](../../docs/adr/0012-access-review-no-response-and-clinical-lockout.md), one flag per tier: `enable_access_reviews_privileged` (T1, quarterly, default deny), `enable_access_reviews_requestable` (T2, half-yearly, only on packages that outlive 180 days or allow extension), `enable_access_reviews_inactive`; a birthright clinical package is never reviewed by a person. Standalone review bodies (privileged, inactive-user) are rendered as output `access_review_definitions` for `post-apply/New-AccessReviewDefinitions.ps1`. `enable_b2b_governance`: external "Affiliated Partners" catalog + "Affiliated Physicians" package (connected-org requestors, sponsor approval, 90-day expiry, monthly review); connected org via `post-apply/New-B2BConnectedOrganization.ps1`. See [`modules/entitlement/README.md`](../modules/entitlement/README.md). |
+ | **pipeline-identity** | `azuread_application` ×2, `azuread_service_principal` ×2, `azuread_application_federated_identity_credential` ×2, `azuread_app_role_assignment` ×N, `data.azuread_service_principal` (Graph) | GitHub-OIDC **plan** (read-only, `pull_request`) and **apply** (write, `environment:prod`) identities. Called only from `envs/bootstrap`. Opt-in extra roles (`extra_*_graph_roles`; bootstrap `enable_app_management_roles` adds the four `modules/apps` needs, incl. Tier-0 `AppRoleAssignment.ReadWrite.All`); a write role can never be added to PLAN. |
+ | **dc-vm** | `azurerm_windows_virtual_machine` (Server 2022 Azure Edition, Trusted Launch), `azurerm_managed_disk` (NTDS, caching None), `azurerm_network_security_group`, `azurerm_public_ip`, `azurerm_dev_test_global_vm_shutdown_schedule`, `azurerm_role_assignment` (VM identity → Key Vault Secrets Officer, ABAC-limited to `dc01-dsrm-password` + `svc-vault-rotator` (+ the retired `svc-pam-discovery`: narrowing it needs the vault lock lifted); Key Vault ABAC is preview, verify:) | The on-prem AD for HR → AD → Cloud Sync. Promoted by `lab/scripts/dc/`. |
+ | **intune-vm** | `azurerm_windows_virtual_machine` (Windows 11 Enterprise, Trusted Launch, `license_type = Windows_Client`), `azurerm_virtual_machine_extension` (`AADLoginForWindows` with `mdmId` = Intune), `azurerm_role_assignment` ×N (*Virtual Machine Administrator Login* for listed users + the CA005 pilot group), `azurerm_subnet` + `azurerm_network_security_group` (RDP from operator IP only), `azurerm_public_ip`, `azurerm_dev_test_global_vm_shutdown_schedule`, `random_password` (local break-glass admin) | The "compliant device" CA005 needs: Entra joined + Intune auto-enrolled at apply time; people sign in with Entra credentials. Compliance policy comes from `lab/scripts/intune/New-IntuneComplianceBaseline.ps1`. |
+diff --git a/lab/terraform/envs/dev/outputs.tf b/lab/terraform/envs/dev/outputs.tf
+index 6d21e3f..a418335 100644
+--- a/lab/terraform/envs/dev/outputs.tf
++++ b/lab/terraform/envs/dev/outputs.tf
+@@ -176,7 +176,7 @@ output "pim_workforce_au_membership_body" {
+ # ---- Entitlement ------------------------------------------------------------
+ 
+ output "access_package_ids" {
+-  description = "Map of package key (nurse/icu/icu_float/pharmacy) => access package id."
++  description = "Map of package key (nurse/icu/cloud_engineering/icu_float/pharmacy) => access package id."
+   value       = one(module.entitlement[*].access_package_ids)
+ }
+ 
+diff --git a/lab/terraform/modules/entitlement/README.md b/lab/terraform/modules/entitlement/README.md
+index 3d41397..722aeeb 100644
+--- a/lab/terraform/modules/entitlement/README.md
++++ b/lab/terraform/modules/entitlement/README.md
+@@ -15,7 +15,7 @@ window.
+ 
+ | File | Flag in `envs/dev` (default) | What it builds |
+ |------|------------------------------|----------------|
+-| `main.tf` | `enable_governance` (false) | Internal catalog "Clinical" and the packages in `var.access_packages`, matching `lab/iga/access-catalog.json`: **T3 birthright** "Nurse - Clinical Apps" and "ICU - Critical Care Apps" (no Terraform policy: their only policy is the HR-attribute automatic assignment that `post-apply/Set-AutoAssignmentPolicies.ps1` creates), **T2 requestable** "ICU - Float Access" and "Pharmacy - Controlled Substances Apps" (approval, justification, 180-day expiry) |
++| `main.tf` | `enable_governance` (false) | Internal catalog "Clinical" and the packages in `var.access_packages`, matching `lab/iga/access-catalog.json`: **T3 birthright** "Nurse - Clinical Apps" (ServiceNow), "ICU - Critical Care Apps" and "IT - Cloud Engineering Apps" (ServiceNow + AWS, because cloud engineers run the patient portal in AWS), with no Terraform policy (their only policy is the HR-attribute automatic assignment that `post-apply/Set-AutoAssignmentPolicies.ps1` creates); **T2 requestable** "ICU - Float Access" and "Pharmacy - Controlled Substances Apps" (approval, justification, 180-day expiry) |
+ | `main.tf` | `enable_access_reviews_privileged` (false) | ADR 0012 **T1**: a quarterly policy review on any T1 package, governance group reviews, unanswered = removed |
+ | `main.tf` | `enable_access_reviews_requestable` (false) | ADR 0012 **T2**: a half-yearly `removeAccess` policy review, **only** on a requestable package that lives longer than 180 days or allows extension (a plain 180-day package is certified by its expiry and re-approval) |
+ | — | (no flag) | ADR 0012 **T3**: a birthright clinical package is never reviewed by a person. HR attributes certify it, so a silent reviewer can never lock a nurse out |
+diff --git a/lab/terraform/modules/entitlement/main.tf b/lab/terraform/modules/entitlement/main.tf
+index 4ed24b6..4c6e49e 100644
+--- a/lab/terraform/modules/entitlement/main.tf
++++ b/lab/terraform/modules/entitlement/main.tf
+@@ -7,6 +7,7 @@
+ #     assignment model:
+ #       nurse     "Nurse - Clinical Apps"                 T3 automatic (birthright)
+ #       icu       "ICU - Critical Care Apps"              T3 automatic (birthright, mover target)
++#       cloud_engineering "IT - Cloud Engineering Apps"   T3 automatic (birthright, ServiceNow + AWS)
+ #       icu_float "ICU - Float Access"                    T2 request   (float / agency ICU shifts)
+ #       pharmacy  "Pharmacy - Controlled Substances Apps" T2 request   (SoD side of SOD-01)
+ #   * A REQUEST policy only for request packages (T1/T2): approval,
+diff --git a/lab/terraform/modules/entitlement/tests/governance.tftest.hcl b/lab/terraform/modules/entitlement/tests/governance.tftest.hcl
+index 96132c6..c8228b5 100644
+--- a/lab/terraform/modules/entitlement/tests/governance.tftest.hcl
++++ b/lab/terraform/modules/entitlement/tests/governance.tftest.hcl
+@@ -1,9 +1,10 @@
+ # Offline mock tests for modules/entitlement (no tenant, no state):
+ #   terraform init -backend=false && terraform test
+ # Pins the ADR 0012 governance contract:
+-#   * T3 birthright packages (Nurse, ICU) have NO Terraform policy: no request
+-#     path, no expiry, no review. The automatic assignment policy comes from
+-#     post-apply/Set-AutoAssignmentPolicies.ps1.
++#   * T3 birthright packages (Nurse, ICU, IT - Cloud Engineering) have NO
++#     Terraform policy: no request path, no expiry, no review. The automatic
++#     assignment policy comes from post-apply/Set-AutoAssignmentPolicies.ps1.
++#     AWS goes to cloud engineers (the patient portal runs there), not nurses.
+ #   * T2 request packages (ICU - Float Access, Pharmacy) expire after 180 days;
+ #     a policy review only when one outlives 180 days or allows extension.
+ #   * The review flags are INDEPENDENT: turning on T1 never puts a review (or
+@@ -109,11 +110,11 @@ run "birthright_packages_have_no_policy_no_expiry" {
+   command = plan
+ 
+   assert {
+-    condition     = length(azuread_access_package.this) == 4 && jsonencode(sort(keys(azuread_access_package_assignment_policy.this))) == jsonencode(["icu_float", "pharmacy"])
+-    error_message = "All four packages exist, but only the request packages (icu_float, pharmacy) get a Terraform policy: no requestable policy may compete with the automatic assignment policy on Nurse or ICU."
++    condition     = length(azuread_access_package.this) == 5 && jsonencode(sort(keys(azuread_access_package_assignment_policy.this))) == jsonencode(["icu_float", "pharmacy"])
++    error_message = "All five packages exist, but only the request packages (icu_float, pharmacy) get a Terraform policy: no requestable policy may compete with the automatic assignment policy on Nurse, ICU or Cloud Engineering."
+   }
+   assert {
+-    condition = alltrue([for k in ["nurse", "icu"] :
++    condition = alltrue([for k in ["nurse", "icu", "cloud_engineering"] :
+       output.package_assignment_model[k].tier == "T3" &&
+       output.package_assignment_model[k].assignment == "automatic" &&
+       output.package_assignment_model[k].expires_after_days == null &&
+@@ -123,8 +124,12 @@ run "birthright_packages_have_no_policy_no_expiry" {
+     error_message = "Birthright (T3) packages must have no expiry, no request policy and no review."
+   }
+   assert {
+-    condition     = jsonencode(output.birthright_package_names) == jsonencode(["ICU - Critical Care Apps", "Nurse - Clinical Apps"])
+-    error_message = "birthright_package_names must list the two T3 packages Set-AutoAssignmentPolicies.ps1 has to cover."
++    condition     = jsonencode(output.birthright_package_names) == jsonencode(["ICU - Critical Care Apps", "IT - Cloud Engineering Apps", "Nurse - Clinical Apps"])
++    error_message = "birthright_package_names must list the three T3 packages Set-AutoAssignmentPolicies.ps1 has to cover."
++  }
++  assert {
++    condition     = jsonencode(var.access_packages["nurse"].group_keys) == jsonencode(["servicenow"]) && jsonencode(var.access_packages["cloud_engineering"].group_keys) == jsonencode(["servicenow", "aws"])
++    error_message = "AWS is the cloud engineers' birthright (they run the patient portal), never the nurses'."
+   }
+   assert {
+     condition = alltrue([for k in ["icu_float", "pharmacy"] :
+@@ -185,7 +190,7 @@ run "t1_flag_never_reviews_clinical_packages" {
+       "App-Okta-Federation-Users" = "40000000-0000-0000-0000-000000000001"
+     }
+     access_packages = {
+-      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow", "aws"], tier = "T3", assignment = "automatic" }
++      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow"], tier = "T3", assignment = "automatic" }
+       icu       = { display_name = "ICU - Critical Care Apps", description = "d", group_keys = ["servicenow", "icu_critical_care"], tier = "T3", assignment = "automatic" }
+       icu_float = { display_name = "ICU - Float Access", description = "d", group_keys = ["servicenow", "icu_critical_care"], tier = "T2", assignment = "request", duration_in_days = 365, extension_enabled = true }
+       pharmacy  = { display_name = "Pharmacy - Controlled Substances Apps", description = "d", group_keys = ["pharmacy_dispensing"], tier = "T2", assignment = "request", duration_in_days = 365, extension_enabled = true }
+@@ -220,7 +225,7 @@ run "t2_flag_reviews_only_long_or_extendable_packages" {
+       "Privileged-IAM-Admins" = "30000000-0000-0000-0000-000000000001"
+     }
+     access_packages = {
+-      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow", "aws"], tier = "T3", assignment = "automatic" }
++      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow"], tier = "T3", assignment = "automatic" }
+       icu_float = { display_name = "ICU - Float Access", description = "d", group_keys = ["servicenow", "icu_critical_care"], tier = "T2", assignment = "request" }
+       pharmacy  = { display_name = "Pharmacy - Controlled Substances Apps", description = "d", group_keys = ["pharmacy_dispensing"], tier = "T2", assignment = "request", duration_in_days = 365 }
+       extend    = { display_name = "Extendable T2", description = "d", group_keys = ["servicenow"], tier = "T2", assignment = "request", extension_enabled = true }
+@@ -261,7 +266,7 @@ run "t1_package_reviewed_quarterly_by_governance_group" {
+     privileged_review_reviewer_group_object_id = "22222222-2222-2222-2222-222222222222"
+     sod_incompatible_pairs                     = []
+     access_packages = {
+-      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow", "aws"], tier = "T3", assignment = "automatic" }
++      nurse     = { display_name = "Nurse - Clinical Apps", description = "d", group_keys = ["servicenow"], tier = "T3", assignment = "automatic" }
+       ehr_admin = { display_name = "EHR - Admin Console", description = "d", group_keys = ["servicenow"], tier = "T1", assignment = "request", duration_in_days = 90 }
+     }
+   }

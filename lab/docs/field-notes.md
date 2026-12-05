@@ -63,13 +63,16 @@ defaults`.
 **Root cause.** A new tenant ships with security defaults on, and Entra
 refuses to turn on any Conditional Access policy while they are on.
 
-**Fix.** Security defaults off at 22:12 UTC (E30a), then CA001 (MFA for all
-users) graduated first, so the gap without forced MFA lasted about an hour,
-not days. Nine of eleven policies are now on (E30, then #88 to #93).
+**Fix.** Security defaults off at 22:12 UTC (E30a). Three other policies went
+on before CA001: CA004 at 22:33 (#63), CA020 at 23:05 (#66) and CA010 at 23:09
+(#75). CA001 (MFA for all users) went on at 23:18 (#79), so the gap without
+forced MFA lasted 66 minutes, not days. Later, nine of eleven policies were on
+(E30, then #88 to #93). (Corrected 2026-12-05: this note said before that
+CA001 went first. The merge times of #63 to #79 show the order above.)
 
 **Control added.** The graduation run sheet now starts with "security
 defaults are off", the exact command to do it, and the rule to graduate
-CA001 first and keep the window short (#55).
+CA001 early and keep the window short (#55).
 
 **Evidence.** E30, E30a; #50, #55.
 
@@ -95,7 +98,7 @@ of expanding them.
 shape, so this could regress. The next step is a fixture taken from the live
 response.
 
-**Evidence.** E52 (HR to AWS disable in 9 minutes), E56; #95.
+**Evidence.** E52 (provisioning send to AWS disable in 9 minutes; that run had no HR system, the send was of a hand-edited file), E56; #95.
 
 ## 4. A nightly VM shutdown paused directory sync for six days
 
@@ -287,8 +290,10 @@ accepts the update form, once per person.
 written rule as well: check Microsoft's permission table before adding a
 permission, and prefer a different read path over a write permission.
 
-**Evidence.** #120, #129, #139; E72 (the leaver now measures 2.7 minutes
-from HR to Entra disable).
+**Evidence.** #120, #129, #139; E72 (the KPI script now reports 2.7 minutes
+from HR to Entra disable for the 2026-10-28 leaver, E52; its start is the
+provisioning send of a hand-edited file, and the raw times give 2 min 47 s,
+so say "less than 3 minutes").
 
 ---
 

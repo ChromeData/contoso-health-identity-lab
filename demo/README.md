@@ -1,7 +1,7 @@
 # Demo: the clips and how they are made
 
-The [README](../README.md) shows the lab in 24 chapters. Each chapter has one line, one silent loop,
-and a link to the full clip.
+The [README](../README.md) shows the lab in 35 chapters. Chapters 1 to 24 each have one line, one silent loop,
+and a link to the full clip. Chapters 25 to 35 are prepared, not run, and have no clip yet.
 
 | File | Purpose |
 |---|---|
@@ -51,11 +51,22 @@ python demo/build_pages.py
 ## Run it yourself
 
 The tool is in [`recording/`](recording/). Its own
-[`README.md`](recording/README.md) has the full detail. It was built for one
-Mac and one lab, so expect to adapt paths and sign-ins: it looks for the lab
+[`README.md`](recording/README.md) has the full detail. It was first built for
+one Mac and one lab, so expect to adapt paths and sign-ins: it looks for the lab
 at `~/contoso-health-identity-lab` and its working files at `~/contoso-demo`.
 
-Prerequisites:
+**Every published clip was made on Windows** by the hidden recorder in
+[`recording/win/`](recording/win/README.md) (`npm run win:setup` once, then
+`npm run win:clips -- --part <n>`). It needs Windows, Node.js and the lab's
+Playwright install, and no OBS. The Mac cockpit below is the earlier tool.
+
+**The video plan (2026-12-05).** The 24 silent captioned clips stay on the
+chapter pages. The planned video is the rebuild on camera, in the owner's own
+voice ([`walkdown/`](walkdown/README.md)). The camera takes in
+[`shot-list.md`](shot-list.md) were written for the first run; their
+present-tense facts are dated there.
+
+Prerequisites of the Mac cockpit:
 
 - macOS (the pointer, window and display helpers are Swift and AppleScript)
 - OBS Studio with the websocket server turned on (`npm run obs-setup` sets it up)

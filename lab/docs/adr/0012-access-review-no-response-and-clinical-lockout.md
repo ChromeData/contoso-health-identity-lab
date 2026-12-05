@@ -1,5 +1,7 @@
 # ADR 0012: Risk-tiered certification, reviewer non-response and clinical lockout
 
+On this branch, the Terraform this page names (new modules, roots and flags) arrives with the Terraform pull request on Day 0.
+
 - **Status:** Accepted (lab). RAN · tenant: the T1 privileged review series since 2026-10-28 (capture-log E53); from 2026-11-05 all three tier flags are on in `lab.tfvars` - the inactive-user review of the clinic's Okta-federated staff is created by the post-apply step (E110), and the two T2 packages stay certified by their 180-day expiry and manager re-approval, so no T2 campaign is rendered for them (by design, below). The T3 automatic assignment script is built and run; the T3 drift report and exception review are not (see Consequences). A T2 campaign ran in the midPoint stand-in (ADR 0008).
 - **Date:** 2026-10-20
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
@@ -141,6 +143,23 @@ The midPoint stand-in campaign (ADR 0008) computes the same KPIs for its
 seven items: six scripted decisions and one left unanswered on purpose
 (`lab/evidence/midpoint/`). Scripted decisions say nothing about how
 reviewers behave, so they don't fill this table.
+
+## Amendment (2026-12-05): the clinic's staff, and silence
+
+Source: logic review of parts 3 to 5, finding 15.
+
+- **The first build removed the clinic's staff on silence.** The
+  inactive-user review of `App-Okta-Federation-Users` (E110) has default
+  Deny and auto-apply. Those members are the acquired clinic's staff, and
+  the group is their sign-in path. A per-diem or agency nurse can be idle
+  for 90 days. That is the clinical lockout this ADR forbids for the
+  hospital's own staff.
+- **The rebuild can keep them.** `access_review_inactive_removes_on_no_answer
+  = false` (envs/dev, off by default so a plan changes nothing) renders the
+  review with no default decision: silence keeps the member, and only a
+  reviewer's explicit Deny removes access. The walk-down sets it
+  (`demo/walkdown/13-...md`, step 1). Until it is set, the exception stands
+  and is said.
 
 ## Consequences
 

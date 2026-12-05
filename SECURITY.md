@@ -1,13 +1,16 @@
 # Security
 
-This is a **portfolio lab**. It contains no real people, no patient data, and no
+This is a **demonstration lab**. It contains no real people, no patient data, and no
 credentials.
 
 ## Design rules this repo follows
 
 - **No stored credentials in CI.** GitHub Actions authenticates to Entra ID and Azure
-  with OIDC workload identity federation. The only GitHub *secrets* are privacy
-  masks (the operator's IP allow-list and alert email), not credentials.
+  with OIDC workload identity federation. GitHub holds no stored secrets: 0 in
+  Actions, Dependabot and the `prod` environment (read 2026-12-05,
+  `lab/pipelines/ruleset/security-settings.json`). The privacy values (the
+  operator's IP allow-list and alert email) moved to the pipeline config Key
+  Vault on 2026-11-10 and are masked at run time.
 - **No pull request can widen the pipeline's own access.** Its identities and
   their RBAC live in `lab/terraform/envs/bootstrap`, which a human applies
   locally. That is change control, not a privilege boundary: the apply

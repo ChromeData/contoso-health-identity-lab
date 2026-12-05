@@ -1,0 +1,148 @@
+# =============================================================================
+# The lab's plan-and-apply flow on GitLab CI (ADR 0084, runbook C05).
+# Port of .github/workflows/terraform-plan.yml + terraform-apply.yml.
+#
+# Copy to the root of the GitLab project as .gitlab-ci.yml (the project is a
+# mirror of this repository). The scan logic is the same files as on GitHub:
+# lab/policy/ (rules on the plan) and envs/dev (the Terraform).
+#
+#   checks          fmt, validate (no backend), rule unit tests and the
+#                   positive control. No cloud identity.
+#   plan            read-only PLAN app, signed in with this job's id_token
+#                   (workload identity federation, no stored secret). Then
+#                   the rules judge the real plan.
+#   apply           APPLY app, main branch only, protected environment "prod"
+#                   with a manual start. OFF unless the reviewed second apply
+#                   path exists (enable_gitlab_apply, ADR 0024 / 0084).
+#
+# No CI/CD variable holds a secret. AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# ARM_SUBSCRIPTION_ID and the state account names are identifiers.
+# Images are pinned by tag AND digest; tests/test_ports.py checks the pins.
+# =============================================================================
+
+workflow:
+  name: "contoso iac: $CI_PIPELINE_SOURCE $CI_COMMIT_REF_NAME"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # A branch push while a merge request is open would start a duplicate.
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+stages:
+  - checks
+  - plan
+  - apply
+
+variables:
+  GIT_DEPTH: "1"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_WORKING_DIR: lab/terraform/envs/dev
+  # Pinned by version and SHA-256 (the same values as lab/policy/install-tools.sh).
+  CONFTEST_VERSION: "0.71.1"
+  CONFTEST_SHA256: "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985"
+
+default:
+  interruptible: true
+  timeout: 20m
+
+.terraform:
+  image:
+    name: hashicorp/terraform:1.16.5@sha256:c7926feace05d0f7e73542842bf3945924e955a1f782cf000ccbb8d18fa42d77
+    entrypoint: [""]
+
+.conftest:
+  image:
+    name: openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0
+    entrypoint: [""]
+
+# Terraform's azurerm and azuread providers and the azurerm backend read the
+# federated token from ARM_OIDC_TOKEN. The job asks GitLab for it; nothing is
+# stored. The token lives for the job only.
+.oidc_env: &oidc_env
+  - export ARM_USE_OIDC=true
+  - export ARM_OIDC_TOKEN="$AZURE_ID_TOKEN"
+  - export ARM_CLIENT_ID="$AZURE_CLIENT_ID"
+  - export ARM_TENANT_ID="$AZURE_TENANT_ID"
+
+.init: &init
+  - cd "$TF_WORKING_DIR"
+  - >-
+    terraform init -input=false -no-color
+    -backend-config="resource_group_name=${TFSTATE_RG}"
+    -backend-config="storage_account_name=${TFSTATE_STORAGE_ACCOUNT}"
+
+.get_conftest: &get_conftest
+  - wget -q -O /tmp/conftest.tgz "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+  - echo "${CONFTEST_SHA256}  /tmp/conftest.tgz" | sha256sum -c -
+  - tar -xzf /tmp/conftest.tgz -C /usr/local/bin conftest
+
+checks:terraform:
+  extends: .terraform
+  stage: checks
+  script:
+    - terraform fmt -check -recursive lab/terraform
+    - terraform -chdir="$TF_WORKING_DIR" init -backend=false -input=false -no-color
+    - terraform -chdir="$TF_WORKING_DIR" validate -no-color
+
+checks:rules:
+  extends: .conftest
+  stage: checks
+  script:
+    - conftest verify --no-color --policy lab/policy/terraform --data lab/policy/data
+    # Positive control: the good plan passes, the bad plan fails 8 times.
+    - conftest test --no-color --policy lab/policy/terraform --data lab/policy/data lab/policy/fixtures/plan-good.json
+    - |
+      n=$(conftest test --no-color --policy lab/policy/terraform --data lab/policy/data lab/policy/fixtures/plan-bad.json | grep -c '^FAIL' || true)
+      [ "$n" -eq 8 ] || { echo "positive control: expected 8 failures on plan-bad.json, got $n. The gate missed it."; exit 1; }
+      echo "positive control: plan-bad.json refused with $n failures"
+
+plan:
+  extends: .terraform
+  stage: plan
+  needs: [checks:terraform, checks:rules]
+  id_tokens:
+    AZURE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  variables:
+    AZURE_CLIENT_ID: $AZURE_PLAN_CLIENT_ID
+  script:
+    - *oidc_env
+    - *get_conftest
+    - *init
+    - terraform plan -input=false -no-color -lock=false -var-file=lab.tfvars -out=tfplan
+    # The JSON plan holds every variable value in clear text: it stays in
+    # the job's temp folder and is never an artifact.
+    - terraform show -json tfplan > /tmp/plan.json
+    - conftest test --no-color --policy "$CI_PROJECT_DIR/lab/policy/terraform" --data "$CI_PROJECT_DIR/lab/policy/data" /tmp/plan.json
+    - rm -f /tmp/plan.json
+
+apply:
+  extends: .terraform
+  stage: apply
+  needs: [plan]
+  rules:
+    # main only, never a merge request, and only when the reviewed second
+    # apply path exists (set GITLAB_APPLY_ENABLED=true with enable_gitlab_apply).
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $GITLAB_APPLY_ENABLED == "true"
+      when: manual
+  allow_failure: false
+  resource_group: contoso-prod          # one apply at a time
+  environment:
+    name: prod                          # protected environment: approvals in project settings
+  id_tokens:
+    AZURE_ID_TOKEN:
+      aud: api://AzureADTokenExchange
+  variables:
+    AZURE_CLIENT_ID: $AZURE_APPLY_CLIENT_ID
+  script:
+    - *oidc_env
+    - *get_conftest
+    - *init
+    - terraform plan -input=false -no-color -lock-timeout=120s -var-file=lab.tfvars -out=tfplan
+    - terraform show -json tfplan > /tmp/plan.json
+    - conftest test --no-color --policy "$CI_PROJECT_DIR/lab/policy/terraform" --data "$CI_PROJECT_DIR/lab/policy/data" /tmp/plan.json
+    - rm -f /tmp/plan.json
+    - terraform apply -input=false -no-color -auto-approve tfplan

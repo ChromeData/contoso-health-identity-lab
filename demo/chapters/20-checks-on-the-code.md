@@ -4,6 +4,8 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 
 **A Kubernetes permission check, and scanners that must fail on an unsafe file before the pipeline trusts them.**
 
+- For TruffleHog the self-test proves the detector, not the gate. The gate fails only on a secret that TruffleHog verifies as live, and no test file can hold a live secret (ADR 0026).
+
 ![Checks on the code](../loops/20-checks-on-the-code.webp)
 
 [Full clip, 0:41](../videos/N16-code-checks.mp4)

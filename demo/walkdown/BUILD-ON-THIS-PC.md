@@ -22,6 +22,7 @@ Installed and recorded on 2026-12-03:
 | Pester, PSScriptAnalyzer | 5.7.1, 1.25.0 | `lab-tests.yml` pins |
 | Microsoft Graph modules (9) | 2.41.2 | `lab-tests.yml` pins |
 | Node.js | 24.22.0 | the sign-in, Okta and HR tools |
+| terraform-docs | 0.25.1 (added 2026-12-05; run the install again) | `module-docs.sh`, chapter 19 |
 | `jq`, `python3`, `docker`, `kind`, `kubectl` | 1.7, 3.12.3, as installed | already there |
 
 One system fix was needed: WSL's `systemd=true` had dropped the Windows interop registration, so WSL could not start `python.exe`. It is restored for good in `/usr/lib/binfmt.d/WSLInterop.conf` (the WSL default behaviour).
@@ -64,7 +65,7 @@ Find these on Day 0 or later, not before:
 - `envs/operator` apply and `lab-signin.sh` signing in as the operator (the key store is tested; the sign-in is not).
 - Every `terraform plan` or `apply` against a real backend; the `okta/` and `aws/` imports ([RELINK-OKTA-AWS](RELINK-OKTA-AWS.md)).
 - The DC build through `az vm run-command` and `run-on-dc.py`.
-- `aws sso login` (the `idlab-admin` profile must be made again in WSL), the AWS identity source switch, the SCIM token.
+- `aws sso login` (the `idlab-labadmin` profile, made in WSL, works only during a PIM-AWS-Lab-Admins activation; `idlab-admin` was deleted, E98), the AWS identity source switch (root, by hand, after B17), the SCIM token.
 - The post-apply PowerShell against Graph (only the Pester mocks ran).
 - ServiceNow REST: basic auth answered 401 on `dev467702` before; cause not found.
 - The Azure and AWS budgets, passkey registration for the new `adm-` accounts, the Teams connection, the hidden recorder against the new tenant.

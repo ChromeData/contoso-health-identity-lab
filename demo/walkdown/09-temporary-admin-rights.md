@@ -23,9 +23,9 @@ Chapter 7 step 2. The `adm-` accounts: `post-apply/New-AdminAccounts.ps1` (dry r
 
 ## Say this (in your own words)
 
-- I used PIM for Groups: a person is eligible for a group, and the group holds the role. (ADR 0002)
-- Activation caps: Tier 0 is 4 hours, Global Administrator and Privileged Authentication Administrator 2 hours, Tier 1 8 hours. (ADR 0020)
-- Admins with eligible-only access went from 0 to 2 against the first-day baseline. (E72)
+- I used PIM for Groups: a person is eligible for a group, and the group holds the role. Activation caps: Tier 0 is 4 hours, Global Administrator and Privileged Authentication Administrator 2 hours, Tier 1 8 hours. (ADR 0002, ADR 0020)
+- Admins with eligible-only access went from 0 to 2 against the first-day baseline. Still standing, and I say so: the build account's Global Administrator, the two break-glass accounts, the robot identities, and the Domain Admin accounts in Active Directory, which PIM cannot reach. (E72, ADR 0030)
+- I play every admin and every approver in this lab. So an approval here shows the mechanics, not two independent people. No Tier-0 activation ran in the first build. (E188, ADR 0020)
 
 ## If it goes wrong
 

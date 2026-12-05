@@ -30,7 +30,9 @@
 
     "N days" comes from the store itself: the earliest retention expiry the
     store reported on the uploaded files. When the lock is still Unlocked the
-    summary says so in one plain sentence; when the store reported none, it
+    first sentence says only the evidence writers cannot change or delete the
+    files, and a second plain sentence says an administrator could shorten
+    the lock (the lab's state, 2026-12-05); when the store reported none, it
     says the lock could not be confirmed (never a guessed number).
 
     PRIVACY
@@ -305,8 +307,13 @@ if ($filedLike) {
     $stored = @($pubFiles | Where-Object { $_['uploaded'] }).Count
     $md.Add('')
     if ($null -ne $ret.Days) {
-        $md.Add("Stored in the locked evidence store: nobody can change or delete these files for $($ret.Days) days.")
-        if ($ret.Mode -eq 'Unlocked') { $md.Add(''); $md.Add('_The lock is still in its trial setting: an Azure administrator could shorten it. The lab makes it permanent in a separate, reviewed change._') }
+        if ($ret.Mode -eq 'Unlocked') {
+            # Unlocked: the writers cannot change or delete the files, but an
+            # Owner could shorten or remove the policy (2026-12-05 review).
+            $md.Add("Stored in the write-once evidence store: the evidence writers cannot change or delete these files for $($ret.Days) days.")
+            $md.Add(''); $md.Add('_The lock is still in its trial setting: an Azure administrator could shorten it. The lab makes it permanent in a separate, reviewed change._')
+        }
+        else { $md.Add("Stored in the locked evidence store: nobody can change or delete these files for $($ret.Days) days.") }
     }
     else {
         $md.Add('Stored in the evidence store as new files that cannot be replaced. The store did not report its retention lock for them, so check it before relying on it.')

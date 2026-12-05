@@ -76,8 +76,11 @@
 set -euo pipefail
 export PYTHONWARNINGS=ignore   # az 2.91 on Python 3.14 prints a SyntaxWarning; noise
 
-SUB="de0b2a93-1c62-47b3-aaaf-1bdd1939a274"
-TENANT="86a2e327-4951-4348-a3c4-6f4b79ffd8f2"
+# The first tenant's ids are the defaults. A rebuilt lab sets its own
+# (lab/setup/handback.env): LAB_SUBSCRIPTION_ID, LAB_TENANT_ID and
+# LAB_TENANT_DOMAIN (the onmicrosoft.com domain).
+SUB="${LAB_SUBSCRIPTION_ID:-de0b2a93-1c62-47b3-aaaf-1bdd1939a274}"
+TENANT="${LAB_TENANT_ID:-86a2e327-4951-4348-a3c4-6f4b79ffd8f2}"
 RG="rg-identity-lab"                 # DC01 and the VNet (the subnet goes here)
 SANDBOX="${BASTION_SANDBOX_RG:-rg-lab-sandbox}"   # everything else (envs/operator sandbox.tf)
 LOC="eastus2"
@@ -90,7 +93,7 @@ CONTAINER="recordings"
 VM="vm-dc01"
 # The admin is adm-presenter through its existing PIM-Demo-Readers
 # eligibility; prove.mjs signs in as it. This script grants it nothing.
-REVIEWER_UPN="adm-mei.tanaka@contosohealthlab.onmicrosoft.com"
+REVIEWER_UPN="${BASTION_REVIEWER_UPN:-adm-mei.tanaka@${LAB_TENANT_DOMAIN:-contosohealthlab.onmicrosoft.com}}"
 STATE="${BASTION_CAPTURE_STATE:-$HOME/.contoso-operator/session/bastion-capture.json}"
 API_BASTION="2026-03-01"
 BLOB_CONTRIB="ba92f5b4-2d11-453d-a403-e96b0029c9fe"
@@ -358,8 +361,40 @@ $SANDBOX > Assignments > Add assignments > Eligible, or with az as the owner:
 Why each: Reader (the Bastion's Session recordings blade, and the storage
 account it reads), Storage Blob Data Reader (list the recordings), Storage
 Account Key Operator Service Role (the portal player calls listKeys).
+STEPS
+  if [[ -z "${BASTION_ADMIN_UPN:-}" ]]; then
+    cat <<STEPS
 The ADMIN needs no owner step: adm-presenter's PIM-Demo-Readers eligibility
-already exists (Reader on the subscription).
+already exists (Reader on the subscription). That path is read-only and has
+no approval: the recorded runs E133 and E186 used it, with the shared
+contosoadmin password on DC01 (ADR 0036, amendment 2026-12-05). For a named
+Tier-0 admin behind an approved activation, run again with
+BASTION_ADMIN_UPN=<the admin's UPN>.
+STEPS
+    return
+  fi
+  local admin_oid; admin_oid="$(oid_of "$BASTION_ADMIN_UPN")"
+  cat <<STEPS
+
+NAMED TIER-0 ADMIN ($BASTION_ADMIN_UPN), ADR 0036 amendment 2026-12-05:
+1. DC01 side: the admin is a member of PIM-Azure-RG-Contributors
+   (modules/pim azure.tf, enable_pim_azure_resources). Contributor on
+   rg-identity-lab is activated with MFA, a reason and Tier-0 approval
+   (PIM-Approvers-Tier0), at most 4 hours. Nothing here makes it.
+2. Bastion side (owner, once): make the admin ELIGIBLE for Reader on
+   $SANDBOX, where the Bastion host lives (the portal's connect page needs
+   Reader on the Bastion resource):
+
+  rid=\$(az role definition list --name "Reader" --query '[0].name' -o tsv)
+  az rest --method PUT \\
+    --url "https://management.azure.com$SCOPE_SB/providers/Microsoft.Authorization/roleEligibilityScheduleRequests/\$(uuidgen)?api-version=2020-10-01" \\
+    --body "{\"properties\":{\"principalId\":\"$admin_oid\",\"roleDefinitionId\":\"/subscriptions/$SUB/providers/Microsoft.Authorization/roleDefinitions/\$rid\",\"requestType\":\"AdminAssign\",\"justification\":\"Bastion host Reader for the named Tier-0 admin (lab/bastion, ADR 0036)\",\"scheduleInfo\":{\"expiration\":{\"type\":\"AfterDuration\",\"duration\":\"P90D\"}}}}"
+
+3. On DC01 the admin signs in with a NAMED Tier-0 AD account (t0-adm-01),
+   never the shared contosoadmin. verify: t0-adm-01 is in Protected Users,
+   which refuses NTLM, and the Bastion portal path has used NTLM (hardening
+   README). If Windows refuses it, record the refusal; do not take the
+   account out of Protected Users.
 STEPS
 }
 

@@ -1,0 +1,11 @@
+{
+  "ModuleVersion": "3.0.0",
+  "ConfigVersion": "2026.11.09.1",
+  "GlobalSettings": {
+    "EmergencyAccessAccounts": [],
+    "DataverseEnvironmentUrl": "",
+    "GitHubOrganization": "",
+    "AzureDevOpsOrganization": ""
+  },
+  "TestSettings": []
+}

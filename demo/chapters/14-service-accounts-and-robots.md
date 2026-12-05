@@ -2,7 +2,7 @@
 
 Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
-**The first inventory found 19 non-human identities and 27 findings. Eight had no owner then. Each one has an owner now.**
+**The first inventory found 19 app and managed identities and 27 findings. Eight had no owner then; a re-run found none. User-type service accounts are not in this inventory.**
 
 ![Service accounts and robots](../loops/14-service-accounts-and-robots.webp)
 

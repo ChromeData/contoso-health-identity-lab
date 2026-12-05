@@ -1,5 +1,7 @@
 # Conditional Access Design Principles
 
+On this branch, the Terraform this page names (new modules, roots and flags) arrives with the Terraform pull request on Day 0.
+
 | | |
 |---|---|
 | Scope | Contoso Health (fictional 5,000-user hospital, lab scenario): Entra ID tenant |
@@ -62,15 +64,25 @@ event, not just an IT incident.
 - Numbers are permanent and never reused. A retired policy keeps its number in
   the change log.
 - Number ranges: 001–019 baseline (all users); 020–039 admins and privileged
-  access; 040–059 risk-based; 060–079 clinical and device; 080–099 guests and
-  workload identities. The lab's CA001–CA008 predate these ranges and keep
+  access; 040–059 risk-based; 060–069 clinical; 070–079 device and network ways
+  in; 080–089 guests and partners; 090–099 workload identities, the lab
+  operator and vendors. The lab's CA001–CA008 predate these ranges and keep
   their numbers, including the two risk policies, CA006 and CA007.
 - The lab's policies after the ranges: CA009, CA010 and CA011 (baseline;
   CA011 is the token-protection pilot, Graph-managed by
   `Set-TokenProtectionPolicy.ps1`, in the baseline range because it targets
   all-user session resources), CA020, CA021, CA022 and CA023 (admins; CA023
   is the protected-actions step-up, rendered for
-  `Set-AuthContextPolicies.ps1`), CA060 (clinical). CA022 was numbered CA009 in
+  `Set-AuthContextPolicies.ps1`), CA060 (clinical).
+- Numbers given on 2026-12-05 to code that is built and tested with mocks,
+  not run: CA012 (baseline: the certificate sign-in pilot, backlog D02,
+  `modules/cba-trust`), CA031 (admins: a compliant device for admin roles,
+  chapter 32, `modules/admin-device-gate`), CA070, CA071 and CA072 (network
+  ways in: application proxy, Private Access, the VPN; backlog N03 to N05,
+  `modules/net-access-policies`), CA080 (partner guests, chapter 28,
+  `modules/guest-partner-access`). CA090 is the lab operator
+  (`envs/operator`). The certificate pilot was CA070 on its branch, the same
+  number as the application proxy policy; it moved to CA012 before first use. CA022 was numbered CA009 in
   code before the ranges existed. It had never reached a tenant, so it
   moved once, before first use; from now on a number that has been applied
   never moves.

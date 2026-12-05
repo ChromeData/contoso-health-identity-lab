@@ -261,12 +261,18 @@ note "prod environment: you as required reviewer, main as the only deployment br
 if [ "$YES" = 1 ]; then
   ME_ID="$(gh api user --jq .id)"
   gh api -X PUT "repos/$R/environments/prod" --input - >/dev/null <<EOF
-{"reviewers":[{"type":"User","id":$ME_ID}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
+{"reviewers":[{"type":"User","id":$ME_ID}],"prevent_self_review":true,"can_admins_bypass":false,"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
 EOF
   gh api -X POST "repos/$R/environments/prod/deployment-branch-policies" -f name=main -f type=branch >/dev/null 2>&1 || true
+  # Read back the two settings the apply gate depends on. GitHub's defaults are
+  # the unsafe ones (self-review allowed, admins may bypass), so do not trust the PUT.
+  readback="$(gh api "repos/$R/environments/prod" --jq '"prevent_self_review=" + ([.protection_rules[]? | select(.type=="required_reviewers") | .prevent_self_review][0] | tostring) + " can_admins_bypass=" + (.can_admins_bypass | tostring)')"
+  note "prod environment: $readback"
+  [ "$readback" = "prevent_self_review=true can_admins_bypass=false" ] || { echo "prod environment: expected prevent_self_review=true can_admins_bypass=false; set them in Settings > Environments > prod" >&2; exit 1; }
   note "prod environment configured"
+  note "Next: sign this PC out of your own gh login (gh auth logout), and approve only in the browser (lab/pipelines/docs/3-why-a-public-repo.md, 'The approval rule')"
 else
-  note "(dry) gh api -X PUT repos/$R/environments/prod  (reviewer = you; custom branch policy = main)"
+  note "(dry) gh api -X PUT repos/$R/environments/prod  (reviewer = you; prevent_self_review on; admins cannot bypass; custom branch policy = main)"
 fi
 fi
 

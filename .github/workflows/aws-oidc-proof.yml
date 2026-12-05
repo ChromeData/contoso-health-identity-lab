@@ -1,0 +1,54 @@
+# =============================================================================
+# aws-oidc-proof.yml  -  Contoso Health Identity Platform (lab/), ADR 0045
+# -----------------------------------------------------------------------------
+# Chapter 30: the pipeline signs in to AWS with OpenID Connect, no access key.
+# Manual start only. Run it from `main`: the read-only role
+# (lab/terraform/aws github-oidc.tf, trust = this repo's main branch) is
+# assumed, a read works, a write is denied. Run it from any other branch: AWS
+# refuses the role, and the job reports that as the designed result. Both runs
+# also show AWS refusing a token minted for another audience.
+# AWS_ROLE_ARN is a repository VARIABLE (an ARN is not a secret).
+# =============================================================================
+
+name: aws-oidc-proof
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-oidc-proof
+  cancel-in-progress: false
+
+jobs:
+  proof:
+    name: GitHub OIDC -> AWS (expect ${{ github.ref == 'refs/heads/main' && 'allow' || 'deny' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sign in to AWS with the workflow's OIDC token (no stored key)
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_READONLY_ROLE_ARN }}
+          AWS_REGION: us-east-1
+          EXPECT: ${{ github.ref == 'refs/heads/main' && 'allow' || 'deny' }}
+          SUMMARY_PATH: aws-oidc-proof.json
+        run: bash lab/oidc/aws/aws-oidc-proof.sh
+
+      - name: Keep the summary (no token, no credential inside)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aws-oidc-proof-${{ github.run_id }}
+          path: aws-oidc-proof.json
+          if-no-files-found: warn
+          retention-days: 30

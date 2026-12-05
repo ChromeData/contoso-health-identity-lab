@@ -14,7 +14,7 @@ Identity lifecycle · [Contoso Health Identity Lab](../../README.md)
 |---|---|
 | **Code** | [The ServiceNow build](../../lab/servicenow/README.md) · [The apply script](../../lab/servicenow/apply.py) |
 | **Test** | [ServiceNow tests](../../lab/servicenow/tests) |
-| **Evidence** | [The read-back of the live run](../../lab/evidence/servicenow/20261107T182703Z) · [Capture log, row E92](../../lab/evidence/capture-log.csv) |
+| **Evidence** | [The read-back of the live run](../../lab/evidence/servicenow/20261107T182703Z) · [Capture log, rows E92, E171, E182](../../lab/evidence/capture-log.csv) |
 | **Decision** | [ADR 0008: Entra ID Governance for access](../../lab/docs/adr/0008-iga-entra-id-governance-midpoint-vs-sailpoint-saviynt.md) |
 
 ---

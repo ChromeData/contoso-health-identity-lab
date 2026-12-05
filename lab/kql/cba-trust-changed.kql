@@ -1,0 +1,51 @@
+// =============================================================================
+// Detection: the certificate trust for sign-in was changed
+// Lab:       Contoso Health Identity Platform - backlog D02 (ADR 0071)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   With certificate-based authentication on, any CA in the Entra trust store
+//   can mint a certificate that signs in as a user its username binding
+//   matches. Learn ("Set up Microsoft Entra CBA", considerations): "If a
+//   breach occurs, the attacker can create and sign client certificates and
+//   compromise any user in the tenant". So adding a CA, changing its CRL URL
+//   (or clearing it, which turns revocation off), or weakening the X.509
+//   method (bindings, single-factor default, targets) is a Tier-0 change.
+//     TrustStore   a PKI container or CA added, changed or deleted
+//     MethodPolicy the authentication methods policy changed and the change
+//                  names the X.509 certificate method
+//
+// SEVERITY: High for every row (rare, Tier-0 equivalent). The D02 build
+//   itself alerts; close those rows with the build ticket.
+//
+// TABLE / SOURCE
+//   AuditLogs. Learn says every create, update and delete on a PKI or CA in
+//   the trust store "appear[s] in the Microsoft Entra audit logs", but no
+//   page lists the activity names.
+//   verify: the activity names on the D02 build (step 6 makes the first
+//   ones). Until then the rule matches on words in the activity name and on
+//   "X509Certificate" in the method-policy change; tighten it to the exact
+//   names after that run.
+//
+// LICENSE: AuditLogs export to Log Analytics; no premium licence needed.
+//
+// MITRE ATT&CK: T1556.007 Modify Authentication Process: Hybrid Identity
+//               (the closest technique: a trusted CA is an authentication
+//               path); T1606 Forge Web Credentials
+// =============================================================================
+
+let LookBack = 1h;
+// Word fragments, so "authority" and "authorities" both match.
+let TrustWords = @"(?i)certificate ?authorit|certificate ?based ?auth|public ?key ?infrastructure";
+AuditLogs
+| where TimeGenerated > ago(LookBack)
+| where Result =~ "success"
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| extend ActorIp = coalesce(tostring(InitiatedBy.user.ipAddress), tostring(InitiatedBy.app.ipAddress))
+| extend Changes = tostring(TargetResources)
+| extend IsTrustStore = OperationName matches regex TrustWords
+| extend IsMethodPolicy = OperationName contains "Authentication Methods Policy" and Changes contains "X509Certificate"
+| where IsTrustStore or IsMethodPolicy
+| extend Kind = iff(IsTrustStore, "TrustStore", "MethodPolicy")
+| extend Target = tostring(TargetResources[0].displayName)
+| project TimeGenerated, Severity = "High", Kind, Actor, ActorIp, OperationName, Target, Changes, CorrelationId
+| sort by TimeGenerated desc

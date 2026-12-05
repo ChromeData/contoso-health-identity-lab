@@ -42,9 +42,12 @@ const OUT = path.resolve(opt('--out', 'epm-session'));
 const PORT = Number(opt('--port', '8765'));
 fs.mkdirSync(OUT, { recursive: true });
 
-const SUB = 'de0b2a93-1c62-47b3-aaaf-1bdd1939a274';
+// The first tenant's ids are the defaults; a rebuilt lab sets LAB_SUBSCRIPTION_ID
+// and LAB_TENANT_DOMAIN (lab/setup/handback.env, as lab/bastion/capture.sh reads them).
+const SUB = process.env.LAB_SUBSCRIPTION_ID || 'de0b2a93-1c62-47b3-aaaf-1bdd1939a274';
+const TENANT_DOMAIN = process.env.LAB_TENANT_DOMAIN || 'contosohealthlab.onmicrosoft.com';
 const VM_ID = `/subscriptions/${SUB}/resourceGroups/rg-identity-lab/providers/Microsoft.Compute/virtualMachines/vm-win11-01`;
-const portal = (id, blade = '') => `https://portal.azure.com/#@contosohealthlab.onmicrosoft.com/resource${id}${blade}`;
+const portal = (id, blade = '') => `https://portal.azure.com/#@${TENANT_DOMAIN}/resource${id}${blade}`;
 const WIN_USER = 'epm-standard'; // Bastion sends 'HOST\\user' as one user name (4625 0xc0000064)
 const SECRET = { service: 'contoso-lab-epm-standard', account: 'epm-standard' };
 

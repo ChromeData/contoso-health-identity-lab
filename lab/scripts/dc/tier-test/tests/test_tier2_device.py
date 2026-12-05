@@ -172,3 +172,15 @@ class ArmTimeout(unittest.TestCase):
 
         with mock.patch.object(self.mod.urllib.request, "urlopen", refused), self.assertRaises(SystemExit):
             self.mod.arm("GET", "/x")
+
+class LabSubscription(unittest.TestCase):
+    """The subscription guard reads LAB_SUBSCRIPTION_ID, as lab/bastion/capture.sh does."""
+
+    def test_the_first_tenant_is_the_default(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("LAB_SUBSCRIPTION_ID", None)
+            self.assertEqual(load().LAB_SUB, "de0b2a93-1c62-47b3-aaaf-1bdd1939a274")
+
+    def test_a_rebuilt_lab_sets_its_own(self):
+        with mock.patch.dict(os.environ, {"LAB_SUBSCRIPTION_ID": "11111111-2222-3333-4444-555555555555"}):
+            self.assertEqual(load().LAB_SUB, "11111111-2222-3333-4444-555555555555")

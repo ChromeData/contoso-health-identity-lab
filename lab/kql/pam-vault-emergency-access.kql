@@ -1,0 +1,71 @@
+// =============================================================================
+// Detection: the PAM vault's emergency switch was turned on
+//            (Delinea Secret Server "Unlimited Vault Access", ADR 0050)
+// Lab:       Contoso Health Identity Platform (lab/ - chapter 31)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   Every time someone turns on the vault's emergency mode. In that mode an
+//   administrator with the "Administer Configuration Unlimited Admin"
+//   permission sees every secret, past every folder permission and approval
+//   (Delinea docs, "Unlimited Vault Access", formerly Unlimited
+//   Administration Mode). It is the vault's break-glass path, so EVERY use
+//   alerts, like the Entra break-glass rule (break-glass-signin.kql).
+//   One row per switch-on, with:
+//     Open          true = no switch-off in the window yet (the mode is on)
+//     MinutesOpen   minutes until the switch-off (or until now)
+//     TicketMissing true = the reason text names no KAN-/CHG ticket
+//
+// TABLE / SOURCE
+//   VaultCheckout_CL (custom table, modules/monitoring telemetry.tf), fed by
+//   lab/pam/secret-server/ss_audit_feed.py with Operation =
+//   emergency-access-on / emergency-access-off. The same table carries the
+//   vault check-outs that tier0-logon-without-checkout.kql reads.
+//   NOT CONFIRMED: the audit action names behind those two Operations
+//   (feed-config.json "confirmed": false). Until a real export confirms
+//   them, this rule can be silent because the feed drops the rows. The
+//   harness cases prove the query, not the feed.
+//
+// LICENCE
+//   No Entra licence. Log Analytics ingestion per GB (a few rows a day).
+//
+// MITRE ATT&CK
+//   T1078 Valid Accounts; T1555 Credentials from Password Stores.
+//
+// FALSE-POSITIVE NOTES
+//   - A planned drill (runbook 31, step 15) alerts too. That is the point:
+//     close the incident with the drill ticket, never mute the rule.
+//
+// SUGGESTED RULE
+//   Frequency 15m - lookback 2h - one alert per row - High.
+//   Deployed by modules/identity-additions-detections with
+//   enable_pam_vault_emergency_rule, after the feed has sent its first rows
+//   (Sentinel refuses a rule on a table or column with no data yet).
+//   Entities: Account = Actor, IP = RemoteAddress.
+// =============================================================================
+
+let Window = 2h;
+let Events = VaultCheckout_CL
+    | where TimeGenerated > ago(Window)
+    | where Operation in ("emergency-access-on", "emergency-access-off");
+let Ons = Events
+    | where Operation == "emergency-access-on"
+    | project OnTime = TimeGenerated, Actor = VaultActor, Ticket, RemoteAddress, RequestId, Library;
+let Offs = Events
+    | where Operation == "emergency-access-off"
+    | project OffTime = TimeGenerated, Library;
+Ons
+| join kind=leftouter Offs on Library
+| summarize OffTime = minif(OffTime, OffTime >= OnTime)
+            by OnTime, Actor, Ticket, RemoteAddress, RequestId
+| extend Open = isnull(OffTime)
+| extend MinutesOpen = toint((iff(Open, now(), OffTime) - OnTime) / 1m)
+| extend TicketMissing = isempty(Ticket)
+| extend Severity = "High"
+| extend Verdict = case(
+    Open and TicketMissing, "Vault emergency mode is ON, with no ticket: confirm with the actor now",
+    Open,                   "Vault emergency mode is ON: confirm it is the ticketed emergency, then switch it off",
+    TicketMissing,          "Vault emergency mode was used with no ticket: review every secret it opened",
+    "Vault emergency mode was used under a ticket: review every secret it opened")
+| project TimeGenerated = OnTime, Severity, Verdict, Actor, Ticket, TicketMissing, Open, MinutesOpen,
+          RemoteAddress, RequestId
+| sort by TimeGenerated desc

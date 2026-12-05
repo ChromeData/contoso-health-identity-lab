@@ -1,0 +1,18 @@
+{
+  "_about": [
+    "The walk-down's money plan as a cumulative line (demo/walkdown/RUN-PLAN-additions.md, 'Money sum'), worst case: two Bastion hours.",
+    "Day 0 = the first billable day. Points between rows are joined by straight lines.",
+    "Azure retail prices eastus2 read 2026-12-05 (Retail Prices API); AWS from RUN-PLAN."
+  ],
+  "guard_usd": 30,
+  "azure_budget_usd": 29,
+  "azure_alert_percents": [34, 68, 89],
+  "money_rule": {"until_day": 13, "margin_usd": 5, "say": "Money rule (RUN-PLAN): more than $5 above the plan line. Merge enable_dc = false today, and skip the live Session Manager part of 12."},
+  "cumulative_plan": [
+    {"day": 0, "usd": 0.00},
+    {"day": 2, "usd": 0.70},
+    {"day": 11, "usd": 23.64},
+    {"day": 13, "usd": 24.51},
+    {"day": 27, "usd": 29.55}
+  ]
+}

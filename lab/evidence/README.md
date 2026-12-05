@@ -199,9 +199,12 @@ identity engineer:
 > files for 2190 days. [Open the evidence store in the Azure portal]
 
 "N days" is what the store itself reported for the files just uploaded
-(the earliest retention expiry), never a configured number; while the
-policy is still Unlocked the summary says an administrator could shorten
-it. Every stored file is downloaded again and its SHA-256 compared: a
+(the earliest retention expiry), never a configured number. The lab's
+policy stays Unlocked, so the lab's summary reads instead: "Stored in the
+write-once evidence store: the evidence writers cannot change or delete
+these files for N days", and adds that an administrator could shorten the
+lock. The "locked" wording above is what a Locked store prints. (Capture
+row E56 says "locked store" for an Unlocked one; the row stays as written.) Every stored file is downloaded again and its SHA-256 compared: a
 read-back that does not finish (time-out, expired sign-in) fails the run
 as "could not be checked", never "filed". Technical details (store,
 folder, every SHA-256, read-back result,
@@ -278,7 +281,10 @@ principals on the role rows: a 403 shows as a failed record in the manifest.
 
 - Sentinel evidence for the detections: a rule deployed to a workspace,
   scheduled, and firing an incident on real tenant data. The Kusto record
-  above stops at the engine.
+  above stops at the engine. (2026-12-05: this has since run. Real rules
+  fired on real tenant events, E40b and E113, and the 2026-11-07 read in
+  `lab/kql/README.md` counts 11 rules that fired. Those incidents are not
+  stored here as records.)
 - Drill rows (`drills/`) and a Zero Trust Assessment "after" (the
   assessment needs an interactive admin sign-in; see
   [`../docs/evidence-capture-plan.md`](../docs/evidence-capture-plan.md) E55).

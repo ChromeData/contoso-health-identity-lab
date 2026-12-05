@@ -1,0 +1,419 @@
+{
+  "rule": "entra-hard-delete",
+  "about": "Backlog D08 (ADR 0077). Hard deletes (the 30-day restore window removed) and bulk deletes by one actor in 15 minutes. The CA policy delete activity name is a verify item.",
+  "defaults": {
+    "AuditLogs": {
+      "Category": "Core Directory",
+      "Result": "success",
+      "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "InitiatedBy": {
+        "user": {
+          "id": "11111111-1111-1111-1111-111111111111",
+          "displayName": null,
+          "userPrincipalName": "mallory.admin@contosohealthlab.onmicrosoft.com",
+          "ipAddress": "203.0.113.10",
+          "roles": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "hard-delete-user",
+      "kind": "positive",
+      "label": "A soft-deleted user is purged: no restore is possible after this",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Hard delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-928222365554",
+                "displayName": "drill-user-01",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "HardDelete",
+          "Severity": "High",
+          "Actor": "mallory.admin@contosohealthlab.onmicrosoft.com",
+          "DeleteCount": 1
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "hard-delete-application",
+      "kind": "positive",
+      "label": "An app registration is purged",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Hard delete application",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-463319284900",
+                "displayName": "drill-app",
+                "type": "Application",
+                "modifiedProperties": []
+              }
+            ],
+            "Category": "ApplicationManagement"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "HardDelete",
+          "Severity": "High"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "bulk-user-delete",
+      "kind": "positive",
+      "label": "Ten users deleted by one actor in one window: Medium",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-721532500574",
+                "displayName": "drill-user-00",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-928222365554",
+                "displayName": "drill-user-01",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-683021590795",
+                "displayName": "drill-user-02",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-515054408912",
+                "displayName": "drill-user-03",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-192814482880",
+                "displayName": "drill-user-04",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-361766597339",
+                "displayName": "drill-user-05",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-942166584457",
+                "displayName": "drill-user-06",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-027605294353",
+                "displayName": "drill-user-07",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-717777986825",
+                "displayName": "drill-user-08",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-326973751222",
+                "displayName": "drill-user-09",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "BulkDelete",
+          "Severity": "Medium",
+          "DeleteCount": 10,
+          "IncludesCaPolicy": false
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "bulk-with-ca-policy",
+      "kind": "positive",
+      "label": "A bulk delete that includes a Conditional Access policy: High",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-022559907472",
+                "displayName": "temp-00",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-595380440119",
+                "displayName": "temp-01",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-724626997634",
+                "displayName": "temp-02",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-806303597663",
+                "displayName": "temp-03",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-330526656031",
+                "displayName": "temp-04",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-099903367453",
+                "displayName": "temp-05",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-225000596123",
+                "displayName": "temp-06",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-854832540165",
+                "displayName": "temp-07",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-963782707693",
+                "displayName": "temp-08",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete conditional access policy",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-609050360978",
+                "displayName": "CA001 - Require MFA for all users",
+                "type": "Policy",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "BulkDelete",
+          "Severity": "High",
+          "DeleteCount": 10,
+          "IncludesCaPolicy": true
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "three-soft-deletes",
+      "kind": "negative",
+      "label": "Three ordinary soft deletes: below the bulk threshold, restorable for 30 days",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-997092917634",
+                "displayName": "u1",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-743457357635",
+                "displayName": "u2",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "OperationName": "Delete group",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-138545825616",
+                "displayName": "g1",
+                "type": "Group",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-hard-delete",
+      "kind": "negative",
+      "label": "A refused purge deleted nothing",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Hard delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-928222365554",
+                "displayName": "drill-user-01",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ],
+            "Result": "failure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outside-lookback",
+      "kind": "negative",
+      "label": "A purge two hours ago is outside the 1 h look-back",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Hard delete user",
+            "TargetResources": [
+              {
+                "id": "aaaaaaaa-0000-0000-0000-928222365554",
+                "displayName": "drill-user-01",
+                "type": "User",
+                "modifiedProperties": []
+              }
+            ],
+            "TimeGenerated": "ago:2h"
+          }
+        ]
+      }
+    }
+  ]
+}

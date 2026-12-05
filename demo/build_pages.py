@@ -9,11 +9,14 @@ import glob
 import os
 
 from chapter_links import LINKS
-from chapters import CHAPTERS, GROUPS, RECORDED
+from chapters import CHAPTERS, GROUPS, NOTES, PREPARED, RECORDED
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 TRIAL_END = "2026-11-26"
+# Said of Terraform files that are not on a branch yet: the docs pull request goes first, and the
+# Terraform pull request merges on Day 0 of the walk-down, once the new tenant exists.
+DAY0 = "arrives with the Terraform pull request on Day 0"
 
 
 def has(rel):
@@ -36,23 +39,46 @@ def readme():
         f"Microsoft Entra tenant from 2026-10-26 to {TRIAL_END}, when the trials ended. All of it is code, and",
         "the code, the tests and the evidence are here. The clips follow one new employee, Sam Rivera, from",
         "hire to departure. **In the first measured leaver run, for nurse Dana Okafor, Active Directory",
-        "disabled the account in 7 seconds and Entra in less than 3 minutes.**", "",
-        f"The {len(CHAPTERS)} chapters show the lab in operation. Each chapter has its own page: a short clip, and links",
-        "to the code, the test, the evidence and the decision behind it.",
+        "disabled the account 7 seconds after the HR send and Entra in less than 3 minutes.** That run sent a",
+        "hand-edited HR file. With a real HR system (OrangeHRM), AD took 39 seconds from HR's click and Entra",
+        "10 minutes (capture log E52, E176).", "",
+        # The disclosure in the owner's wording (lab/docs/platform-details.md, "How this lab was built").
+        "I built it with an AI coding assistant (Claude Code). The assistant wrote most of the code and the",
+        "documents, at my direction. I set the goals, made each design decision and approved the result. I did not",
+        "review every line. [How this lab was built](lab/docs/platform-details.md#how-this-lab-was-built).", "",
+        f"**Today nothing runs.** The trials and the Azure subscription stopped on {TRIAL_END}. Each result has a date",
+        "in the [capture log](lab/evidence/capture-log.csv). I plan to build the lab again on camera:",
+        "[the walk-down](demo/walkdown/README.md).", "",
+        f"The {len(CHAPTERS)} chapters of the core run each have a page, with links to the code, the test, the evidence",
+        f"and the decision behind it. Chapters 1 to {min(PREPARED) - 1} show the first run, each with a short clip.",
+        f"**Chapters {min(PREPARED)} to {max(PREPARED)} are prepared, not run:** built and tested with mocks for the second run.",
         "", "| Part | Chapter | Summary |", "|---|---|---|",
     ]
     for c in CHAPTERS:
         o.append(f"| {c['group']} | [{c['n']}. {c['title']}](demo/chapters/{c['loop']}.md) | {c['summary']} |")
+    o += ["", "Chapters 24 to 35 were added after the others. Each one sits in its part, and the old numbers did not "
+          "change, so old links still work.",
+          "", f"Optional, not in the core run: [the backlog](demo/walkdown/backlog/README.md), "
+          f"{count('demo/walkdown/backlog/[NDC]0*.md')} chapters on networking, identity depth and cloud platforms. "
+          "Prepared, not run."]
     o += ["", f"Design decisions and risks: [{count('lab/docs/adr/0*.md')} decision records](lab/docs/adr/README.md) · "
           "[threat model](lab/docs/threat-model.md) · [risk register](lab/docs/risk-register.md) · "
           "[field notes](lab/docs/field-notes.md)",
+          "", "Requirements and design: [BRD](lab/docs/brd.md) · [HLD](lab/docs/hld.md) · "
+          "[Systems connected to Entra ID](lab/docs/integrations.md)",
+          "", "Protocols: SAML 2.0 (AWS, ServiceNow) · OpenID Connect (Okta, Clinic Lab Results) · "
+          "SCIM 2.0 (AWS, and the HR feed to Entra) · prepared, not run: OAuth 2.0 client credentials (29), "
+          "OpenID Connect (Grafana, GitHub to AWS; 30), SAML 2.0 (Delinea; 31)",
           "", "## Browse the code", "",
           "| Where | What you find |", "|---|---|",
           f"| [Terraform modules](lab/terraform/README.md#modules) | {count('lab/terraform/modules/*/README.md')} modules. Each has a README with a usage example and lists of its inputs and outputs. |",
+          ("| [Terraform sources](lab/terraform/docs/sources.md) | Where the Terraform code comes from. |"
+           if has("lab/terraform/docs/sources.md") else
+           f"| Terraform sources | Where the Terraform code comes from. The page {DAY0}. |"),
           f"| [Terraform examples](lab/terraform/examples/README.md) | {count('lab/terraform/examples/*/main.tf')} small examples. Each one runs with no sign-in. |",
           f"| [Tests](lab/terraform/docs/tests.md) | {count('lab/terraform/**/*.tftest.hcl')} Terraform test files with mocked providers, and {count('lab/scripts/powershell/tests/*.Tests.ps1')} PowerShell test files. |",
           "| [Pipeline](lab/pipelines/README.md) | A plan on each pull request, a human approval, then an apply with no stored secret. |",
-          f"| [Detections](lab/kql/README.md) | {count('lab/kql/*.kql')} alarm rules, one file each. |",
+          f"| [Detections](lab/kql/README.md) | {count('lab/kql/*.kql')} alarm rules, one file each. Fewer ran in Sentinel: its README has the counts. |",
           f"| [Decisions](lab/docs/adr/README.md) | {count('lab/docs/adr/0*.md')} decision records. |",
           "| [All folders](lab/README.md) | One line for each folder of the lab. |",
           "| [Changelog](CHANGELOG.md) | What changed, by version. |",
@@ -77,10 +103,12 @@ def where(c):
     for key, name in KINDS:
         items = links.get(key) or []
         for label, path in items:
-            if not has(path):
+            if not has(path) and not path.startswith("lab/terraform/"):
                 raise SystemExit(f"demo/chapter_links.py: {c['clip']} {key}: {path} does not exist")
-        if items:
-            o.append(f"| **{name}** | " + " · ".join(f"[{label}](../../{path})" for label, path in items) + " |")
+        # A Terraform path that is not on this branch yet is named, not linked (see DAY0).
+        cells = [f"[{label}](../../{path})" if has(path) else f"{label} ({DAY0})" for label, path in items]
+        if cells:
+            o.append(f"| **{name}** | " + " · ".join(cells) + " |")
     return o
 
 
@@ -92,11 +120,16 @@ def chapters():
     for k, c in enumerate(CHAPTERS):
         o = [f"# {c['n']}. {c['title']}", "", f"{c['group']} · [Contoso Health Identity Lab](../../README.md)", "",
              f"**{c['line']}**", ""]
+        if c["n"] in NOTES:
+            o += [f"- {line}" for line in NOTES[c["n"]]] + [""]
         loop, clip = f"demo/loops/{c['loop']}.webp", f"demo/videos/{c['clip']}.mp4"
         if has(loop):
             o += [f"![{c['title']}](../loops/{c['loop']}.webp)"]
             if has(clip) and c["length"]:
                 o += ["", f"[Full clip, {c['length']}](../videos/{c['clip']}.mp4)"]
+        elif c["n"] in PREPARED:
+            o += ["**Prepared, not run.** Built and tested with mocks for the second run. Nothing here ran in a tenant "
+                  "yet, so there is no clip and no evidence. The runbook says how it will run."]
         else:
             o += ["The clip for this chapter comes later."]
         o += where(c)
@@ -131,6 +164,8 @@ def plan():
             status = f"Recorded {RECORDED[c['clip']]['date']}"
         elif has(f"demo/videos/{c['clip']}.mp4"):
             status = "Record again"
+        elif c["n"] in PREPARED:
+            status = "Prepared, not run (walk-down runbook)"
         elif c["clip"] in ("N03-one-account-two-directories", "N05-the-master-key"):
             status = "Not recorded (live sign-in)"
         else:

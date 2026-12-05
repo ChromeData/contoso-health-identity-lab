@@ -9,8 +9,9 @@
 
 ## Context
 
-The lab exists to show IAM skills on platforms that employers know. The
-owner does not count OrangeHRM for that, although it is a real HR system.
+A hospital's HR system is an enterprise HR product that also runs its HR
+cases. OrangeHRM is a real HR system, but it is not one a 5,000-user
+hospital would run beside ServiceNow.
 The owner also does not accept a platform that needs a vendor to approve
 an account first.
 
@@ -162,8 +163,8 @@ Evidence: [`lab/evidence/servicenow-hr/20261203T042036Z/`](../../evidence/servic
 ## Consequences
 
 **Positive**
-- The HR system is one that IAM employers know, with no approval wait and
-  no cost.
+- The HR system is an enterprise product that hospitals run, with no
+  approval wait and no cost.
 - Least data is enforced by ServiceNow (view, ACLs, confinement), and a
   live test proves both sides.
 - The Entra side, the outbox and HR-SYNC do not change.
@@ -180,6 +181,8 @@ Evidence: [`lab/evidence/servicenow-hr/20261203T042036Z/`](../../evidence/servic
 | A password, not a certificate or OAuth client | Credential Manager only; one role; reads one view; Machine identity cannot sign in to the UI |
 | Every user with a role also inherits `snc_required_script_writer_permission` (the platform adds it) | Its own description: it "does not grant write access" on its own. The live test shows no write |
 | The clips still show OrangeHRM | They are recorded again when the owner runs the lab (`demo/` is not changed by this ADR) |
+| (Added 2026-12-05) The connector writes the outbox as the lab bot (a GitHub App), the same identity that pushes, opens and merges every Terraform PR (`lab/pipelines/docs/3-why-a-public-repo.md`). The host that polls HR therefore holds the most powerful automation key in the repo, and the ServiceNow reader's password | The owner's approval still gates every apply, and the `hr-feed` ruleset limits who may push there. Open: a separate GitHub App for the connector, with write to `hr-feed` only and no PR or merge rights (owner decision). "No stored secret" is true for the HR-SYNC send to Entra only |
+| (Added 2026-12-05) The same instance (`dev467702`) is the HR system of record and an app that Entra provisions into (ServiceNow SSO, SCIM, the service desk and fulfilment). Entra provisioning matches on `user_name`, which `setup.mjs` sets to the same value for the roster and the pre-hires; a leaver's SCIM `active=false` deactivates that same `sys_user` record, which HR also uses | Not tested with Entra provisioning on this instance (the first run used a separate instance, `dev459905`, E170). ServiceNow admins and the fulfilment integration sit in the HR system of record. Production keeps HR and the service desk on separate instances |
 
 ## Revisit trigger
 

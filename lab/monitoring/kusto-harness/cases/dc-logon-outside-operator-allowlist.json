@@ -41,11 +41,11 @@
     {
       "id": "rdp-from-inside-vnet",
       "kind": "positive",
-      "label": "RDP from a private address: no jump host exists, so lateral movement",
+      "label": "RDP from a private address outside AzureBastionSubnet: lateral movement",
       "tables": {"SecurityEvent": [{"IpAddress": "10.0.1.50"}]},
       "watchlists": {"operator_ips": [{"SearchKey": "198.51.100.7/32", "IpRange": "198.51.100.7/32", "Owner": "pam-operators", "ExpiresOn": "2099-12-31"}]},
       "expect": [{"IsPrivate": true, "Severity": "High",
-                  "Verdict": "Logon on DC01 from inside the VNet - no jump host exists, treat as lateral movement"}]
+                  "Verdict": "Logon on DC01 from inside the VNet, not from Bastion - treat as lateral movement"}]
     },
     {
       "id": "ipv4-mapped-ipv6-source",
@@ -85,6 +85,13 @@
       "shimVariant": {"_GetWatchlist": "absent"},
       "tables": {"SecurityEvent": [{"IpAddress": "198.51.100.7"}]},
       "expect": [{"SourceIp": "198.51.100.7", "AllowlistLoaded": false}]
+    },
+    {
+      "id": "bastion-rdp-session",
+      "kind": "negative",
+      "label": "RDP from AzureBastionSubnet (10.42.250.0/26): the one admin path, chapters 10 and 31 (amendment 2026-12-05)",
+      "tables": {"SecurityEvent": [{"IpAddress": "10.42.250.5"}]},
+      "watchlists": {"operator_ips": [{"SearchKey": "198.51.100.7/32", "IpRange": "198.51.100.7/32", "Owner": "pam-operators", "ExpiresOn": "2099-12-31"}]}
     },
     {
       "id": "allowlisted-operator-rdp",

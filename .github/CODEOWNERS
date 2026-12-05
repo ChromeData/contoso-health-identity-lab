@@ -1,9 +1,11 @@
 # Code owners (karen-review round 2, R1).
 # Every path has one code owner: the human owner. With the main-protection
-# ruleset set to "1 approval" + "Require review from Code Owners" +
-# "Require approval of the most recent reviewable push", a pull request can
-# merge only after ChromeData approves its latest commit in the browser.
+# ruleset set to "1 approval" + "Require review from Code Owners" + "Dismiss
+# stale approvals on push", a pull request can merge only after ChromeData
+# approves its latest commit in the browser. ("Require approval of the most
+# recent reviewable push" is off in the 2026-12-05 export.)
 # The bot (contoso-health-lab-bot[bot]) authors and merges, and can never
 # satisfy this: it is not a code owner, and nobody approves their own PR.
-# Setup and the exact clicks: lab/pipelines/README.md, section F.
+# The full rule and its limits: lab/pipelines/docs/3-why-a-public-repo.md,
+# "The approval rule". The exact clicks: lab/pipelines/docs/5-setup-checklist.md, section F.
 *       @ChromeData

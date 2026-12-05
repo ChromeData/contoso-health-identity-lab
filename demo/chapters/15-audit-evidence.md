@@ -2,7 +2,7 @@
 
 Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
-**One click files seven evidence records in a write-once store. Each record has a SHA-256 hash.**
+**One click files seven evidence records in a store that the writers cannot change or delete. Each record has a SHA-256 hash. In the lab the store's policy stays Unlocked.**
 
 ![Audit evidence](../loops/15-audit-evidence.webp)
 
@@ -18,4 +18,4 @@ Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 14. Service accounts and robots](14-service-accounts-and-robots.md) · [All chapters](../../README.md) · [16. Detection in Sentinel →](16-detection-in-sentinel.md)
+[← 14. Service accounts and robots](14-service-accounts-and-robots.md) · [All chapters](../../README.md) · [28. Guest and partner access →](28-guest-and-partner-access.md)

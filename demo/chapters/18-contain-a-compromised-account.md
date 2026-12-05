@@ -2,7 +2,7 @@
 
 Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
-**A Sentinel incident asks a named approver in Teams. After the approval, a playbook revokes the sessions and disables the account.**
+**A Sentinel incident asks a named approver in Teams. After the approval, a playbook revokes the sessions and disables a cloud-only account. An account from Active Directory gets a flag for a person.**
 
 ![Contain a compromised account](../loops/18-contain-a-compromised-account.webp)
 

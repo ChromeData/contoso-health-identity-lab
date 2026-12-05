@@ -72,6 +72,18 @@ jobs:
           tar -xzf "${RUNNER_TEMP}/${f}" -C "${RUNNER_TEMP}/tfdocs" terraform-docs
           PATH="${RUNNER_TEMP}/tfdocs:${PATH}" bash lab/terraform/tools/module-docs.sh --check
 
+      # lab/terraform/docs/sources.md lists every provider and every resource
+      # type with its registry docs link (lab/terraform/tools/tf_sources.py).
+      # This step fails when the lists are old. Offline: the live registry
+      # check (--verify) is for a person, not for CI.
+      - name: Terraform sources page is current (tf_sources.py --check)
+        run: |
+          set -euo pipefail
+          # The page and its tool come with the Terraform pull request (Day 0 of the walk-down).
+          if [ ! -f lab/terraform/tools/tf_sources.py ]; then echo 'tf_sources.py is not on this branch'; exit 0; fi
+          python3 -I lab/terraform/tools/tf_sources.py --check
+          python3 -I -m unittest discover -s lab/terraform/tools/tests -v
+
       - name: Key Vault secret in Terraform state, static checks (lab/secrets/state-leak)
         # The measurement itself (run.sh) creates a throwaway vault in the lab
         # subscription, so it runs as the lab operator on the Mac, not here:
@@ -97,6 +109,9 @@ jobs:
           set -uo pipefail
           fail=0
           dirs="lab/terraform/envs/dev lab/terraform/envs/bootstrap lab/terraform/envs/operator lab/terraform/aws lab/terraform/okta lab/terraform/k8s/platform lab/terraform/k8s/identity lab/terraform/k8s/keyvault-trust"
+          # Roots a person applies by hand, each with its own lock file: chapter 32 (intune),
+          # backlog D01 (external-id) and C03 (gcp). Absent on a branch without them.
+          for r in lab/terraform/intune lab/terraform/external-id lab/terraform/gcp; do [ -d "$r" ] && dirs="$dirs $r"; done
           for m in lab/terraform/modules/*/; do dirs="$dirs ${m%/}"; done
           for e in lab/terraform/examples/*/; do dirs="$dirs ${e%/}"; done   # each example: validate + its mocked test
           for d in $dirs; do
@@ -193,8 +208,8 @@ jobs:
               Install-Pinned $m 2.41.2
           }
 
-      - name: PyYAML (ScubaGear config YAML check)
-        run: sudo apt-get install -y --no-install-recommends python3-yaml
+      - name: PyYAML (ScubaGear config YAML check) and pytest (the network tests of backlog N)
+        run: sudo apt-get install -y --no-install-recommends python3-yaml python3-pytest
 
       - name: Fetch CISA ScubaGear v1.8.0 sample (SHA-256 pinned)
         shell: pwsh
@@ -209,7 +224,11 @@ jobs:
         run: |
           Import-Module Pester -RequiredVersion 5.7.1
           $c = New-PesterConfiguration
-          $c.Run.Path = @('./lab/scripts/monitoring/tests/Itdr.Tests.ps1', './lab/pam/test/Get-AccountDependencies.Tests.ps1', './lab/adfs/tests/ConnectHealth.Tests.ps1', './lab/adfs/tests/QuietGate.Tests.ps1')
+          $paths = @('./lab/scripts/monitoring/tests/Itdr.Tests.ps1', './lab/pam/test/Get-AccountDependencies.Tests.ps1', './lab/adfs/tests/ConnectHealth.Tests.ps1', './lab/adfs/tests/QuietGate.Tests.ps1')
+          # Chapters 25 to 30: the four new alarm rules on KqlLite. Chapter 35: the tenant tests
+          # against fixtures (no tenant). Backlog N01 to N08: the network scripts.
+          $more = @('./lab/scripts/monitoring/tests/IdentityAdditions.Tests.ps1', './lab/tenant-tests/tests/TenantTests.Offline.Tests.ps1', './lab/scripts/network/tests/Network.Tests.ps1')
+          $c.Run.Path = [string[]](@($paths) + @($more | Where-Object { Test-Path $_ }))
           $c.Run.Exit = $true
           $c.Output.Verbosity = 'Normal'
           Invoke-Pester -Configuration $c
@@ -294,6 +313,39 @@ jobs:
           # existing VM, saves its password only after Azure accepts the VM
           # (mocked ARM and Keychain; no az).
           python3 -I -m unittest discover -s lab/scripts/dc/tier-test/tests -p 'test_*.py' -v
+          # Chapters 25 to 35 and the backlog (all offline, stdlib or fakes; each line runs only
+          # when its folder is on the branch).
+          t() { [ -e "$1" ] || { echo "skip: $1 is not on this branch"; return 0; }; shift; "$@"; }
+          # 25 agent runtime, 27 help-desk recovery check, 29 the API and its caller.
+          t lab/agents node --test lab/agents/access-review-assistant/tests/agent.test.mjs lab/servicenow/helpdesk-recovery/tests/recovery.test.mjs lab/apps/lab-results-api/tests/api.test.mjs
+          # 30 the AWS half of OpenID Connect (fake aws CLI).
+          t lab/oidc bash lab/oidc/aws/tests/aws-oidc-proof.test.sh
+          # 31 the Delinea audit feed; 33 spend by day against the plan line.
+          t lab/pam/secret-server python3 -I -m unittest discover -s lab/pam/secret-server/tests -v
+          t lab/scripts/cost python3 -I -m unittest discover -s lab/scripts/cost/tests -v
+          # Backlog N02, N03, N08: the network proofs.
+          # pytest-style tests (plain classes and functions), so pytest, not unittest.
+          t lab/scripts/network python3 -m pytest -q -p no:cacheprovider lab/scripts/network/tests lab/scripts/network/aws/tests
+          # Backlog D09: the throwaway transfer store for the SharpHound zip (stub az).
+          t lab/bloodhound bash lab/bloodhound/tests/transfer.test.sh
+          # Backlog D01: the patient portal's configuration.
+          t lab/external-id python3 -I -m unittest discover -s lab/external-id/portal-app/tests -v
+          # Backlog C02, C04/C05, C06, C07, C08.
+          t lab/sql python3 -I -m unittest discover -s lab/sql/passwordless/tests -v
+          t lab/pipelines/tests python3 -I -m unittest discover -s lab/pipelines/tests -v
+          t lab/scripts/kpi python3 -I -m unittest discover -s lab/scripts/kpi/tests -v
+          t lab/monitoring/drills python3 -I -m unittest discover -s lab/monitoring/drills/tests -v
+          t lab/secrets/rotation python3 -I -m unittest discover -s lab/secrets/rotation/tests -v
+
+      # Backlog C04: the rules on the Terraform plan (OPA unit tests, then the
+      # positive control: the good plan passes, the bad plan fails each rule).
+      # OPA and conftest are pinned by version and SHA-256 in install-tools.sh.
+      - name: Rules on the plan (OPA + conftest, SHA-256 pinned)
+        run: |
+          set -euo pipefail
+          if [ ! -d lab/policy ]; then echo 'lab/policy is not on this branch'; exit 0; fi
+          bash lab/policy/install-tools.sh "${RUNNER_TEMP}/policy-bin"
+          PATH="${RUNNER_TEMP}/policy-bin:${PATH}" bash lab/policy/run.sh
 
       # The plain-English plan/apply summaries run with continue-on-error in
       # terraform-plan.yml / terraform-apply.yml (a summary bug must never

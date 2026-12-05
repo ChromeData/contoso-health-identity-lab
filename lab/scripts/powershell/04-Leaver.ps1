@@ -8,7 +8,7 @@
     per-system timestamped offboarding report.
 
 .DESCRIPTION
-    Video segment 7, "Leaver". Offboarding is the step most orgs do by hand and
+    Chapter 6, "The employee leaves" (once video segment 7). Offboarding is the step most orgs do by hand and
     get wrong, so this script makes every downstream revocation explicit and
     timestamped -- which is exactly what a HIPAA/SOX auditor asks to see.
 

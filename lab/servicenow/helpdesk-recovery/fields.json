@@ -1,0 +1,22 @@
+{
+  "$comment": "Incident fields for the help-desk recovery flow (ADR 0042). Create them on the incident table (System Definition > Dictionary, or Studio) on the developer instance. Choice values are exact: the business rule and Invoke-RecoveryTap.ps1 read them.",
+  "table": "incident",
+  "fields": [
+    { "name": "u_recovery_state", "type": "choice", "label": "Recovery state", "choices": ["requested", "verified", "tap_issued", "closed_new_method", "refused"] },
+    { "name": "u_target_upn", "type": "string", "label": "Account to recover (UPN)" },
+    { "name": "u_target_privileged", "type": "boolean", "label": "Target is privileged (admin role, PIM, role-assignable group)" },
+    { "name": "u_recovery_level", "type": "choice", "label": "Verification level", "choices": ["V1", "V2", "V2-C", "V3"] },
+    { "name": "u_callback_source", "type": "choice", "label": "Where the callback number came from", "choices": ["hr_record", "caller_supplied", "caller_id", "entra_phone"] },
+    { "name": "u_callback_number", "type": "string", "label": "Callback number used" },
+    { "name": "u_callback_reached", "type": "boolean", "label": "Callback reached the person" },
+    { "name": "u_manager_confirmed", "type": "boolean", "label": "Manager confirmed (V2)" },
+    { "name": "u_manager_callback_number", "type": "string", "label": "Manager callback number used" },
+    { "name": "u_presence_check", "type": "choice", "label": "Presence check (V2)", "choices": ["", "video", "in_person"] },
+    { "name": "u_unit_confirmed", "type": "boolean", "label": "Charge nurse confirmed in person (V2-C)" },
+    { "name": "u_tap_delivery", "type": "choice", "label": "TAP delivered to", "choices": ["manager", "in_person", "charge_nurse", "caller"] },
+    { "name": "u_caller_pressure", "type": "boolean", "label": "Caller claimed urgency or seniority" },
+    { "name": "u_verified_by", "type": "reference", "reference": "sys_user", "label": "Verified by" },
+    { "name": "u_tap_issued_at", "type": "glide_date_time", "label": "TAP issued at (never the TAP value)" }
+  ],
+  "hrProfileFields": ["mobile_phone (HR Core, out of the box)", "u_unit_phone (new, string, the unit's directory number for V2-C)"]
+}

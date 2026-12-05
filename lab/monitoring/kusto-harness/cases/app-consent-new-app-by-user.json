@@ -1,0 +1,338 @@
+{
+  "rule": "app-consent-new-app-by-user",
+  "about": "Backlog D07 (ADR 0076). A USER consent to a service principal first added to the tenant in the last 24 h. High when any scope is outside the consent policy's low-impact list. The join between 'Add service principal' and 'Consent to application' on the SP object id is a verify item.",
+  "defaults": {
+    "AuditLogs": {
+      "Category": "ApplicationManagement",
+      "Result": "success",
+      "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "InitiatedBy": {
+        "user": {
+          "id": "12121212-1212-1212-1212-121212121212",
+          "displayName": null,
+          "userPrincipalName": "nina.ortiz@contosohealthlab.com",
+          "ipAddress": "198.51.100.77",
+          "roles": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "new-app-mail-read",
+      "kind": "positive",
+      "label": "A first-day app gets Mail.Read and Files.Read.All from a user: beyond the low-impact list, High",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: openid profile offline_access Mail.Read Files.Read.All, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "High",
+          "ConsentingUser": "nina.ortiz@contosohealthlab.com",
+          "AppName": "Free PDF Signer",
+          "SpObjectId": "99999999-9999-9999-9999-999999999999",
+          "BeyondLowImpact": [
+            "Mail.Read",
+            "Files.Read.All"
+          ],
+          "ActorIp": "198.51.100.77"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "new-app-low-impact-only",
+      "kind": "positive",
+      "label": "A first-day app with sign-in scopes only: allowed by policy, Medium for the app review",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: openid profile email offline_access User.Read, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "Medium",
+          "BeyondLowImpact": []
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "old-app-is-quiet",
+      "kind": "negative",
+      "label": "A user consent to an app that has been in the tenant for days (no Add service principal in 24 h): app-consent-granted.kql's job",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:3d",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: openid profile Mail.Read, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-consent-is-quiet",
+      "kind": "negative",
+      "label": "Admin consent to a new app goes through the admin-consent workflow; not this rule",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"True\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: Mail.Read, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "different-app-is-quiet",
+      "kind": "negative",
+      "label": "The new service principal is a different app from the one consented to",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "88888888-8888-8888-8888-888888888888",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: Mail.Read, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-consent-is-quiet",
+      "kind": "negative",
+      "label": "A consent the policy refused granted nothing",
+      "tables": {
+        "AuditLogs": [
+          {
+            "TimeGenerated": "ago:40m",
+            "OperationName": "Add service principal",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": []
+              }
+            ]
+          },
+          {
+            "TimeGenerated": "ago:30m",
+            "OperationName": "Consent to application",
+            "TargetResources": [
+              {
+                "id": "99999999-9999-9999-9999-999999999999",
+                "displayName": "Free PDF Signer",
+                "type": "ServicePrincipal",
+                "modifiedProperties": [
+                  {
+                    "displayName": "ConsentContext.IsAdminConsent",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentContext.OnBehalfOfAll",
+                    "oldValue": null,
+                    "newValue": "\"False\""
+                  },
+                  {
+                    "displayName": "ConsentAction.Permissions",
+                    "oldValue": null,
+                    "newValue": "\"[] => [[Id: dddddddd-dddd-dddd-dddd-dddddddddddd, ClientId: 99999999-9999-9999-9999-999999999999, PrincipalId: 12121212-1212-1212-1212-121212121212, ResourceId: 33333333-3333-3333-3333-333333333333, ConsentType: Principal, Scope: Mail.Read, CreatedDateTime: , LastModifiedDateTime ]]; \""
+                  }
+                ]
+              }
+            ],
+            "Result": "failure"
+          }
+        ]
+      }
+    }
+  ]
+}

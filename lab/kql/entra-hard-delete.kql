@@ -1,0 +1,66 @@
+// =============================================================================
+// Detection: Entra objects deleted for good, or many deleted at once
+// Lab:       Contoso Health Identity Platform - backlog D08 (ADR 0077)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   Recovery from a deletion depends on soft delete: users, Microsoft 365 and
+//   cloud security groups, app registrations, service principals,
+//   administrative units, Conditional Access policies and named locations
+//   stay restorable for 30 days. Everything else, and anything someone
+//   "permanently deletes", cannot be restored by anyone (Learn, "Recover from
+//   deletions in Microsoft Entra ID", read 2026-12-05). Two shapes:
+//     HardDelete  "Hard delete user" / "Hard delete application" /
+//                 "Hard delete group": the 30-day safety net was removed by
+//                 hand (or the deletion was of a type with no soft delete).
+//     BulkDelete  one actor deletes >= BulkThreshold objects in 15 minutes:
+//                 a script gone wrong, or an attacker clearing the tenant.
+//
+// SEVERITY
+//   High   : any HardDelete; a BulkDelete that includes a CA policy.
+//   Medium : any other BulkDelete.
+//
+// TABLE / SOURCE
+//   AuditLogs (Core Directory / Policy). Activity names are Learn's table in
+//   "Recover from deletions" ("Delete user", "Hard delete user", ...).
+//   verify: the CA policy delete activity name ("Delete conditional access
+//   policy") on the first drill (D08 step 4).
+//
+// LICENSE
+//   AuditLogs export to Log Analytics; no premium licence needed.
+//
+// MITRE ATT&CK
+//   T1485 Data Destruction; T1531 Account Access Removal
+//
+// FALSE-POSITIVE NOTES
+//   - The D08 drill itself (objects named drill-*): it alerts, on purpose.
+//   - A planned clean-up: tie it to the change ticket.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 15m - Lookback 1h - one alert per row - Severity column -
+//   Entities: Account = Actor.
+// =============================================================================
+
+let LookBack = 1h;
+let BulkThreshold = 10;
+let Deletes = AuditLogs
+    | where TimeGenerated > ago(LookBack)
+    | where Result =~ "success"
+    | where OperationName startswith "Delete " or OperationName startswith "Hard delete "
+    | extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+    | extend TargetName = tostring(TargetResources[0].displayName)
+    | extend TargetType = tostring(TargetResources[0].type)
+    | extend TargetId   = tostring(TargetResources[0].id);
+let HardDeletes = Deletes
+    | where OperationName startswith "Hard delete "
+    | project TimeGenerated, Kind = "HardDelete", Severity = "High", Actor,
+              Operations = pack_array(OperationName), Targets = pack_array(TargetName), DeleteCount = 1, IncludesCaPolicy = false;
+let BulkDeletes = Deletes
+    | summarize DeleteCount = count(), Operations = make_set(OperationName, 20), Targets = make_set(TargetName, 50),
+                IncludesCaPolicy = countif(OperationName has "conditional access policy") > 0,
+                TimeGenerated = max(TimeGenerated)
+        by Actor, Window = bin(TimeGenerated, 15m)
+    | where DeleteCount >= BulkThreshold
+    | project TimeGenerated, Kind = "BulkDelete", Severity = iff(IncludesCaPolicy, "High", "Medium"), Actor,
+              Operations, Targets, DeleteCount, IncludesCaPolicy;
+union HardDeletes, BulkDeletes
+| sort by TimeGenerated desc

@@ -1,0 +1,66 @@
+# =============================================================================
+# codeql.yml  —  CodeQL code scanning (Python, JavaScript, the workflows)
+# -----------------------------------------------------------------------------
+# Checkov scans the Terraform and TruffleHog scans for secrets. Nothing else
+# scanned the lab's scripts or its workflow files. CodeQL (free for public
+# repositories) covers three of the repo's languages:
+#   python                  the .py tools (68 files on 2026-12-05)
+#   javascript-typescript   the .mjs / .js / .html tools (119 files)
+#   actions                 .github/workflows/*.yml (the pipeline itself)
+# Not covered by CodeQL: PowerShell (PSScriptAnalyzer runs in lab-tests.yml),
+# shell, HCL (Checkov). Interpreted languages only, so build-mode none.
+#
+# Default query suite ("code-scanning"). A local run of CodeQL 2.27.6 on
+# 2026-12-05 gave 29 results (python 6, javascript 23, actions 0) for a person
+# to triage in the Security tab; the extended suite gave 93. Results are
+# advisory: this job is NOT a required check, so an alert does not block a
+# merge (lab/docs/assurance.md).
+#
+# No cloud credentials. security-events: write only to upload the results.
+# Pins: each action by full commit SHA (lab/pipelines/docs/4-sha-pinning.md),
+# the same codeql-action pin as the Checkov SARIF upload in terraform-plan.yml.
+# =============================================================================
+
+name: codeql
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '27 5 * * 1'
+
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: codeql (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # upload the results to code scanning
+      actions: read            # read workflow run metadata (CodeQL needs it)
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python, javascript-typescript]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none   # no "queries:" key = the default code-scanning suite
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: /language:${{ matrix.language }}

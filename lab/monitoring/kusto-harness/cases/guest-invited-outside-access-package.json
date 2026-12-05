@@ -1,0 +1,167 @@
+{
+ "rule": "guest-invited-outside-access-package",
+ "about": "Engine versions of the KqlLite rows in lab/scripts/monitoring/tests/fixtures/identity-additions-cases.json (identity additions, 2026-12-05). The help-desk cases carry the PIM activation as a real AuditLogs row, so the rule's own RecoveryActivations let runs on the engine.",
+ "cases": [
+  {
+   "id": "negative-entitlement-management-invites-the-approved-request",
+   "kind": "negative",
+   "label": "negative: entitlement management invites the approved requester",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "app": {
+        "displayName": "Azure AD Identity Governance - Entitlement Management"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen@northwind-imaging.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     }
+    ]
+   },
+   "lets": {
+    "PartnerDomains": [
+     "northwind-imaging.example"
+    ]
+   }
+  },
+  {
+   "id": "positive-an-admin-invites-a-partner-address-by-hand-medium",
+   "kind": "positive",
+   "label": "positive: an admin invites a partner address by hand -> Medium",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen@northwind-imaging.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     }
+    ]
+   },
+   "lets": {
+    "PartnerDomains": [
+     "northwind-imaging.example"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "Medium",
+     "PartnerAddress": true,
+     "InvitedDomain": "northwind-imaging.example"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-an-admin-invites-a-non-partner-address-high",
+   "kind": "positive",
+   "label": "positive: an admin invites a non-partner address -> High",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "someone@gmail.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     }
+    ]
+   },
+   "lets": {
+    "PartnerDomains": [
+     "northwind-imaging.example"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "PartnerAddress": false
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-the-guest-upn-form-ext-is-parsed-for-the-domain",
+   "kind": "positive",
+   "label": "positive: the guest UPN form (#EXT#) is parsed for the domain",
+   "tables": {
+    "AuditLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen_northwind-imaging.example#EXT#@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "CorrelationId": "c2"
+     }
+    ]
+   },
+   "lets": {
+    "PartnerDomains": [
+     "northwind-imaging.example"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "InvitedDomain": "contosohealthlab.onmicrosoft.com"
+    }
+   ],
+   "expectRows": 1
+  }
+ ]
+}

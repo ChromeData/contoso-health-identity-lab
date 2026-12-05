@@ -1,0 +1,41 @@
+# =============================================================================
+# Structured authentication configuration for kube-apiserver (C01, ADR 0080).
+# A TEMPLATE: up.sh replaces __TENANT_ID__ and __CLIENT_ID__ with the outputs
+# of modules/kubernetes-entra-access (tenant_id, kind_api_client_id).
+#
+# What it trusts: v2 access tokens that Entra issues for the app
+# app-k8s-kind-pc3 (aud = its client id), from this tenant only.
+# Who you are: the token's oid (object id, never reused), not the UPN, which
+# can change or be reassigned. Your groups: the groups claim (object ids).
+# Both get the prefix "entra:", so no Entra value can collide with a
+# Kubernetes built-in name such as system:masters.
+#
+# verify: AuthenticationConfiguration is GA as apiserver.config.k8s.io/v1
+# since Kubernetes 1.34 (Kubernetes docs, "Authenticating", structured
+# authentication configuration). The harness run (README) shows 1.36.4
+# accepts this file.
+# =============================================================================
+apiVersion: apiserver.config.k8s.io/v1
+kind: AuthenticationConfiguration
+jwt:
+  - issuer:
+      url: https://login.microsoftonline.com/__TENANT_ID__/v2.0
+      audiences:
+        - __CLIENT_ID__
+      audienceMatchPolicy: MatchAny
+    claimValidationRules:
+      # The tenant claim must be this tenant, even if the issuer matched.
+      - claim: tid
+        requiredValue: __TENANT_ID__
+      # Only user tokens; an app-only token has no scp claim.
+      - expression: "has(claims.scp)"
+        message: "only delegated (user) tokens may sign in to the cluster"
+    claimMappings:
+      username:
+        claim: oid
+        prefix: "entra:"
+      groups:
+        claim: groups
+        prefix: "entra:"
+      uid:
+        claim: oid

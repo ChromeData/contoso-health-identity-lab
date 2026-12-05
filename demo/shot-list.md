@@ -2,6 +2,8 @@
 
 This is the script for the camera takes of the walkthrough video. The chapter clips are silent and have captions, so you do not talk during them.
 
+> **Dated 2026-12-05.** These lines were written for the first run (tenant 2026-10-26 to 2026-11-26). Their facts are now said in the past tense. The rebuild on camera ([`walkdown/`](walkdown/README.md)) has its own "Say this" lines in each runbook; use those when you record the rebuild.
+
 - 9 takes for the main intro (about 2 minutes 15 seconds)
 - 7 takes, one for each part (15 to 20 seconds each)
 - 1 take for the close (about 20 seconds)
@@ -24,15 +26,15 @@ You stay on camera for each take. For takes I-3 to I-8, the edit shows the lab g
 
 | Take | File | On screen in the edit | Say | Time |
 |---|---|---|---|---|
-| I-1 | `intro-1` | You | Hi, I'm Michael. I'm an identity and privileged access engineer. I build labs for identity, admin access and cloud security. This is my biggest one. It runs the sign-ins and the access for Contoso Health, a made-up hospital with about five thousand staff. It runs in a real Microsoft Entra tenant, and all of it is code. | 0:24 |
+| I-1 | `intro-1` | You | Hi, I'm Michael. I'm an identity and privileged access engineer. I build labs for identity, admin access and cloud security. This is my biggest one. It runs the sign-ins and the access for Contoso Health, a made-up hospital with about five thousand staff. It ran in a real Microsoft Entra tenant for a month, and all of it is code. | 0:24 |
 | I-2 | `intro-2` | You | The lab proves four things. Access follows HR. Admin power is borrowed, not kept. Misuse gets caught. And an auditor can check all of it. | 0:10 |
 | I-3 | `intro-3` | The top of the guide | This guide is the whole lab. Stops one to five show how I built it. Stops six to fifteen show it running, from a hire to a departure. | 0:11 |
-| I-4 | `intro-4` | Stop 1, sign-ups | Stop one: the sign-ups. Every piece is a real account. Microsoft Entra ID is the center. It is the work badge that every other app trusts. Around it: OrangeHRM for HR, ServiceNow for the help desk, Azure, AWS and Okta. GitHub holds the code. | 0:18 |
-| I-5 | `intro-5` | Stop 2, the pipeline | Stop two: the pipeline. The lab is code, and Terraform makes each real system match it. Every change is a pull request. GitHub runs a plan, the tests and two security scans. Then nothing changes until I approve it. | 0:16 |
+| I-4 | `intro-4` | Stop 1, sign-ups | Stop one: the sign-ups. Every piece is a real account. Microsoft Entra ID is the center. It is the work badge that every other app trusts. Around it: ServiceNow for HR and the help desk, Azure, AWS and Okta. GitHub holds the code. | 0:18 |
+| I-5 | `intro-5` | Stop 2, the pipeline | Stop two: the pipeline. The lab is code, and Terraform makes each real system match it. Every change is a pull request. GitHub runs a plan, the tests and two security scans. Then no Terraform change goes live until I approve its plan. Some scripts and one-off steps ran outside that gate, and a change record lists each one. | 0:16 |
 | I-6 | `intro-6` | Stop 3, the directory | Stop three: the directory. Hospital PCs still sign in to Active Directory. Cloud Sync copies each account up to Entra. So one person has one sign-in, on the old PCs and in the cloud apps. | 0:14 |
 | I-7 | `intro-7` | Stop 4, the people | Stop four: the people. The staff come from HR. Each IT admin also has a separate admin account, so an everyday sign-in never carries admin power. | 0:11 |
-| I-8 | `intro-8` | Stop 5, the watchers | Stop five: the watchers. Microsoft Sentinel collects the logs and runs my alarm rules. Fifteen of them run there today. Splunk runs the same rules on the same logs, so the detections move with the hospital, whichever tool it owns. | 0:16 |
-| I-9 | `intro-9` | You | Two numbers. When HR ended one nurse's job, Active Directory switched her account off in seven seconds, and Entra in less than three minutes. And ten of the twelve sign-in policies are enforced. Now each piece, working. | 0:15 |
+| I-8 | `intro-8` | Stop 5, the watchers | Stop five: the watchers. Microsoft Sentinel collects the logs and runs my alarm rules. Fifteen of them ran there at the end of the first run. Splunk runs the same rules on the same logs, so the detections move with the hospital, whichever tool it owns. | 0:16 |
+| I-9 | `intro-9` | You | Two numbers. When HR ended one nurse's job, Active Directory switched her account off in seven seconds, and Entra in less than three minutes. And ten of the twelve sign-in policies were enforced. Now each piece, working. | 0:15 |
 
 ## Part intros
 

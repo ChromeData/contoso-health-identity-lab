@@ -53,21 +53,21 @@ matches on `bg-admin-NN`, so a rename **must** also update the detections.
 
 ## 3. Joiner, mover and leaver service levels
 
-These are **targets**. The lab hasn't measured any of them yet because no
-tenant run has taken place. Record the measured values in the "Measured" column
-after a run, using the timestamps from `04-Leaver.ps1 -ReportPath` and the
-provisioning logs.
+These are **targets**. The "Measured" column gives what the lab tenant
+showed (2026-10-28 to 2026-11-10), with the capture-log row of each run.
+The runs start at different points: `lab/hris/README.md`, "Measured times",
+lists each run and its start point.
 
 | Event | Target | Mechanism (lab) | Measured |
 |---|---|---|---|
-| Joiner: account exists with birthright groups | Before start date (T-1 business day) | HR record → inbound provisioning; dynamic `All-<Dept>` groups. The birthright package follows from HR attributes on day one (automatic assignment, `Set-AutoAssignmentPolicies.ps1`) | *fill after running* |
-| Joiner: first credential | On start date, by a one-time Temporary Access Pass (TAP) sent to the manager, never a password | Joiner Lifecycle Workflow, TAP 480 min, one-time use, emailed to the manager by Microsoft's built-in task: an accepted exception to "never by email", with its reason, in ADR 0016 (`New-LifecycleWorkflows.ps1`) | *fill after running* |
-| Joiner: role access | Package request auto-raised on day 1. Approver decision within **2 business days**; unanswered requests expire after 14 days | `02-Joiner.ps1`; `approval_timeout_days = 14` (`modules/entitlement`) | *fill after running* |
-| Mover: old role access removed | Within **24 h** of the HR effective date for requested access. Birthright clinical packages go after a **72-hour** grace, so a mover isn't cut off mid-shift ([ADR 0012](../adr/0012-access-review-no-response-and-clinical-lockout.md)) | `03-Mover.ps1` removes the old requested package and requests the new one; the automatic assignment policy moves the birthright package; dynamic groups recompute | *fill after running* |
-| Leaver, planned: account disabled | Within **60 min** of the HR termination time | HR `status=leaver` → AD disable → Cloud Sync | *fill after running* |
-| Leaver, involuntary or urgent | Sessions revoked and the AD account disabled **within 15 min** of the HR or Security request. The Entra disable follows on the next sync cycle | `04-Leaver.ps1` revokes sessions even while the disable is still pending, then removes packages, groups, apps and SCIM accounts; or the on-demand leaver workflow | *fill after running* |
-| Leaver: SaaS accounts deprovisioned | Within **4 h**. Clinical systems holding PHI are deprovisioned on demand (immediately) | SCIM cycle (about 40 min per the script) or `-ProvisionOnDemandApps` | *fill after running* |
-| Leaver: owned NHIs re-homed | Before the account is disabled | `04-Leaver.ps1` step 7: reports the leaver's NHIs by default; opt-in, it hands low-privilege ones to the manager and flags privileged ones for review. It runs after the disable, not before (gap G4) | *fill after running* |
+| Joiner: account exists with birthright groups | Before start date (T-1 business day) | HR record → inbound provisioning; dynamic `All-<Dept>` groups. The birthright package follows from HR attributes on day one (automatic assignment, `Set-AutoAssignmentPolicies.ps1`) | E174 (hire on the start date, not T-1): AD +1:31 and Entra +16:36 after HR's click; the package came from an on-demand joiner run |
+| Joiner: first credential | On start date, by a one-time Temporary Access Pass (TAP) sent to the manager, never a password | Joiner Lifecycle Workflow, TAP 480 min, one-time use, emailed to the manager by Microsoft's built-in task: an accepted exception to "never by email", with its reason, in ADR 0016 (`New-LifecycleWorkflows.ps1`). Nursing hires only: other hires get a TAP from the help desk | E91: TAP made on day one by an on-demand run, cloud-only test user. E174: the TAP email task failed (the manager had no mail, fixed by `configure-sync.py hrapp --mail-domain`) |
+| Joiner: role access | Package request auto-raised on day 1. Approver decision within **2 business days**; unanswered requests expire after 14 days | `02-Joiner.ps1`; `approval_timeout_days = 14` (`modules/entitlement`) | E92: the manager approved 4 min after the request; delivered 5 s after the approval |
+| Mover: old role access removed | Within **24 h** of the HR effective date for requested access. Birthright clinical packages go after a **72-hour** grace, so a mover isn't cut off mid-shift ([ADR 0012](../adr/0012-access-review-no-response-and-clinical-lockout.md)) | Birthright: the automatic assignment policy moves the package; dynamic groups recompute. Requested access: **manual**. Nothing triggers on a move; IAM runs `03-Mover.ps1` with the package name, or the package stays until its expiry (180 days at most). `09-SoD-Report.ps1` is not scheduled; the Sentinel rule `sod-violation-granted` detects a blocked pair | E175: ICU package +34:55 after HR's save; the old package went to its 72-hour grace. The 24 h target for requested access is not measured and has no trigger |
+| Leaver, planned: account disabled | Within **60 min** of the HR termination time | HR end date → connector → AD disable → Cloud Sync | E176: AD +0:39 and Entra +10:37 after HR's save |
+| Leaver, involuntary or urgent | Sessions revoked and the AD account disabled **within 15 min** of the HR or Security request. The Entra disable follows on the next sync cycle | `04-Leaver.ps1` revokes sessions even while the disable is still pending, then removes packages, groups, apps and SCIM accounts; or the on-demand leaver workflow. The automatic leave-date leaver revokes sessions only at its scheduled run | Not measured as a 15-minute run. Automatic path: sessions revoked +1:24:38 after HR (E180) |
+| Leaver: SaaS accounts deprovisioned | Within **4 h**. Clinical systems holding PHI are deprovisioned on demand (immediately) | SCIM cycle (about 40 min per the script) or `-ProvisionOnDemandApps` | E176: ServiceNow +20:05, AWS +39:10 after HR's save |
+| Leaver: owned NHIs re-homed | Before the account is disabled | `04-Leaver.ps1` step 7: reports the leaver's NHIs by default; opt-in, it hands low-privilege ones to the manager and flags privileged ones for review. It runs after the disable, not before (gap G4) | Not measured |
 
 ## 4. Access requests and recertification
 

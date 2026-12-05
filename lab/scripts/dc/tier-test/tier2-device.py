@@ -48,6 +48,7 @@ BODY, never argv. It is never printed. Same rules as run-on-dc.py.
 """
 import argparse
 import json
+import os
 import secrets
 import string
 import subprocess
@@ -82,7 +83,9 @@ def sh(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout.strip()
 
 
-LAB_SUB = "de0b2a93-1c62-47b3-aaaf-1bdd1939a274"
+# The first tenant's subscription is the default. A rebuilt lab sets
+# LAB_SUBSCRIPTION_ID (lab/setup/handback.env, as lab/bastion/capture.sh reads it).
+LAB_SUB = os.environ.get("LAB_SUBSCRIPTION_ID") or "de0b2a93-1c62-47b3-aaaf-1bdd1939a274"
 # Filled by connect() at run time, not at import, so the tests can import
 # this file without az (tests/test_tier2_device.py).
 CTX = None

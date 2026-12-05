@@ -16,7 +16,8 @@
 //   PRODUCTION: two FIDO2 hardware keys per account, attested, in separate
 //   safes (lab/docs/runbooks/break-glass-drill.md). LAB DEVIATION: one SOFTWARE
 //   passkey per account, made by Chromium's virtual WebAuthn authenticator and
-//   kept in this Mac's login Keychain. The Keychain item IS the key: whoever
+//   kept in the operator's secret store (the Mac's login Keychain, or Windows
+//   Credential Manager on the PC). That item IS the key: whoever
 //   can read contoso-lab-passkey-bg-admin-NN can sign in as a Global
 //   Administrator. That is why the break-glass accounts need --break-glass on
 //   every command and why nothing here prints, logs or files the key.

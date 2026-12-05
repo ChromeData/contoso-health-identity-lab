@@ -1,0 +1,13 @@
+// Workbook tile (C07): minutes since Cloud Sync last wrote to Entra, and
+// minutes since the HR feed last wrote to AD. When the HR number is small and
+// the sync number grows, the pipe is stalled (lab/kql/cloud-sync-stalled.kql).
+let InboundApp = "Contoso HR Inbound Provisioning";
+let CloudSyncApp = "corp.contosohealthlab.com";
+AADProvisioningLogs
+| where TimeGenerated > ago(7d)
+| where tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| extend Job = tostring(parse_json(ServicePrincipal).Name)
+| where Job in (InboundApp, CloudSyncApp)
+| summarize Last = max(TimeGenerated) by Job
+| extend MinutesSince = datetime_diff("minute", now(), Last)
+| project Job = iff(Job == InboundApp, "HR feed -> AD", "Cloud Sync -> Entra"), Last, MinutesSince

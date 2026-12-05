@@ -1,0 +1,16 @@
+// Workbook table: alarms by rule, last 30 days, and how many were real.
+// "Real" = a closed incident classified True positive. Benign positive and
+// False positive are "not real"; open incidents are "not judged yet".
+// Needs Microsoft Sentinel (SecurityIncident). On the log-alert path
+// (enable_la_alerts) the workbook shows the Azure Monitor alert counts
+// instead (alerts-by-rule-la.kql).
+SecurityIncident
+| where TimeGenerated > ago(30d)
+| summarize arg_max(TimeGenerated, Status, Classification) by IncidentNumber, Title
+| summarize Alarms = count(),
+            Real = countif(Classification == "TruePositive"),
+            NotReal = countif(Classification in ("FalsePositive", "BenignPositive")),
+            NotJudged = countif(Status != "Closed")
+    by Rule = Title
+| extend RealPct = iff(Alarms - NotJudged > 0, round(100.0 * Real / (Alarms - NotJudged), 1), real(null))
+| order by Alarms desc
