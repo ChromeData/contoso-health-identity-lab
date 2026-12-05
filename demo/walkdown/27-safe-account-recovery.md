@@ -15,7 +15,7 @@ Status: built and tested with mocks, not run in a tenant ([ADR 0042](../../lab/d
 
 ## Must already exist
 
-Chapters 9 (PIM, `enable_helpdesk_au_scoping`), 16 (Sentinel), 25 (`enable_identity_additions_detections = true`: the alarm of step 8 deploys with this chapter's PR). ServiceNow `dev467702` awake, with the fields in `lab/servicenow/helpdesk-recovery/fields.json`, the script include and the business rule pasted in (System Definition > Script Includes / Business Rules). Test user `nora.diaz` (a nurse), hired through HR on Day 3, with a mobile phone on her ServiceNow HR profile and one on her manager Grace Mwangi's (RUN-PLAN B25 and Day 3).
+Chapters 9 (PIM, `enable_helpdesk_au_scoping`), 16 (Sentinel), 25 (`enable_identity_additions_detections = true`: the alarm of step 8 deploys with this chapter's PR). ServiceNow `dev467702` awake, with the fields in `lab/servicenow/helpdesk-recovery/fields.json`, the script include and the business rule pasted in (System Definition > Script Includes / Business Rules). Test user `nora.diaz` (a nurse), hired through HR on Day 3, with a mobile phone on her ServiceNow HR profile and one on her manager Grace Mwangi's (RUN-PLAN B23 and Day 3).
 
 ## Steps
 
