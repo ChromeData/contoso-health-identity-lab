@@ -13,21 +13,29 @@ Day 5 · 1 h · cost: $0
 
 Chapter 3. ServiceNow `dev467702` awake (task B3). The nurse Sofia Reyes and her manager Grace Mwangi, from the roster load (chapter 1, H6 and H7). Each needs a one-time pass for the first sign-in, issued like Sam's (chapter 1 step 6). Grace has a mail value in Entra (chapter 1, H2 `--mail-domain`).
 
+WSL, for steps 1, 4 and 5: `keytool` (`sudo apt-get install -y openjdk-17-jre-headless`; this WSL does not have it yet), OpenSSL 3, the lab operator signed in (`op`), and `export SN_INSTANCE_URL=https://dev467702.service-now.com SN_KEYCHAIN_SERVICE=contoso-lab-servicenow-admin-dev467702` ([BUILD-ON-THIS-PC](BUILD-ON-THIS-PC.md) section 2).
+
 ## Steps
 
+The committed signing certificate (`lab/terraform/modules/apps/files/servicenow-fulfilment.pem`) and `tenantId` in `lab/servicenow/config.json` are from the first run (instance `dev459905`, the old tenant). Steps 1 and 2 make new ones on the PR branch. The order is the one in [`lab/servicenow/README.md`](../../lab/servicenow/README.md), "Order".
+
 0. [PC] Jira: open ticket `I04`. Fill the 12 intake fields for ServiceNow in the ticket ([`app-onboarding-intake.md`](../../lab/docs/standards/app-onboarding-intake.md)). Copy the answers from its integration records ([sign-in](../../lab/docs/integrations.md#3-servicenow-saml-sign-in), [accounts](../../lab/docs/integrations.md#4-servicenow-account-provisioning), [fulfilment](../../lab/docs/integrations.md#5-servicenow-access-fulfilment-to-entra-id-governance)). → Every field has an answer or an exception. **LIVE**
-1. [PC] PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-04-servicenow`: `enable_servicenow_sso`, `enable_servicenow_provisioning`, `servicenow_provisioning_job_enabled`, `enable_servicenow_fulfilment` = `true`. Set repo Variable `TF_SERVICENOW_INSTANCE_URL` first. **LIVE**
-2. [PC, WSL] [`lab/servicenow/README.md`](../../lab/servicenow/README.md), "Order": `python3 -I lab/servicenow/apply.py`. → The catalog item and the fulfilment app id are set. **LIVE (no camera)**
-3. [PC] As Sofia: ServiceNow portal (Entra sign-in) > the ICU float catalog item > a reason and an end date (for example 14 days) > Submit. → A request number. **LIVE**
-4. [PC] As Grace: My Approvals > Approve, with a reason. On this path the ServiceNow approval is the only approval: the Entra policy's own approval is not used (E170). **LIVE**
-5. [PC] Entra > Identity Governance > Entitlement management > Access packages > ICU - Float Access > Assignments. → Sofia: Delivered, end date = the date she asked for. **LIVE**
-6. [PC] ServiceNow: the request. → Closed complete. **LIVE**
+1. [PC, WSL] P1, branch `kan-04-servicenow`. Then `python3 -I lab/servicenow/fulfilment-cert.py`. → A new key in a ServiceNow Java key store, the JWT provider points at it, and a new `servicenow-fulfilment.pem` (public half only). The private key stays in ServiceNow. **LIVE (no camera)**
+2. [PC] VS Code, `lab/servicenow/config.json`: `tenantId` = the new tenant id. Commit it with the new PEM. **LIVE (no camera)**
+3. [PC] PR flow (P2 to P11 in [19](19-change-access-with-code.md)), the same branch: `enable_servicenow_sso`, `enable_servicenow_provisioning`, `servicenow_provisioning_job_enabled`, `enable_servicenow_fulfilment` = `true`. Set repo Variable `TF_SERVICENOW_INSTANCE_URL` first. → After the apply: the app "ServiceNow - Access Fulfilment" with the new certificate, and the provisioning job started. **LIVE**
+4. [PC, WSL] `python3 -I lab/servicenow/apply.py --plan`, then `python3 -I lab/servicenow/apply.py`. → The catalog item, the column `u_entra_object_id`, and the fulfilment app id (read from Graph) are set. **LIVE (no camera)**
+5. [PC, WSL] `python3 -I lab/servicenow/provisioning-mapping.py --plan`, then the same command without `--plan`. → "read back: both mappings present" (`manager` and `u_entra_object_id` from `objectId`). **LIVE (no camera)**
+6. [PC] Entra > Enterprise apps > ServiceNow - Provisioning > Provision on demand: Sofia Reyes, then Grace Mwangi. (Check on the day: the label.) → ServiceNow > Users > Sofia Reyes: `u_entra_object_id` holds her object id, and Manager = Grace Mwangi. Without the object id, ServiceNow does not send the request to Entra ("The person has no Entra object id in ServiceNow", `ContosoEntraAccess.js`). **LIVE (no camera)**
+7. [PC] As Sofia: ServiceNow portal (Entra sign-in) > the ICU float catalog item > a reason and an end date (for example 14 days) > Submit. → A request number. **LIVE**
+8. [PC] As Grace: My Approvals > Approve, with a reason. On this path the ServiceNow approval is the only approval: the Entra policy's own approval is not used (E170). **LIVE**
+9. [PC] Entra > Identity Governance > Entitlement management > Access packages > ICU - Float Access > Assignments. → Sofia: Delivered, end date = the date she asked for. **LIVE**
+10. [PC] ServiceNow: the request. → Closed complete. **LIVE**
 
 ## SAML 2.0, two ways (about 3 min)
 
 Ticket `S04`. Why ServiceNow: it is a non-gallery app, so every SAML field is typed, not pre-filled. It also ran in the first tenant (E57, E83), and this chapter is not one to drop. Show the fields by hand on a throwaway app, then as the lab's code for ServiceNow. The clicks never touch the real app.
 
-**By hand (about 2 min).** A throwaway app has no service provider, so there is no test sign-in here. Step 3 of this runbook shows a real SAML sign-in to ServiceNow.
+**By hand (about 2 min).** A throwaway app has no service provider, so there is no test sign-in here. Step 7 of this runbook shows a real SAML sign-in to ServiceNow.
 
 1. [PC] Entra admin center > **Entra ID** > **Enterprise apps** > **All applications** > **New application** > **Create your own application**.
 2. [PC] Name `zz-demo-saml-<date>`. Choose the non-gallery option ("Integrate any other application you don't find in the gallery"). Select **Create**. (Check on the day: the option label.)
@@ -54,7 +62,7 @@ Pages checked 2026-12-05 on Microsoft Learn: "Quickstart: Add an enterprise appl
 | 7 Assignment required | `azuread_service_principal.servicenow` (`app_role_assignment_required = true`) | 132 |
 | 8 One group | `azuread_app_role_assignment.servicenow_users` (`App-ServiceNow-Users`) | 220-240 |
 
-1. [PC] Open the pull request from step 1 (`kan-04-servicenow`). Show the plan comment: the `Plan:` line and the `servicenow` resources it adds. **RECORD if the PR is merged:** the plan comment on GitHub.
+1. [PC] Open the pull request from step 3 (`kan-04-servicenow`). Show the plan comment: the `Plan:` line and the `servicenow` resources it adds. **RECORD if the PR is merged:** the plan comment on GitHub.
 2. [PC] Show the approval and the apply run (P8 to P11 in [19](19-change-access-with-code.md)). **RECORD**
 
 **Say this (in your own words)**

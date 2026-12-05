@@ -80,14 +80,22 @@ Seen live and designed around:
 
 ```bash
 /usr/bin/python3 -I lab/servicenow/fulfilment-cert.py            # key into ServiceNow, PEM into the module
+# config.json tenantId = the tenant's id (a new tenant needs a new value)
 # PR -> merge -> owner approves the apply (enable_servicenow_fulfilment = true)
-/usr/bin/python3 -I lab/servicenow/provisioning-mapping.py --plan && /usr/bin/python3 -I lab/servicenow/provisioning-mapping.py
 /usr/bin/python3 -I lab/servicenow/apply.py --plan && /usr/bin/python3 -I lab/servicenow/apply.py
+/usr/bin/python3 -I lab/servicenow/provisioning-mapping.py --plan && /usr/bin/python3 -I lab/servicenow/provisioning-mapping.py
+# Entra: provision on demand (or wait for the next cycle), so u_entra_object_id is filled
 /usr/bin/python3 -I lab/servicenow/demo/prove.py                 # live proof + cleanup
 ```
 
 Run Python with `/usr/bin/python3 -I`: the python.org build on the operator
 Mac has no CA bundle and refuses the instance's certificate.
+
+`apply.py` comes before `provisioning-mapping.py` (changed 2026-12-05):
+`apply.py` makes the `u_entra_object_id` column that the new mapping writes.
+On the Windows PC the same steps run in WSL with `python3 -I`; `fulfilment-cert.py`
+also needs `keytool` there (walk-down
+[04](../../demo/walkdown/04-request-more-access.md), steps 1 to 6).
 
 ## Not done here (plainly)
 
