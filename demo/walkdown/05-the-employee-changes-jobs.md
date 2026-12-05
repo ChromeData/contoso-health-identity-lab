@@ -27,7 +27,7 @@ Chapters 1 to 3. Marcus Bello in Nursing in HR, AD and Entra, with the Nurse pac
 - In the OrangeHRM test run on 2026-11-07, the job change reached AD 45 s after HR's save and Entra 2 min 15 s after it. The ICU package came 34 min 55 s after the save, from its automatic policy. (E175)
 - In the first live run (2026-10-28) the mover waited for DC01 to come back, and the time of the HR send was not recorded. (E52, corrected by E52-corr)
 - The department in HR drives the package; nobody assigns it by hand. (ADR 0006)
-- Requested access does not follow a move. Nothing removes a requested package (for example ICU - Float Access or Pharmacy) when the job changes: it stays until its expiry (180 days at most), or until IAM runs `03-Mover.ps1` with that package name. A mover who lands in a blocked pair is found by the Sentinel rule `sod-violation-granted`, which detects and does not block. (`lab/iga/sod-rules.json`, SOD-01)
+- Requested access does not follow a move. Nothing removes a requested package (for example ICU - Float Access or Pharmacy) when the job changes: it stays until its expiry (180 days at most), or until IAM runs `03-Mover.ps1` with that package name. A mover who lands in a blocked pair is found only when IAM runs the SoD report, `09-SoD-Report.ps1` (chapter 13); it is not scheduled. The Sentinel rule `sod-violation-granted` is written for this, but it is not deployed: `lab.tfvars` holds it back in `itdr_exclude_rules`, because Sentinel answered 400 "Invalid data model" when it was created (2026-10-29). The cause is not found. (`lab/iga/sod-rules.json`, SOD-01)
 - Domain controllers do not shut down at night in production; the lab does it to save money, and pays with sync delays. (field note 4)
 
 ## If it goes wrong
