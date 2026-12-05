@@ -1,0 +1,10 @@
+# node --test lab/hris/connector/tests/servicenow-live.test.mjs (as svc.hr-feed, dev467702), started 2026-12-03T04:29:15Z
+✔ ALLOWED: the worker feed view gives every worker with exactly the eight HR fields (9761.0355ms)
+✔ REFUSED: a birthday, through the view or the HR profile (175.216ms)
+✔ REFUSED: a salary and the other compensation and bank tables (360.6626ms)
+✔ REFUSED: the tables behind the view and the platform tables (only the view is open) (555.7324ms)
+✔ REFUSED: any write, even to the view (179.4613ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0

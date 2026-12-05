@@ -1,0 +1,144 @@
+{
+ "result": [
+  {
+   "hrp_employee_number": "100205",
+   "usr_first_name": "Priya",
+   "usr_last_name": "Nair",
+   "dep_name": "Billing",
+   "job_business_title": "Billing Specialist",
+   "mgp_employee_number": "200030",
+   "hrp_employment_start_date": "2021-09-01",
+   "hrp_employment_end_date": "2026-10-17"
+  },
+  {
+   "hrp_employee_number": "100310",
+   "usr_first_name": "Marcus",
+   "usr_last_name": "Bello",
+   "dep_name": "ICU",
+   "job_business_title": "Registered Nurse",
+   "mgp_employee_number": "200015",
+   "hrp_employment_start_date": "2022-01-10",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "100477",
+   "usr_first_name": "Thomas",
+   "usr_last_name": "Nguyen",
+   "dep_name": "Radiology",
+   "job_business_title": "Radiologic Technologist",
+   "mgp_employee_number": "200021",
+   "hrp_employment_start_date": "2026-10-20",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "100488",
+   "usr_first_name": "Sofia",
+   "usr_last_name": "Reyes",
+   "dep_name": "Nursing",
+   "job_business_title": "Registered Nurse",
+   "mgp_employee_number": "200015",
+   "hrp_employment_start_date": "2026-10-19",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "100492",
+   "usr_first_name": "Dana",
+   "usr_last_name": "Okafor",
+   "dep_name": "Nursing",
+   "job_business_title": "Registered Nurse",
+   "mgp_employee_number": "200015",
+   "hrp_employment_start_date": "2026-10-19",
+   "hrp_employment_end_date": "2026-10-28"
+  },
+  {
+   "hrp_employee_number": "200015",
+   "usr_first_name": "Grace",
+   "usr_last_name": "Mwangi",
+   "dep_name": "Nursing",
+   "job_business_title": "Nurse Manager",
+   "mgp_employee_number": "300001",
+   "hrp_employment_start_date": "2019-03-04",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "200021",
+   "usr_first_name": "Omar",
+   "usr_last_name": "Haddad",
+   "dep_name": "Radiology",
+   "job_business_title": "Radiology Manager",
+   "mgp_employee_number": "300001",
+   "hrp_employment_start_date": "2020-06-15",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "200030",
+   "usr_first_name": "Daniel",
+   "usr_last_name": "Osei",
+   "dep_name": "Billing",
+   "job_business_title": "Billing Manager",
+   "mgp_employee_number": "300001",
+   "hrp_employment_start_date": "2018-11-20",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "300001",
+   "usr_first_name": "Helen",
+   "usr_last_name": "Carter",
+   "dep_name": "Administration",
+   "job_business_title": "Chief Nursing Officer",
+   "mgp_employee_number": "",
+   "hrp_employment_start_date": "2016-02-01",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "400100",
+   "usr_first_name": "Joan",
+   "usr_last_name": "Ferris",
+   "dep_name": "Information Technology",
+   "job_business_title": "IT Director",
+   "mgp_employee_number": "",
+   "hrp_employment_start_date": "2017-05-08",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "400101",
+   "usr_first_name": "Ava",
+   "usr_last_name": "Lin",
+   "dep_name": "Information Technology",
+   "job_business_title": "IAM Engineer",
+   "mgp_employee_number": "400100",
+   "hrp_employment_start_date": "2021-04-12",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "400102",
+   "usr_first_name": "Raj",
+   "usr_last_name": "Patel",
+   "dep_name": "Information Technology",
+   "job_business_title": "Service Desk Analyst",
+   "mgp_employee_number": "400100",
+   "hrp_employment_start_date": "2023-02-06",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "400103",
+   "usr_first_name": "Mei",
+   "usr_last_name": "Tanaka",
+   "dep_name": "Information Technology",
+   "job_business_title": "Access Governance Lead",
+   "mgp_employee_number": "400100",
+   "hrp_employment_start_date": "2020-09-14",
+   "hrp_employment_end_date": ""
+  },
+  {
+   "hrp_employee_number": "400104",
+   "usr_first_name": "Sam",
+   "usr_last_name": "Rivera",
+   "dep_name": "",
+   "job_business_title": "",
+   "mgp_employee_number": "",
+   "hrp_employment_start_date": "",
+   "hrp_employment_end_date": ""
+  }
+ ]
+}

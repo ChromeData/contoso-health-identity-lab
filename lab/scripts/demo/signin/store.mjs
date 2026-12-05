@@ -15,6 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 
 export const WIN = process.platform === 'win32';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,32 @@ export function winDelete(service, account) {
     if (e.status === NOT_FOUND) return false;
     throw new Error(`Credential Manager delete failed (exit ${e.status}) for ${service}`);
   }
+}
+
+// One secret, on any of the lab's machines: the Keychain on a Mac (or a
+// `security` stub on PATH in tests), Credential Manager on Windows, and
+// Credential Manager through keychain_shim.py from WSL. Trimmed; '' when the
+// item does not exist. Any other failure throws. The value is never printed.
+const SHIM = path.join(HERE, 'keychain_shim.py');
+export function readSecret(service, account) {
+  const args = ['find-generic-password', '-s', service, ...(account ? ['-a', account] : []), '-w'];
+  const opts = { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] };
+  if (WIN && !process.env.CONTOSO_SECURITY_BIN) return (winRead(service, account) || '').trim();
+  const bin = process.env.CONTOSO_SECURITY_BIN || (onPath('security') ? 'security' : null);
+  try {
+    return (bin ? execFileSync(bin, args, opts) : execFileSync(process.env.CONTOSO_PYTHON || 'python3', ['-I', SHIM, ...args], opts)).trim();
+  } catch (e) {
+    if (e.status === NOT_FOUND) return '';
+    throw new Error(`secret store read failed (exit ${e.status}) for ${service}`);
+  }
+}
+// An executable FILE on PATH (WSL's PATH holds Windows folders, and a folder
+// named "Security" there must not count).
+function onPath(cmd) {
+  return (process.env.PATH || '').split(path.delimiter).some((d) => {
+    if (!d) return false;
+    try { const p = path.join(d, cmd); fs.accessSync(p, fs.constants.X_OK); return fs.statSync(p).isFile(); } catch { return false; }
+  });
 }
 
 // One REST call as the lab operator. The body goes on STDIN. Returns the

@@ -79,7 +79,10 @@ mint_token() {
     pem="$(security find-generic-password -s "$BOT_KEYCHAIN_SERVICE" -w 2>/dev/null | base64 -d 2>/dev/null)" \
       || die "Keychain item $BOT_KEYCHAIN_SERVICE not readable - run new-bot-app.sh"
   else
-    pem="$(python3 -I "$(dirname "$0")/../../demo/signin/wincred.py" read "$BOT_KEYCHAIN_SERVICE" 2>/dev/null | base64 -d 2>/dev/null)" \
+    # keychain_shim.py: wincred.py in Git Bash (Windows Python), and the same
+    # through WSL interop when this runs in WSL (Linux Python cannot open
+    # Credential Manager itself).
+    pem="$(python3 -I "$(dirname "$0")/../../demo/signin/keychain_shim.py" find-generic-password -s "$BOT_KEYCHAIN_SERVICE" -w 2>/dev/null | base64 -d 2>/dev/null)" \
       || die "Credential Manager item contoso-lab:$BOT_KEYCHAIN_SERVICE not readable - store this computer's App key first"
   fi
   [ -n "$pem" ] || die "Keychain item $BOT_KEYCHAIN_SERVICE is empty"

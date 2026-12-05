@@ -38,6 +38,20 @@ import urllib.error
 import urllib.request
 import uuid
 
+
+def security_cmd():
+    """The Keychain command: `security` on a Mac (and the tests' stub on PATH);
+    on the Windows PC (Windows Python or WSL) Windows Credential Manager through
+    lab/scripts/demo/signin/keychain_shim.py, which answers the same calls.
+    CONTOSO_SECURITY_BIN overrides both."""
+    if os.environ.get("CONTOSO_SECURITY_BIN"):
+        return [os.environ["CONTOSO_SECURITY_BIN"]]
+    if shutil.which("security"):
+        return ["security"]
+    shim = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "demo", "signin", "keychain_shim.py")
+    return [sys.executable, "-I", os.path.normpath(shim)]
+
+
 API = "2023-09-01"
 SECRET_VALUES = []   # every resolved secret; scrubbed from anything printed
 
@@ -82,7 +96,7 @@ def resolve(ref):
             raise SystemExit(f"stdin secret '{name}' was not given")
         return _STDIN[name]
     if kind == "keychain":
-        return sh("security", "find-generic-password", "-s", name, "-w")
+        return sh(*security_cmd(), "find-generic-password", "-s", name, "-w")
     if kind == "tfoutput":
         tf = os.environ.get("TERRAFORM") or shutil.which("terraform") or os.path.expanduser("~/.local/bin/terraform")
         return sh(tf, "-chdir=lab/terraform/envs/dev", "output", "-raw", name)

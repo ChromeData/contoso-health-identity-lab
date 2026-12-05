@@ -52,6 +52,21 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import shutil
+
+
+def security_cmd():
+    """The Keychain command: `security` on a Mac (and the tests' stub on PATH);
+    on the Windows PC (Windows Python or WSL) Windows Credential Manager through
+    lab/scripts/demo/signin/keychain_shim.py, which answers the same calls.
+    CONTOSO_SECURITY_BIN overrides both."""
+    if os.environ.get("CONTOSO_SECURITY_BIN"):
+        return [os.environ["CONTOSO_SECURITY_BIN"]]
+    if shutil.which("security"):
+        return ["security"]
+    shim = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "demo", "signin", "keychain_shim.py")
+    return [sys.executable, "-I", os.path.normpath(shim)]
+
 
 SAM = "contosoadmin"
 SERVICE = "contoso-lab-dc01-admin"
@@ -83,7 +98,7 @@ def new_password(length=32):
 
 
 def keychain_read():
-    return subprocess.run(["security", "find-generic-password", "-s", SERVICE, "-a", SAM, "-w"],
+    return subprocess.run([*security_cmd(), "find-generic-password", "-s", SERVICE, "-a", SAM, "-w"],
                           capture_output=True, text=True, check=True).stdout.rstrip("\n")
 
 
@@ -98,7 +113,7 @@ def quote(value):
 def keychain_write(value):
     # -U updates the existing item. The value goes in on stdin only.
     line = f"add-generic-password -U -s {SERVICE} -a {SAM} -w {quote(value)}\n"
-    r = subprocess.run(["security", "-i"], input=line, capture_output=True, text=True)
+    r = subprocess.run([*security_cmd(), "-i"], input=line, capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit(f"Keychain write failed for {SERVICE} (exit {r.returncode})")
     if keychain_read() != value:

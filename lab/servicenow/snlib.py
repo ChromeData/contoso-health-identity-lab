@@ -21,9 +21,27 @@ import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
+import shutil
+import sys
+
+
+def security_cmd():
+    """The Keychain command: `security` on a Mac (and the tests' stub on PATH);
+    on the Windows PC (Windows Python or WSL) Windows Credential Manager through
+    lab/scripts/demo/signin/keychain_shim.py, which answers the same calls.
+    CONTOSO_SECURITY_BIN overrides both."""
+    if os.environ.get("CONTOSO_SECURITY_BIN"):
+        return [os.environ["CONTOSO_SECURITY_BIN"]]
+    if shutil.which("security"):
+        return ["security"]
+    shim = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts", "demo", "signin", "keychain_shim.py")
+    return [sys.executable, "-I", os.path.normpath(shim)]
+
 
 INSTANCE = os.environ.get("SN_INSTANCE_URL", "https://dev459905.service-now.com")
-KEYCHAIN_SERVICE = "contoso-lab-servicenow-admin"
+# The item name can differ per instance: on the Windows PC the dev467702 admin
+# is contoso-lab-servicenow-admin-dev467702 (account admin).
+KEYCHAIN_SERVICE = os.environ.get("SN_KEYCHAIN_SERVICE", "contoso-lab-servicenow-admin")
 KEYCHAIN_ACCOUNT = "admin"
 
 
@@ -35,7 +53,7 @@ class SnError(RuntimeError):
 
 def _keychain_password():
     r = subprocess.run(
-        ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"],
+        [*security_cmd(), "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"],
         capture_output=True, text=True,
     )
     if r.returncode == 44:

@@ -22,6 +22,11 @@ import types
 import unittest
 from unittest import mock
 
+# These tests check the exact `security` argv the Mac path sends; on a PC
+# without `security` the script would pick keychain_shim.py instead
+# (that path has its own tests in test_keychain_port.py).
+os.environ.setdefault("CONTOSO_SECURITY_BIN", "security")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = importlib.util.spec_from_file_location("rba", os.path.join(HERE, "..", "rotate-build-admin.py"))
 

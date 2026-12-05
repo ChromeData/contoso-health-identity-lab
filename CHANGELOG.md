@@ -8,6 +8,8 @@ Changes that did not go through the pipeline gate are in [`lab/docs/change-recor
 
 ## [Unreleased]
 
+- The HR system is ServiceNow HR Service Delivery, the stand-in for Workday ([ADR 0038](lab/docs/adr/0038-servicenow-hr-service-delivery-as-the-hr-system.md)). The connector reads one view of eight HR fields as a confined integration user; OrangeHRM stays as a fallback source (`sync.mjs --source orangehrm`). The instance is set up as code (`lab/hris/servicenow/setup.mjs`). The Entra side runs again when the lab restarts; the clips still show OrangeHRM.
+
 - The walkthrough has 24 chapters. Chapter 24, "Prove the alarms work", shows the test of the six rules with 0 alerts and the Kerberoasting fix (in the repo, not deployed).
 - The clips show real screens only, with a thin grey mark in place of the orange highlight. Pages that no longer open show an earlier capture, labelled.
 - The front page says when the lab ran in the tenant: 2026-10-26 to 2026-11-26.

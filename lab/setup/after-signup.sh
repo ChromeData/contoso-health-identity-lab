@@ -40,13 +40,15 @@ done
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
 run()  { if [ "$YES" = 1 ]; then printf '   $ %s\n' "$*"; "$@"; else printf '   (dry) %s\n' "$*"; fi; }
-need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1 ($2)" >&2; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1 (the PC: lab/setup/install-wsl-tools.sh; a Mac: $2)" >&2; exit 1; }; }
 step_on() { [ -z "$ONLY" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 
 [ -f "$ENV_FILE" ] || { echo "No $ENV_FILE. cp handback.env.example handback.env and fill it in." >&2; exit 1; }
 set -a
 # shellcheck source=/dev/null
-. "$ENV_FILE"
+# Same as `. "$ENV_FILE"`, but drops the CR of a file saved on Windows.
+# (eval, not `. <(...)`: macOS bash 3.2 sources nothing from a process substitution.)
+eval "$(tr -d '\r' < "$ENV_FILE")"
 set +a
 for v in ONMICROSOFT_DOMAIN ADMIN_UPN LAB_SUFFIX AZURE_SUBSCRIPTION_ID AZURE_LOCATION GITHUB_OWNER GITHUB_REPO OPERATOR_IP ALERT_EMAIL; do
   [ -n "${!v:-}" ] || { echo "handback.env: $v is empty" >&2; exit 1; }
@@ -56,11 +58,14 @@ done
 need az "brew install azure-cli"; need gh "brew install gh"; need jq "brew install jq"
 TF="${TERRAFORM_BIN:-$(command -v terraform || true)}"
 [ -n "$TF" ] || [ ! -x "$HOME/.local/bin/terraform" ] || TF="$HOME/.local/bin/terraform"
-# macOS: the Okta API token lives in the Keychain (item contoso-lab-okta-token) when not exported.
-if [ -z "${OKTA_API_TOKEN:-}" ] && command -v security >/dev/null 2>&1; then
-  OKTA_API_TOKEN="$(security find-generic-password -s contoso-lab-okta-token -w 2>/dev/null || true)"; export OKTA_API_TOKEN
+# When not exported, the Okta API token comes from the secret store, item
+# contoso-lab-okta-token: the Keychain on a Mac, Credential Manager on the PC.
+# shellcheck source=../scripts/demo/signin/keychain.sh
+. "$ROOT/lab/scripts/demo/signin/keychain.sh"
+if [ -z "${OKTA_API_TOKEN:-}" ]; then
+  OKTA_API_TOKEN="$(kc find-generic-password -s contoso-lab-okta-token -w 2>/dev/null | tr -d '\r\n' || true)"; export OKTA_API_TOKEN
 fi
-[ -n "$TF" ] || { echo "terraform 1.16.5 not found: brew install hashicorp/tap/terraform, or set TERRAFORM_BIN" >&2; exit 1; }
+[ -n "$TF" ] || { echo "terraform 1.16.5 not found: lab/setup/install-wsl-tools.sh, then set TERRAFORM_BIN (a Mac: brew install hashicorp/tap/terraform)" >&2; exit 1; }
 
 STATE_RG="rg-identity-lab-tfstate"
 STATE_SA="stidlabtfstate${LAB_SUFFIX}"
