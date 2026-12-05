@@ -181,7 +181,7 @@ Done when: Each policy whose flag is on shows in Entra in the state that `ca_pol
 Runbook: demo/walkdown/07-conditional-access-and-mfa.md",Highest,walkdown,chapter-07,07
 "Ch08: two break-glass accounts, out of every policy, with a drill and an alarm","Request: Make the two emergency admin accounts, register a key on each, prove they are excluded from every Conditional Access policy, and run the drill.
 
-Done when: `01-Verify-Baseline.ps1` shows 0 FAIL (the build-account WARN is expected until `Convert-BuildAccountToEligible.ps1` runs), both passwords are rotated, and the drill record shows a sign-in with each key.
+Done when: `01-Verify-Baseline.ps1` shows 0 FAIL (the build-account WARN is expected until `Convert-BuildAccountToEligible.ps1` runs), both passwords are rotated, the drill record shows a sign-in with each key, `BREAK_GLASS_GROUP_ID` is set, and the Day 8 drill sign-in raises the Sentinel incident.
 
 Runbook: demo/walkdown/08-break-glass-accounts.md",Highest,walkdown,chapter-08,08
 Ch09: PIM tiers; an admin activates the help-desk role for a limited time,"Request: No admin keeps standing rights. Build the PIM tier groups as code, make the named admins eligible, and show one activation with a reason and an end time.

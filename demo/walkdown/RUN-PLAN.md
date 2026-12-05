@@ -67,7 +67,7 @@ DC days (Days 2 to 11) cost the most: keep the domain-controller chapters inside
 | 5 | Requests, reviews, inventory. Evening: the Delinea trial sign-up (D5; its 30 days run to about Day 35). | 4, 13, 14 |
 | 6 | The vault, part 1: SSO, users, folders, the approval workflow, the feed names and `vault_feed_v2_columns` (no DC01). Rest of the day: slack. | 31 (part 1) |
 | 7 | Mover and leaver (DC on) | 5, 6 |
-| 8 | Alarms | 16, 24, 17 |
+| 8 | Alarms. The break-glass drill sign-in again, now that Sentinel is on ([08](08-break-glass-accounts.md) step 8). | 16, 24, 17, 8 (step 8) |
 | 9 | Graduate policies, one PR each. | 7 (part 2) |
 | 10 | AD tiers. Bastion up, record, Bastion down the same hour. The AD half of containment (18, step 7). | 11, 10, 18 (step 7) |
 | 11 | The vault, part 2. Before Bastion: the reconcile account and the two Tier-0 secrets in the vault (no DC01 desktop). Then ONE Bastion hour: the engine on DC01, rotate, check-out with approval, the logon, the alarm on an uncovered logon ([31](31-a-real-pam-vault.md) steps 9 to 12, and what to skip if the hour runs short). Then PR `enable_dc = false` (DC01 and its NAT gateway go). AD FS (22) only if it fits inside these DC01 hours: see the money sum. | 31 (part 2), 22 (optional) |
