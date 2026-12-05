@@ -9,9 +9,9 @@
 #      providers, the versioned state account, both state containers
 #   B  envs/bootstrap: CI identities (PLAN / APPLY), their Graph roles and RBAC;
 #      admin consent for both apps; seed the envs/dev state; lock the account
-#   C  GitHub: repository variables, the two privacy secrets (+ Dependabot
-#      mirror), the `prod` environment with you as required reviewer and
-#      `main` as the only deployment branch
+#   C  GitHub: repository variables; the five privacy values to the pipeline
+#      config Key Vault (no GitHub secrets, ADR 0004); the `prod` environment
+#      with you as required reviewer and `main` as the only deployment branch
 #   D  Local tfvars for envs/dev, okta/, aws/ written from handback.env
 #   E  Okta root (if OKTA_API_TOKEN is exported): Clinic-Staff, the legacy app
 #   F  AWS: `aws sso login` and the Identity Center root, only once SCIM has

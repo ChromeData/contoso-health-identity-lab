@@ -1,7 +1,7 @@
 # ADR 0004: Workload identity federation (OIDC) for the pipeline, with PLAN and APPLY split by subject
 
 - **Status:** Accepted (lab). RAN · tenant: the PLAN identity planned PR #6 (E01), the APPLY identity applied it (E02), and a branch outside `environment:prod` was refused (E03, AADSTS700213). More than 30 pipeline applies since.
-- **Date:** 2026-10-20
+- **Date:** 2026-10-20 (amended 2026-12-05: the PLAN subjects, the deployment-branch setting and self-review as they are now, see the amendment below)
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
 
 ## Context
@@ -97,6 +97,27 @@ Supporting choices:
   new subject that could mint tokens) added by anyone other than the CI
   apply identity. It is deployed by `modules/monitoring` and has not fired
   in a tenant.
+
+## Amendment 2026-12-05: three parts of this record are out of date
+
+The text above is the decision of 2026-10-20. The workflows and settings
+changed later. This is what is true on 2026-12-05.
+
+- **PLAN trusts two subjects, not one.** It also has the credential
+  `plan_main` (display name `github-main-drift`), subject
+  `repo:OWNER@OWNER_ID/REPO@REPO_ID:ref:refs/heads/main`
+  (`modules/pipeline-identity/main.tf`). Three workflows use it:
+  `terraform-apply.yml` job 1 (the review plan of `main`), `config-drift.yml`
+  and `tenant-tests.yml` (both on a schedule or a manual run of `main`).
+  PLAN stays read-only. `main` holds only reviewed, merged code.
+- **The deployment-branch setting is configured.** `after-signup.sh` step C
+  sets `prod` to a custom branch policy with `main` only. Walk-down 21 step 3
+  checks it in the browser. Step C reads back only the two reviewer settings,
+  not the branch policy.
+- **"Prevent self-review" is on** (ADR 0005, amendment 2026-12-05). The first
+  revisit trigger below asks to turn it on; that part is done. A PR also
+  needs 1 code-owner approval since PR #274 (2026-11-10). What is still
+  open: the second person. Today the owner is the only human reviewer.
 
 ## Revisit trigger
 

@@ -13,7 +13,7 @@ Platform as code · [Contoso Health Identity Lab](../../README.md)
 | **Code** | [The tenant tests](../../lab/tenant-tests/README.md) · [The workflow](../../.github/workflows/tenant-tests.yml) |
 | **Test** | [Offline tests against fixtures](../../lab/tenant-tests/tests) |
 | **Decision** | [ADR 0054: the tenant's settings as tests (Proposed)](../../lab/docs/adr/0054-tenant-settings-as-tests.md) |
-| **Runbook** | [Walk-down 35](../../demo/walkdown/35-the-tenants-settings-as-tests.md) |
+| **Runbook** | [Walk-down 35](../../demo/walkdown/35-tenant-settings-as-tests.md) |
 
 ---
 

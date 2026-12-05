@@ -34,7 +34,7 @@ with **Yes** in the trial column before that date. Those features stop when the 
 | 21 | The lab in VS Code and GitHub | `N17-close-vscode-github.mp4` | Recorded 2026-12-03 | No | The repo in VS Code, the Actions runs, the pull request list, the apply approval. | - |
 | 33 | Cost guardrails as code | `N33-cost-guardrails-as-code.mp4` | Prepared, not run (walk-down runbook) | No | The budgets from code, the alert rule test, the spend by day, the real bill beside the estimate. | - |
 | 34 | Policy guardrails on | `N34-policy-guardrails-on.mp4` | Prepared, not run (walk-down runbook) | No | The compliance result before and after, the fix by pull request, the refusal and its alert. | - |
-| 35 | Tenant settings as tests | `N35-the-tenants-settings-as-tests.mp4` | Prepared, not run (walk-down runbook) | No | The test run in the pipeline, the drift made by hand, the two failed checks, the fix. | - |
+| 35 | Tenant settings as tests | `N35-tenant-settings-as-tests.mp4` | Prepared, not run (walk-down runbook) | No | The test run in the pipeline, the drift made by hand, the two failed checks, the fix. | - |
 | 22 | Move an app from AD FS | `N13-adfs-to-entra.mp4` | Recorded 2026-12-03 | No | The AD FS app, the Entra app as code, the test result. | - |
 | 23 | Move the clinic from Okta | `N14-okta.mp4` | Recorded 2026-12-03 | No | The three apps in Okta, the tracker, the first app that trusts Entra, the rollback time. | E58, E184 |
 | 25 | Identity for AI agents | `N25-identity-for-ai-agents.mp4` | Prepared, not run (walk-down runbook) | No | The agent identity, its one permission and end date in code, the run, the refused call, the alarm. | - |

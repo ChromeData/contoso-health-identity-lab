@@ -2,7 +2,7 @@
 
 On this branch, the Terraform this page names (new modules, roots and flags) arrives with the Terraform pull request on Day 0.
 
-- **Status:** Accepted (lab). BUILT: `modules/admin-passkey-gate` (no resources; wired in `envs/dev`; the Authenticator-only check is behind `enable_authenticator_admin_passkeys`, off); `terraform test` 7 of 7 with no provider. Not run in a tenant: no admin holds an Authenticator passkey yet, CA002 and CA021 are report-only. Results are "fill after running".
+- **Status:** Accepted (lab). BUILT: `modules/admin-passkey-gate` (one built-in `terraform_data` that keeps the enforcing change in state, nothing in the tenant, since the amendment below; wired in `envs/dev`; the Authenticator-only check is behind `enable_authenticator_admin_passkeys`, off); `terraform test` 11 of 11 with no provider (2026-12-05). Not run in a tenant: no admin holds an Authenticator passkey yet, CA002 and CA021 are report-only. Results are "fill after running".
 - **Date:** 2026-12-05
 - **Builds on:** ADR 0003 (break-glass), ADR 0016 (passkey profiles), ADR 0020 (CA021 in three changes)
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.

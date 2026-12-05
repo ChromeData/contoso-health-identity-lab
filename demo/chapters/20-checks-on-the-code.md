@@ -2,8 +2,9 @@
 
 Platform as code · [Contoso Health Identity Lab](../../README.md)
 
-**A Kubernetes permission check, and scanners that must fail on an unsafe file before the pipeline trusts them.**
+**A Kubernetes permission check, and scanners seen to fail on an unsafe file on every pull request.**
 
+- The self-test runs on every pull request, but it is not one of the five required checks (`lab/pipelines/ruleset/main-protection.json`), so a red self-test does not block a merge.
 - For TruffleHog the self-test proves the detector, not the gate. The gate fails only on a secret that TruffleHog verifies as live, and no test file can hold a live secret (ADR 0026).
 
 ![Checks on the code](../loops/20-checks-on-the-code.webp)

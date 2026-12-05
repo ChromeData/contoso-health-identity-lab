@@ -21,7 +21,7 @@ Chapters 7, 8 and 20 (config-drift enabled, its federated credential working). R
 2. [PC] GitHub > Actions > tenant-tests > Enable workflow > Run workflow (main). → Green. Summary: Maester 6, Contoso 4 of 4. Note any Maester test "skipped" for a permission. **LIVE**
 3. [PC] The deliberate drift: Entra > Conditional Access > CA001 > Users > Exclude: remove Break-Glass-Admins. Save. Write the time in the ticket. **LIVE**
 4. [PC] Run workflow again. → Red. CT.01: "CA001 - Require MFA for all users (enabled) does not exclude Break-Glass-Admins". MT.1005 fails too. **LIVE**
-5. [PC] Undo it the right way, from the code: Actions > terraform-apply > the last run > Re-run all jobs, then approve. → Plan: CA001 1 to change (the exclusion comes back). Never put it back in the portal. **LIVE**
+5. [PC, WSL] Undo it the right way, from the code: start a new `terraform-apply` run of `main` as the bot, `bash lab/scripts/operator/github-bot/bot-gh gh api repos/ChromeData/contoso-health-identity-lab/dispatches -f event_type=apply-main`. Then the run > Review deployments > Approve (P10 in [19](19-change-access-with-code.md)). Do not click Re-run or Run workflow yourself: you then started the run, and "Prevent self-review" stops your approval. → Plan: CA001 1 to change (the exclusion comes back). Never put it back in the portal. **LIVE**
 6. [PC] Run workflow. → Green. The next night's `config-drift` also shows the change in its history. **LIVE**
 7. [PC] If a Maester test was skipped for a permission: write the read-only role in the ticket; it goes into `extra_plan_graph_roles` in a later bootstrap apply. **LIVE**
 

@@ -100,7 +100,7 @@ _ROWS = [
      "N01-the-blueprints", "3:27", False,
      "The edit in VS Code, the commit, the pull request, the plan comment.", "E01"),
     (5, "Checks on the code", "Scanners that must fail on a bad file.",
-     "A Kubernetes permission check, and scanners that must fail on an unsafe file before the pipeline trusts them.",
+     "A Kubernetes permission check, and scanners seen to fail on an unsafe file on every pull request.",
      "N16-code-checks", "1:29", False,
      "The RBAC check, the scanner self-test on a bad file, the nightly drift check.", ""),
     (5, "The lab in VS Code and GitHub", "The code, the pipeline, and the approval.",
@@ -148,7 +148,7 @@ _ROWS = [
      "The compliance result before and after, the fix by pull request, the refusal and its alert.", "", 34),
     (5, "Tenant settings as tests", "Prepared, not run: Maester and the lab's own checks catch a drift.",
      "Six Maester tests and four checks of the lab's own rules read the tenant with no stored secret. One change made by hand in the portal fails both suites.",
-     "N35-the-tenants-settings-as-tests", None, False,
+     "N35-tenant-settings-as-tests", None, False,
      "The test run in the pipeline, the drift made by hand, the two failed checks, the fix.", "", 35),
     (7, "Identity for AI agents", "Prepared, not run: an AI agent gets one read permission and an end date.",
      "An AI agent gets its own identity: one Graph read that ends in at most 90 days (this run sets 30), a token from a GitHub job with no secret, and an alarm on any call outside that scope.",
@@ -208,6 +208,8 @@ NOTES = {
         "ran before the reviewer gate existed (the repo was private then).",
     ],
     20: [
+        "The self-test runs on every pull request, but it is not one of the five required checks "
+        "(`lab/pipelines/ruleset/main-protection.json`), so a red self-test does not block a merge.",
         "For TruffleHog the self-test proves the detector, not the gate. The gate fails only on a secret that "
         "TruffleHog verifies as live, and no test file can hold a live secret (ADR 0026).",
     ],

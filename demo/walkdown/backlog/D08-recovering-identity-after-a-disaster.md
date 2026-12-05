@@ -17,7 +17,7 @@ Chapter 7 (CA in code), chapter 16 (alerts), chapter 19 (PR flow), DC01 running 
 
 1. [PC] Drill 1: `Connect-MgGraph -Scopes User.ReadWrite.All,Group.ReadWrite.All,Application.ReadWrite.All,Directory.ReadWrite.All`. `Invoke-EntraRestoreDrill.ps1` (report), then `-Apply`. → PASS for every step, seconds per restore, a JSON file. **LIVE**
 2. [PC] Run the hard-delete query. → A High row for the drill's purge. **LIVE**
-3. [PC] Drill 2: a wrong change to CA001, put back from code, is [core chapter 35](../35-the-tenants-settings-as-tests.md): say so and do not repeat it. Here: make a report-only test policy, note the clock, delete it, then Conditional Access > Deleted policies > Restore > Report-only. → The policy is back, report-only; note the minutes. **LIVE**
+3. [PC] Drill 2: a wrong change to CA001, put back from code, is [core chapter 35](../35-tenant-settings-as-tests.md): say so and do not repeat it. Here: make a report-only test policy, note the clock, delete it, then Conditional Access > Deleted policies > Restore > Report-only. → The policy is back, report-only; note the minutes. **LIVE**
 4. [PC, WSL] Drill 3: `run-on-dc.py lab/scripts/dc/dr/Invoke-AdRecycleBinDrill.ps1` (report). If the Recycle Bin is OFF, add `--param Apply=yes --param EnableRecycleBin=yes`; else `--param Apply=yes`. → PASS lines, restore seconds, "group membership came back". **LIVE**
 5. [PC] Explain, do not run: authoritative restore (DSRM, `ntdsutil`), and what a forest recovery needs (ADR 0077 table). **LIVE**
 
