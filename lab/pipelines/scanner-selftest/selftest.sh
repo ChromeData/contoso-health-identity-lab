@@ -58,11 +58,13 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-# The gate's versions. Checkov: the image checkov-action v12.3109.0
-# hard-codes (terraform-plan.yml comment: ghcr.io/bridgecrewio/checkov:3.3.3),
-# pinned here by the digest the tag resolved to on 2026-11-06 (OCI index).
+# The gate's versions. Checkov: the image checkov-action v12.3139.0 (the
+# version terraform-plan.yml pins) hard-codes in its action.yml:
+# ghcr.io/bridgecrewio/checkov:3.4.3, pinned here by the digest the tag
+# resolved to on 2026-12-05 (OCI index). Before that: v12.3109.0 and 3.3.3
+# (digest of 2026-11-06). Re-check both on each checkov-action bump.
 # TruffleHog: exactly the image terraform-plan.yml pins.
-CHECKOV_IMAGE="${CHECKOV_IMAGE:-ghcr.io/bridgecrewio/checkov:3.3.3@sha256:2b82187f1392260528d82d0d10ed7c631129a6f274313de2c9729238462ff40d}"
+CHECKOV_IMAGE="${CHECKOV_IMAGE:-ghcr.io/bridgecrewio/checkov:3.4.3@sha256:bfe9d70bb7f044aba49bd99675813445f106dee6072da583f51008cb667f3a63}"
 TRUFFLEHOG_IMAGE="${TRUFFLEHOG_IMAGE:-ghcr.io/trufflesecurity/trufflehog:3.97.9@sha256:52e67fef4d054ecff5c2ce4b4ae376626d1ef54aa0898b53cac19c25e92e14db}"
 
 MODE="docker"
