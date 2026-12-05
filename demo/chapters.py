@@ -148,7 +148,7 @@ _ROWS = [
      "The compliance result before and after, the fix by pull request, the refusal and its alert.", "", 34),
     (5, "Tenant settings as tests", "Prepared, not run: Maester and the lab's own checks catch a drift.",
      "Six Maester tests and four checks of the lab's own rules read the tenant with no stored secret. One change made by hand in the portal fails both suites.",
-     "N35-the-tenants-settings-as-tests", None, False,
+     "N35-tenant-settings-as-tests", None, False,
      "The test run in the pipeline, the drift made by hand, the two failed checks, the fix.", "", 35),
     (7, "Identity for AI agents", "Prepared, not run: an AI agent gets one read permission and an end date.",
      "An AI agent gets its own identity: one Graph read that ends in at most 90 days (this run sets 30), a token from a GitHub job with no secret, and an alarm on any call outside that scope.",

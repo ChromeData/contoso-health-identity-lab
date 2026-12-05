@@ -1,6 +1,6 @@
 # lab/tenant-tests: the tenant's settings as tests
 
-**Status: BUILT and tested offline, not run against a tenant.** ([ADR 0054](../docs/adr/0054-tenant-settings-as-tests.md), [runbook 35](../../demo/walkdown/35-the-tenants-settings-as-tests.md))
+**Status: BUILT and tested offline, not run against a tenant.** ([ADR 0054](../docs/adr/0054-tenant-settings-as-tests.md), [runbook 35](../../demo/walkdown/35-tenant-settings-as-tests.md))
 
 `.github/workflows/tenant-tests.yml` runs two suites nightly and on demand, read-only, as the PLAN app over GitHub OIDC (no stored secret). A failed test fails the job.
 

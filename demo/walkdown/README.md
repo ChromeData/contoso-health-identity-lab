@@ -37,7 +37,7 @@ Ticket · Must already exist · Steps (`[PC]` in Windows, `[PC, WSL]` in the WSL
 | 8 | [Break-glass accounts](08-break-glass-accounts.md) | 20 | [Checks on the code](20-checks-on-the-code.md) | 32 | [Device health as a gate](32-device-health-as-a-gate.md) |
 | 9 | [Temporary admin rights](09-temporary-admin-rights.md) | 21 | [The lab in VS Code and GitHub](21-the-lab-in-vs-code-and-github.md) | 33 | [Cost guardrails as code](33-cost-guardrails-as-code.md) |
 | 10 | [Admin passwords and recorded sessions](10-admin-passwords-and-recorded-sessions.md) | 22 | [Move an app from AD FS](22-move-an-app-from-ad-fs.md) | 34 | [Policy guardrails on](34-policy-guardrails-on.md) |
-| 11 | [Harden Active Directory](11-harden-active-directory.md) | 23 | [Move the clinic from Okta](23-move-the-clinic-from-okta.md) | 35 | [The tenant's settings as tests](35-the-tenants-settings-as-tests.md) |
+| 11 | [Harden Active Directory](11-harden-active-directory.md) | 23 | [Move the clinic from Okta](23-move-the-clinic-from-okta.md) | 35 | [The tenant's settings as tests](35-tenant-settings-as-tests.md) |
 | 12 | [Admin access in AWS and Azure](12-admin-access-in-aws-and-azure.md) | 24 | [Prove the alarms work](24-prove-the-alarms-work.md) |  |  |
 
 **Two pull requests.** This branch has the runbooks, scripts, rules and tests. The Terraform of the review fixes and of chapters 25 to 35 and the backlog (every new module, root and flag, such as `enable_dc_run_command_alert_mail`) arrives with the Terraform pull request on Day 0 ([RUN-PLAN](RUN-PLAN.md), Day 0 line 6). A runbook step that names a new flag or module needs that pull request first.

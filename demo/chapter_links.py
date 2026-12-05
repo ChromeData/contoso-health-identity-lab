@@ -274,10 +274,10 @@ LINKS = {
         "decision": [("ADR 0053: policy guardrails on (Proposed)", ADR + "0053-policy-guardrails-on.md")],
         "runbook": [("Walk-down 34", "demo/walkdown/34-policy-guardrails-on.md")],
     },
-    "N35-the-tenants-settings-as-tests": {
+    "N35-tenant-settings-as-tests": {
         "code": [("The tenant tests", "lab/tenant-tests/README.md"), ("The workflow", ".github/workflows/tenant-tests.yml")],
         "test": [("Offline tests against fixtures", "lab/tenant-tests/tests")],
         "decision": [("ADR 0054: the tenant's settings as tests (Proposed)", ADR + "0054-tenant-settings-as-tests.md")],
-        "runbook": [("Walk-down 35", "demo/walkdown/35-the-tenants-settings-as-tests.md")],
+        "runbook": [("Walk-down 35", "demo/walkdown/35-tenant-settings-as-tests.md")],
     },
 }

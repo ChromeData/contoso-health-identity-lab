@@ -318,7 +318,7 @@ Runbook: demo/walkdown/34-policy-guardrails-on.md",Medium,walkdown,chapter-34,34
 
 Done when: One green run, one red run that names CA001, and one green run after the fix are linked in the ticket.
 
-Runbook: demo/walkdown/35-the-tenants-settings-as-tests.md",Medium,walkdown,chapter-35,35
+Runbook: demo/walkdown/35-tenant-settings-as-tests.md",Medium,walkdown,chapter-35,35
 Intake: AWS IAM Identity Center (SAML + SCIM),"Request: Fill the 12 fields of the app onboarding intake form for AWS IAM Identity Center in this ticket. Copy the answers from lab/docs/integrations.md, record 2.
 
 Done when: Every field has an answer, or a gap is on the exception register with an end date.
