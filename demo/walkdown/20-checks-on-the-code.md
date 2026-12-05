@@ -4,7 +4,7 @@ Day 15 · 1 h · cost: $0 (GitHub Actions on a public repo; kind in WSL)
 
 ## Ticket (open it first)
 
-- **Summary:** Ch20: prove each scanner fails on a bad file before the pipeline trusts it
+- **Summary:** Ch20: prove each scanner fails on a bad file, on every pull request
 - **Priority:** Medium
 - **Request:** Show that Checkov and TruffleHog catch a known-bad fixture and pass its clean twin on every PR, run the Kubernetes permission check, and run the nightly drift check once on the new tenant.
 - **Done when:** A PR shows the self-test green, and `config-drift` runs green against a fresh baseline.
@@ -26,6 +26,7 @@ Chapter 21. Task B6 reversed for `config-drift` only: enable it again (Actions >
 ## Say this (in your own words)
 
 - A check counts only after it has been seen to fail: the scanners run on every PR against a fixture they must catch and a clean twin they must pass. (ADR 0026)
+- The self-test is not one of the five required checks of the merge rule (`lab/pipelines/ruleset/main-protection.json`). So a red self-test shows on the PR, but it does not block the merge: a person must see it. Checkov and TruffleHog themselves are required checks. (ruleset, 2026-12-05)
 - For TruffleHog, the self-test proves the detector, not the gate. The gate fails only on a secret that TruffleHog verifies as live, so a secret it cannot verify merges. No test file can hold a live secret. (ADR 0026, `selftest.sh`)
 - A Checkov update once broke the nightly Kubernetes pipeline with no change on my side: a pod had no NetworkPolicy. I added a deny-all-inbound policy. (field note 6)
 - The drift check reads the tenant every night and opens an issue; it never reverts anything by itself: the way back is always a PR. (ADR 0021, field note 5)
