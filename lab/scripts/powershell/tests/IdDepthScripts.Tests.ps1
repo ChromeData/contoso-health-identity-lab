@@ -1,4 +1,3 @@
-#Requires -Modules @{ ModuleName = 'Pester'; RequiredVersion = '5.7.1' }
 # Pester 5 tests for the identity-depth backlog scripts (demo/walkdown/backlog,
 # INDEX-iddepth.md). Pure functions are pulled out of each script's syntax
 # tree (Get-ScriptFunctionBlock), so no tenant, no Graph, no AD is touched.

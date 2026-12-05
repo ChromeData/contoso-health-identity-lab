@@ -1,4 +1,3 @@
-#Requires -Modules @{ ModuleName = 'Pester'; RequiredVersion = '5.7.1' }
 <#
     The row-level backlog rules (identity depth, ADR 0071 and 0072) run offline
     on KqlLite (lab/scripts/monitoring/tests/KqlLite.ps1) against the SAME case
