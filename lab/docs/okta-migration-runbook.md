@@ -15,13 +15,17 @@ users. What production adds is called out as **[prod]**.
 
 ## Phase 0 — Inventory and decide (no user impact)
 
+The "Lab" column is the inventory of 2026-11-07 (E115) and the tracker of
+2026-11-08 ([`tracker.md`](../okta-migration/tracker.md)). Until 2026-12-05 it
+listed only the first plan (one bookmark app, Okta Verify, default policies).
+
 | Inventory item | Where to get it | Lab |
 |---|---|---|
-| Apps in Okta + protocol (SAML / OIDC / SWA / bookmark) | Okta Admin → Applications; Okta API `GET /api/v1/apps` | 1 SAML/bookmark app "Clinic Scheduling (legacy)" |
-| Assignment model per app (groups vs. individuals) | Okta app → Assignments | 1 group |
-| Okta groups and rules | Directory → Groups / Group rules | Clinic-Staff |
-| MFA factors in use | Security → Authenticators | Okta Verify |
-| Okta sign-on and session policies | Security → Authentication policies | default |
+| Apps in Okta + protocol (SAML / OIDC / SWA / bookmark) | Okta Admin → Applications; Okta API `GET /api/v1/apps` | 3 apps: Clinic Lab Results (OIDC), Clinic Billing (SAML), Clinic Scheduling (legacy) (bookmark) |
+| Assignment model per app (groups vs. individuals) | Okta app → Assignments | Groups: Clinic-Staff (Lab Results, Scheduling), Clinic-Billing (Billing) |
+| Okta groups and rules | Directory → Groups / Group rules | Clinic-Staff (by login domain), Clinic-Billing (by department) |
+| MFA factors in use | Security → Authenticators | Okta's two-factor policies; the super admin has FastPass (phishing-resistant) |
+| Okta sign-on and session policies | Security → Authentication policies | "Clinic clinical apps" (two factors, re-auth every 8 h, catch-all deny) and "Any two factors" |
 | Any Okta-mastered profile attributes | Directory → Profile editor | none, HR is the source |
 | Inbound federation / SCIM *into* apps from Okta | App → Provisioning | none |
 
@@ -80,7 +84,8 @@ order). The client secret stays a manual hand-off, on purpose.
 5. Conditional Access already applies, because the sign-in happens at Entra.
 
 **Validate:** in a private window, open Okta, enter
-`dana.okafor@<domain>`, and you're sent to Entra → MFA → back to the Okta
+a clinic user's hospital login (in the first run `dana.okafor@<domain>`; in
+the rebuild any active hospital user), and you're sent to Entra → MFA → back to the Okta
 dashboard. Okta System Log shows the IdP sign-in. Entra sign-in logs show app
 `okta-clinic-idp` with the CA result. Then rehearse the rollback, timed.
 **Rollback:** `routing_rule_active = false` in `lab/terraform/okta`, one
@@ -104,7 +109,12 @@ rules are **RAN · tenant** in the Okta org (E115). Wave 1 (*Clinic Lab
 Results*, OIDC) is pre-staged in Entra as code (PR #219: app, group, CA061)
 and its cut-over is scripted with a timed rollback:
 [`lab/okta-migration/`](../okta-migration/README.md). The tracker there is
-generated from the Okta API and Graph.
+generated from the Okta API and Graph. **Wave 1 RAN · tenant on 2026-11-08
+(E184):** steps 1 to 3 and 5 for Clinic Lab Results; cut-over 30 s, rollback
+34 s, cut-over back 26 s. Step 4 did not apply (Okta did not provision the
+app). Step 6 did not run: the Okta app is active, assigned and hidden. Wave 2
+did not move: Clinic Billing has no billing service provider in the lab, and
+Clinic Scheduling is a bookmark with no SSO from the vendor.
 
 Per app (repeat for each wave):
 
@@ -117,8 +127,9 @@ Per app (repeat for each wave):
 | 5. Confirm | Entra sign-in logs show the app. Okta System Log shows **zero** sign-ins to it for 7 days. | — |
 | 6. Retire | Unassign and deactivate the Okta app. | Reactivate (it was kept) |
 
-**Lab:** move "Clinic Scheduling (legacy)" from Okta to an Entra non-gallery
-app and show steps 1, 3 and 5. **[prod]** Run this per wave with a change
+**Lab:** wave 1 moved "Clinic Lab Results" (above). The first plan, to move
+"Clinic Scheduling (legacy)" to an Entra non-gallery app, was dropped: it is
+a bookmark, so it becomes an Entra linked sign-on tile when it moves. **[prod]** Run this per wave with a change
 ticket per app (ServiceNow). Freeze windows apply.
 
 ---

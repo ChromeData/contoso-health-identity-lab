@@ -1,0 +1,27 @@
+// Workbook tile: time from HR leaver to Entra account disabled (minutes),
+// last 30 days. Same pairing as lab/kql/hr-leaver-lag.kql and the KPI
+// hr_to_disable_minutes of 08-Measure-KPIs.ps1. Target 30 minutes
+// (iam-operating-model.md, section 3).
+let InboundApp = "Contoso HR Inbound Provisioning";
+let CloudSyncApp = "corp.contosohealthlab.com";
+let Leavers = AADProvisioningLogs
+| where TimeGenerated > ago(30d)
+| where tostring(parse_json(ServicePrincipal).Name) == InboundApp
+| mv-apply mp = todynamic(ModifiedProperties) on (
+    where tostring(mp.displayName) =~ "accountDisabled" and tostring(mp.newValue) =~ "True" | take 1)
+| where isnotempty(mp)
+| project LeaverTime = TimeGenerated, AdObjectGuid = tostring(parse_json(TargetIdentity).Id);
+let Disabled = AADProvisioningLogs
+| where TimeGenerated > ago(30d)
+| where tostring(parse_json(ServicePrincipal).Name) == CloudSyncApp
+| where tostring(parse_json(ProvisioningStatusInfo).Status) =~ "success"
+| mv-apply mp = todynamic(ModifiedProperties) on (
+    where tostring(mp.displayName) =~ "AccountEnabled" and tostring(mp.newValue) =~ "False" | take 1)
+| where isnotempty(mp)
+| project CloudTime = TimeGenerated, AdObjectGuid = tostring(parse_json(SourceIdentity).Id);
+Leavers
+| join kind=inner Disabled on AdObjectGuid
+| where CloudTime >= LeaverTime
+| summarize CloudTime = min(CloudTime) by LeaverTime, AdObjectGuid
+| extend Minutes = datetime_diff("minute", CloudTime, LeaverTime)
+| summarize Leavers = count(), MedianMinutes = percentile(Minutes, 50), MaxMinutes = max(Minutes), Over30 = countif(Minutes > 30)

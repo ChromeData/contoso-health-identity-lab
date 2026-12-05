@@ -1,0 +1,26 @@
+# =============================================================================
+# lab/oidc/grafana/compose.yaml - chapter 30 (ADR 0045)
+# Grafana OSS, the real product, in one local container, signing people in
+# with Microsoft Entra ID (OpenID Connect, authorization code + PKCE).
+#   cp .env.example .env     # fill in the tenant id and client id (no secret)
+#   docker compose up -d     # in WSL, from this folder
+#   open http://localhost:26000
+# Prefix pa2-, ports 26000-26099 (shared lab convention for this chapter set).
+# The image is pinned by digest (grafana/grafana-oss:13.0.2, read 2026-12-05).
+# =============================================================================
+name: pa2-grafana
+
+services:
+  grafana:
+    image: grafana/grafana-oss:13.0.2@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
+    container_name: pa2-grafana
+    ports:
+      - "127.0.0.1:26000:3000"   # this PC only
+    env_file: .env
+    volumes:
+      - ./grafana.ini:/etc/grafana/grafana.ini:ro
+      - pa2-grafana-data:/var/lib/grafana
+    restart: "no"
+
+volumes:
+  pa2-grafana-data:

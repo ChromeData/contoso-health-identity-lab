@@ -2,7 +2,7 @@
 
 Identity lifecycle · [Contoso Health Identity Lab](../../README.md)
 
-**Sam gets access from his job title: an access package, AWS sign-in through Entra, and read-only access to the patient portal.**
+**Sam gets access from his job title: an access package (made by the code change in chapter 19, before his hire), AWS sign-in through Entra, and view-only access to the patient-portal stand-in.**
 
 ![Access on day one](../loops/03-access-on-day-one.webp)
 

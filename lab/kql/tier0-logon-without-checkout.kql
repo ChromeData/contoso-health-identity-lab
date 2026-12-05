@@ -14,8 +14,9 @@
 //   Every Tier-0 logon on a domain controller that PAM does not account for.
 //   Three classes (the Class column):
 //   Vaulted - tier0-admin-01/02 are Domain Admins whose passwords only the
-//     PAM vault knows (lab/pam: Vault LDAP library = the local PAM harness,
-//     exclusive check-out, password rotated on check-in). A legitimate logon
+//     PAM vault knows (Delinea Secret Server, chapter 31, ADR 0050: Require
+//     Check Out, password changed on check-in. Before ADR 0036 the local
+//     HashiCorp Vault harness, lab/pam, did the same job). A legitimate logon
 //     ALWAYS sits inside a check-out window. One with no check-out around it
 //     means the credential was used outside PAM: a stolen hash/ticket
 //     (pass-the-hash, golden ticket), a password someone kept from an earlier
@@ -35,14 +36,15 @@
 //   Covered = some check-out of the SAME account has
 //     check-out time - Grace  <=  logon time  <=  session end + Grace
 //   where session end = the first check-in after the check-out, capped at
-//   check-out + MaxCheckout (Vault does not audit an expiry check-in, and the
-//   library TTL in lab/pam/lib.sh is 1 h).
+//   check-out + MaxCheckout (an expiry check-in may not be audited; the
+//   vault's check-out lasts 1 h, as the old harness's library TTL did).
 //
 // HOW THE VAULT EVIDENCE GETS HERE (designed + implemented in this lab)
-//   Vault file audit device (/vault/logs/audit.log, enabled by pam-up.sh)
-//     -> lab/scripts/monitoring/ingest-vault-audit.sh (operator laptop,
-//        --follow 60): keeps check-out / check-in rows only, resolves the
-//        HMAC'd account names with sys/audit-hash, adds a heartbeat row per run
+//   Delinea Secret Server audit export (JSON, chapter 31)
+//     -> lab/pam/secret-server/ss_audit_feed.py send: maps each secret to its
+//        AD account (feed-config.json), adds a heartbeat row per run
+//   (History: before ADR 0036 the HashiCorp Vault file audit device went
+//    through lab/scripts/monitoring/ingest-vault-audit.sh the same way.)
 //     -> Azure Monitor Logs Ingestion API (DCE + DCR, Entra token via az login)
 //     -> custom table VaultCheckout_CL (all three created by
 //        modules/monitoring when enable_itdr_detections = true).

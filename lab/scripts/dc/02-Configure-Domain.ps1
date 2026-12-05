@@ -18,7 +18,10 @@
       KDS key    required for the gMSA the Entra provisioning agent creates
       AD CS      Enterprise Root CA -> the DC auto-enrolls a certificate ->
                  LDAPS on 636 (Vault's LDAP secrets engine only talks LDAPS)
-      Accounts   svc-vault-rotator  Vault's bind/reconcile account (CPM role)
+      Accounts   (default mode 'create': the HashiCorp Vault stand-in of
+                 ADR 0007, retired by ADR 0036. The walk-down passes
+                 'tier0-only' for the Delinea vault: see -VaultAccounts.)
+                 svc-vault-rotator  Vault's bind/reconcile account (CPM role)
                  (svc-pam-discovery, the read-only discovery bind, was retired on
                                     2026-11-07 with the Vault stand-in, ADR 0036:
                                     Remove-PamDiscoveryAccount.ps1. Not created.)
@@ -49,6 +52,26 @@
 
 .PARAMETER Departments
     One OU per HR department (must match hr_feed.csv 'dept' values).
+
+.PARAMETER SkipVaultAccounts
+    Do not create svc-vault-rotator, svc-backup and tier0-admin-01/02, and do
+    not grant svc-vault-rotator Reset Password on AdminSDHolder. Those served
+    the Vault stand-in (lab/pam, an earlier local build, superseded by
+    ADR 0036). Since then nothing rotates them, and svc-vault-rotator is
+    Tier 0 (2026-12-05 review). Without the switch the script behaves as
+    before. It never deletes accounts that already exist.
+
+.PARAMETER VaultAccounts
+    'skip' does the same as -SkipVaultAccounts. Use it through run-on-dc.py or
+    az vm run-command: run-command parameters are strings, so a switch
+    cannot be passed there (--param VaultAccounts=skip).
+    'tier0-only' makes tier0-admin-01/02 (Domain Admins, random passwords
+    that are not stored): the two accounts the Delinea vault of chapter 31
+    takes over and rotates (ADR 0050). It also makes the vault's reconcile
+    account svc-vault-rotator (password to Key Vault) with Reset Password on
+    AdminSDHolder only: without it the vault cannot reset the two accounts.
+    No svc-backup, no ServiceAccounts OU delegation. The walk-down passes
+    this value.
 #>
 #Requires -Version 5.1
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '',
@@ -59,11 +82,18 @@
 param(
     [Parameter(Mandatory)] [string]$KeyVaultName,
     [Parameter(Mandatory)] [string]$UpnSuffix,
-    [string[]]$Departments = @('Nursing', 'ICU', 'Radiology', 'Billing', 'Administration', 'Information Technology')
+    [string[]]$Departments = @('Nursing', 'ICU', 'Radiology', 'Billing', 'Administration', 'Information Technology'),
+    # Skip sections 6 and 7: the accounts and the AdminSDHolder delegation of
+    # the retired Vault stand-in (ADR 0036). Nothing rotates them since then.
+    [switch]$SkipVaultAccounts,
+    # The same as -SkipVaultAccounts, as a string: run-command parameters are
+    # strings (see Clear-LeaverAdGroups.ps1), so the walk-down passes this one.
+    [ValidateSet('create', 'skip', 'tier0-only')] [string]$VaultAccounts = 'create'
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+if ($VaultAccounts -in 'skip', 'tier0-only') { $SkipVaultAccounts = [switch]$true }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 # Host stream, NOT Write-Output: anything on the success stream inside Confirm-OU /
@@ -206,8 +236,12 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "certutil -pulse exited $LASTEXITCODE -
 else { Write-Step 'Autoenrollment pulsed - LDAPS is live once the DC certificate lands (usually < 2 min)' }
 
 # ---------------------------------------------------------------------------
-# 6. PAM-managed accounts
+# 6. PAM-managed accounts (skipped with -SkipVaultAccounts)
 # ---------------------------------------------------------------------------
+if ($SkipVaultAccounts) {
+    Write-Step 'Vault stand-in accounts and their AdminSDHolder delegation skipped (-SkipVaultAccounts, ADR 0036)'
+}
+else {
 Write-Step 'PAM accounts'
 $rotator = Confirm-User 'svc-vault-rotator' $svcOu 'Vault LDAP secrets engine bind/reconcile account (CPM role). Tier 0 - see script header.'
 if ($rotator.Password) {
@@ -252,6 +286,47 @@ $rootDse = [ADSI]'LDAP://RootDSE'
 $rootDse.Put('runProtectAdminGroupsTask', 1)
 $rootDse.SetInfo()
 Write-Step 'Delegations applied (ServiceAccounts OU + AdminSDHolder); SDProp triggered'
+}   # end of: if (-not $SkipVaultAccounts)
+
+# 6b. The Delinea vault of chapter 31 (-VaultAccounts tier0-only, ADR 0050):
+# the two Tier-0 accounts it takes over, and ONE reconcile account it uses to
+# reset them. Their random passwords are not stored: the vault resets them
+# with the reconcile account and becomes their only holder.
+# The reconcile account keeps the name svc-vault-rotator: the DC's Key Vault
+# role is limited by ABAC to that secret name (modules/dc-vm), and changing
+# the list needs the vault lock lifted. It gets Reset Password on
+# AdminSDHolder only (tier0-admin-0x are Domain Admins: SDProp overwrites any
+# OU delegation on them), so it is effectively Tier 0. Its password goes to
+# Key Vault only; the vault rotates it too once it is onboarded (runbook 31).
+# No svc-backup and no ServiceAccounts OU delegation in this mode.
+if ($VaultAccounts -eq 'tier0-only') {
+    Write-Step 'PAM vault accounts (chapter 31): tier0-admin-01, tier0-admin-02 and the reconcile account svc-vault-rotator'
+    foreach ($vaultTier0 in @('tier0-admin-01', 'tier0-admin-02')) {
+        $t = Confirm-User $vaultTier0 $privOu 'Tier-0 admin - held and rotated by the Delinea vault (chapter 31, ADR 0050).'
+        Set-ADAccountControl -Identity $t.User -AccountNotDelegated $true   # "sensitive and cannot be delegated"
+        if (-not (Get-ADGroupMember 'Domain Admins' | Where-Object SamAccountName -eq $vaultTier0)) { Add-ADGroupMember 'Domain Admins' -Members $vaultTier0 }
+    }
+    $reconcile = Confirm-User 'svc-vault-rotator' $svcOu 'Delinea vault reconcile account: resets tier0-admin-01/02 (chapter 31, ADR 0050). Tier 0 - see script header.'
+    if ($reconcile.Password) {
+        Set-KeyVaultSecret -Vault $KeyVaultName -Name 'svc-vault-rotator' -Value $reconcile.Password
+        Write-Step '  svc-vault-rotator password stored in Key Vault (value not displayed)'
+    }
+    $who = "$netbios\svc-vault-rotator"
+    $adminSd = "CN=AdminSDHolder,CN=System,$base"
+    # dsacls never throws in 5.1: check its exit code, then read the grant back.
+    $out = dsacls $adminSd /G "${who}:CA;Reset Password" "${who}:WP;pwdLastSet" "${who}:WP;lockoutTime"
+    if ($LASTEXITCODE -ne 0) { throw "dsacls on $adminSd failed (exit $LASTEXITCODE): $($out -join ' ')" }
+    $resetPwd = [guid]'00299570-246d-11d0-a768-00aa006e0529'   # User-Force-Change-Password (Reset Password)
+    $sd = (Get-ADObject $adminSd -Properties nTSecurityDescriptor).nTSecurityDescriptor
+    $ace = $sd.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | Where-Object {
+        $_.IdentityReference.Value -eq $reconcile.User.SID.Value -and $_.ObjectType -eq $resetPwd -and $_.AccessControlType -eq 'Allow' }
+    if (-not $ace) { throw "Reset Password ACE for $who missing on $adminSd after dsacls - the vault could not reset the Tier-0 accounts" }
+    # Run SDProp now instead of waiting up to 60 minutes.
+    $rootDse = [ADSI]'LDAP://RootDSE'
+    $rootDse.Put('runProtectAdminGroupsTask', 1)
+    $rootDse.SetInfo()
+    Write-Step 'Reconcile delegation applied (AdminSDHolder); SDProp triggered'
+}
 
 # ---------------------------------------------------------------------------
 # 8. Hand-off: the OU mapping expression for API-driven provisioning

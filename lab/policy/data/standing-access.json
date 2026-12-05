@@ -1,0 +1,31 @@
+{
+  "standing_access": {
+    "_about": "Reviewed exceptions to rules SP1 and SP3 (lab/policy/terraform/standing_privilege.rego) and to PS1 and PS2 (public_storage.rego). Each entry is a Terraform address pattern from envs/dev, with the reason. A change to this file is a change to who may hold standing privilege: it needs its own pull request and the code owner's review (ADR 0083).",
+    "directory_role_assignment_allowlist": [
+      "module.groups.azuread_directory_role_assignment.break_glass_global_admin",
+      "module.pim.azuread_directory_role_assignment.priv_admins",
+      "module.pim.azuread_directory_role_assignment.pim_tier*",
+      "module.pim.azuread_directory_role_assignment.pim_tier_additional*",
+      "module.pim.azuread_directory_role_assignment.demo_readers*",
+      "azuread_directory_role_assignment.connect_health_registration*"
+    ],
+    "directory_role_assignment_reasons": {
+      "module.groups.azuread_directory_role_assignment.break_glass_global_admin": "Break-glass accounts hold Global Administrator permanently by design (ADR 0003).",
+      "module.pim.azuread_directory_role_assignment.priv_admins": "The role is held by the Privileged-IAM-Admins group; people are eligible members only (ADR 0002).",
+      "module.pim.azuread_directory_role_assignment.pim_tier*": "Roles held by the PIM tier groups; people are eligible members only (ADR 0020).",
+      "module.pim.azuread_directory_role_assignment.pim_tier_additional*": "Extra roles held by the same PIM tier groups (ADR 0020).",
+      "module.pim.azuread_directory_role_assignment.demo_readers*": "Read-only roles held by the PIM-Demo-Readers group (ADR 0020).",
+      "azuread_directory_role_assignment.connect_health_registration*": "Time-boxed registration role for Connect Health, removed after use (ADR 0031)."
+    },
+    "azure_role_assignment_allowlist": [],
+    "azure_role_assignment_reasons": {},
+    "public_storage_allowlist": [
+      "module.cba_trust*.azurerm_storage_account.crl",
+      "module.cba_trust*.azurerm_storage_container.crl"
+    ],
+    "public_storage_reasons": {
+      "module.cba_trust*.azurerm_storage_account.crl": "Rules PS1 and PS2 (public_storage.rego). The certificate revocation list of the lab CA (backlog D02, ADR 0071). RFC 5280: a CRL is fetched without a sign-in by anyone who checks a certificate, and Entra ID fetches it from the internet. The account holds the CRL only; it is signed and lists serial numbers.",
+      "module.cba_trust*.azurerm_storage_container.crl": "The container of that CRL: anonymous read of blobs, no listing (container_access_type blob)."
+    }
+  }
+}

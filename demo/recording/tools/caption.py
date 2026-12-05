@@ -6,7 +6,7 @@ Reads <dir>/watch-lines.json (each step: piece, at, end, text) and every
 One caption style for everything: the script card's look (dark, white
 text, a thin grey edge), in a band added under the picture, so a caption never
 covers what is on screen (the clip becomes W x (H + BAND)).
-The edge was amber until 2026-12-01; the owner asked for no orange.
+The edge was amber until 2026-12-01; it is grey since then (no orange).
 """
 import json, os, re, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont

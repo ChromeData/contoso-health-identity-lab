@@ -43,8 +43,11 @@ TR={'build':{str(i):{'id':l,'text':lines.get(l,'')} for i,l in build_line.items(
 # ---------- every bubble opens the real thing: the live page and the code ----------
 E='https://entra.microsoft.com/#view/'
 _ids=json.load(open(ASSETS/'ids.json'))
-AZ='https://portal.azure.com/#@ContosoHealthLab.onmicrosoft.com/resource'
-RG='/subscriptions/de0b2a93-1c62-47b3-aaaf-1bdd1939a274/resourceGroups/rg-identity-lab'
+# The first tenant's ids are the defaults; a rebuilt lab sets LAB_TENANT_DOMAIN and
+# LAB_SUBSCRIPTION_ID (lab/setup/handback.env, as lab/bastion/capture.sh reads them).
+import os
+AZ='https://portal.azure.com/#@'+(os.environ.get('LAB_TENANT_DOMAIN') or 'ContosoHealthLab.onmicrosoft.com')+'/resource'
+RG='/subscriptions/'+(os.environ.get('LAB_SUBSCRIPTION_ID') or 'de0b2a93-1c62-47b3-aaaf-1bdd1939a274')+'/resourceGroups/rg-identity-lab'
 GH='https://github.com/ChromeData/contoso-health-identity-lab'
 T=GH+'/tree/main/'; B=GH+'/blob/main/'
 U={'entra':'https://entra.microsoft.com/','users':E+'Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers',

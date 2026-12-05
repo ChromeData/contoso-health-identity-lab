@@ -139,7 +139,7 @@ window.GUIDE_NOTES = {
   'setup:5': [
     'A SIEM collects logs and runs alarm rules on them.',
     'Sentinel is the Microsoft SIEM. Splunk reads the same records.',
-    '29 alarm rules are in code. 15 run in Sentinel today, with the Fusion rule from Microsoft.',
+    '45 alarm rules are in code, 29 of them from the first run. 15 ran in Sentinel at the end of that run, with the Fusion rule from Microsoft.',
     'Misuse is found with either tool.',
   ],
   'setup:5.1': [

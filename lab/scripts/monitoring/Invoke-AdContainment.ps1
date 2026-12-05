@@ -24,11 +24,12 @@
       * Synced users: Cloud Sync carries accountEnabled=false to Entra on its
         next cycle (about 2 minutes, verify: Cloud Sync interval); the
         playbook already revoked the Entra refresh tokens.
-      * Tier-0 Vault accounts: force a Vault check-in so Vault ROTATES the
-        password (lab/pam: ./psm-session.sh checkin <account>, or as a Vault
-        operator: vault write ldap/library/manage/tier0-admins/check-in
-        service_account_names=<account>). Disable stops new logons; the
-        rotation kills a stolen NT hash / password for good.
+      * Tier-0 accounts: also ROTATE the password. A person runs
+        lab/scripts/dc/rotate-tier-admin.py (t0/t1/t2-adm-01) or
+        rotate-build-admin.py (contosoadmin). Disable stops new logons; the
+        rotation kills a stolen NT hash / password for good. (Until
+        2026-12-05 this said "force a Vault check-in": the Vault stand-in,
+        lab/pam, is an earlier local build, superseded by ADR 0036.)
       * Kerberos tickets already issued stay valid until they expire (TGT
         lifetime, 10 h by default); the DC refuses renewals and new service
         tickets for a disabled account (verify: on the lab DC).

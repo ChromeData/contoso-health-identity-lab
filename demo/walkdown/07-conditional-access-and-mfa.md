@@ -7,7 +7,7 @@ Day 1 (part 1: all report-only) and Day 9 (part 2: graduate) · 1 h each day · 
 - **Summary:** Ch07: Conditional Access as code, report-only first, then graduate one policy per PR
 - **Priority:** Highest
 - **Request:** Apply the sign-in policies in report-only mode, read the report-only results, then enforce them one pull request at a time.
-- **Done when:** The policy list in Entra matches `ca_policy_states` in `lab.tfvars`, and each graduation has its own merged PR.
+- **Done when:** Each policy whose flag is on shows in Entra in the state that `ca_policy_states` in `lab.tfvars` gives it, and each graduation has its own merged PR.
 
 ## Must already exist
 
@@ -24,9 +24,11 @@ Chapter 21. E5 licences assigned to `admin@` and the test users (Day 0). Break-g
 
 ## Say this (in your own words)
 
-- The first policy I tried to enforce failed with "400 BadRequest: Security defaults". A new tenant ships with security defaults on; I turned them off and enforced CA001 first, so the gap was about an hour. (field note 2, E30a)
+- The first policy I tried to enforce failed with "400 BadRequest: Security defaults". A new tenant ships with security defaults on. I turned them off at 22:12 UTC; three other policies went on first, and CA001 (MFA for all users) went on 66 minutes later. The run sheet now says: graduate CA001 early. This time CA001 goes first. (field note 2, E30a, #79, #55)
 - I graduated the policies one PR at a time, with the report-only counts in each PR body: 0 would-be blocks; CA010's 60 failures were my own device-code sign-ins. (E30)
 - Risk-based policies act at High risk only; Medium goes to the SOC. (ADR 0015)
+- CA006 asks a high-risk user for a secure password change. Every HR worker is synced from AD, and password writeback is not set up or tested in this lab, so for them CA006 acts as a block until writeback works. (ADR 0015)
+- CA002 is report-only to gather data. CA021 is different: it is written but dormant. PIM asks for its authentication context only after CA021 is enforced, so in report-only it logs nothing, and PIM's own MFA check guards Tier-0 activation today. (`modules/conditional-access/admins.tf`)
 
 ## If it goes wrong
 

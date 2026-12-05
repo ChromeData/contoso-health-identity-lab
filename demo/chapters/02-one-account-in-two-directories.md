@@ -14,7 +14,7 @@ Identity lifecycle · [Contoso Health Identity Lab](../../README.md)
 |---|---|
 | **Code** | [Cloud Sync agent install](../../lab/scripts/dc/04-Install-CloudSyncAgent.ps1) · [Sync configuration](../../lab/scripts/dc/configure-sync.py) · [The domain controller scripts](../../lab/scripts/dc/README.md) |
 | **Test** | [Domain controller script tests](../../lab/scripts/dc/tests) |
-| **Evidence** | [Capture log, row E52](../../lab/evidence/capture-log.csv) |
+| **Evidence** | [Capture log, rows E174, E52](../../lab/evidence/capture-log.csv) |
 | **Decision** | [ADR 0001: Cloud Sync, not Connect Sync](../../lab/docs/adr/0001-cloud-sync-vs-connect-sync.md) |
 
 ---

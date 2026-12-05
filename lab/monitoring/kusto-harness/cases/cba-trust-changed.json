@@ -1,0 +1,178 @@
+{
+  "rule": "cba-trust-changed",
+  "about": "Backlog D02 (ADR 0071). Trust-store and X.509 method changes. The activity names are NOT published by Microsoft; these fixtures use plausible names and the rule matches word fragments until the D02 build shows the real ones (verify note in the rule).",
+  "defaults": {
+    "AuditLogs": {
+      "Category": "Policy",
+      "Result": "success",
+      "CorrelationId": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "InitiatedBy": {
+        "user": {
+          "id": "11111111-1111-1111-1111-111111111111",
+          "displayName": null,
+          "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+          "ipAddress": "203.0.113.7",
+          "roles": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "ca-added-to-pki",
+      "kind": "positive",
+      "label": "A certificate authority is added to a PKI container",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Add certificate authority",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "ContosoLabPKI",
+                "type": "Other",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Severity": "High",
+          "Kind": "TrustStore",
+          "Actor": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+          "ActorIp": "203.0.113.7"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "pki-container-created",
+      "kind": "positive",
+      "label": "A PKI container is created (Graph: certificateBasedAuthConfigurations)",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Create certificate based auth configuration",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "ContosoLabPKI",
+                "type": "Other",
+                "modifiedProperties": []
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "TrustStore"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "x509-method-weakened",
+      "kind": "positive",
+      "label": "The authentication methods policy changes the X.509 method",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Authentication Methods Policy Update",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "Authentication Methods Policy",
+                "type": "Policy",
+                "modifiedProperties": [
+                  {
+                    "displayName": "AuthenticationMethodsPolicy",
+                    "oldValue": null,
+                    "newValue": "\"{\\\"id\\\":\\\"X509Certificate\\\",\\\"authenticationModeConfiguration\\\":{\\\"x509CertificateAuthenticationDefaultMode\\\":\\\"x509CertificateSingleFactor\\\"}}\""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "Kind": "MethodPolicy",
+          "Severity": "High"
+        }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "passkey-method-change-is-quiet",
+      "kind": "negative",
+      "label": "A methods-policy change that does not touch X.509 (passkeys): other rules",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Authentication Methods Policy Update",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "Authentication Methods Policy",
+                "type": "Policy",
+                "modifiedProperties": [
+                  {
+                    "displayName": "AuthenticationMethodsPolicy",
+                    "oldValue": null,
+                    "newValue": "\"{\\\"id\\\":\\\"Fido2\\\"}\""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-certificate-is-quiet",
+      "kind": "negative",
+      "label": "An app credential (certificate) change is not the sign-in trust store",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Update application - Certificates and secrets management ",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "Clinical Portal",
+                "type": "Application",
+                "modifiedProperties": []
+              }
+            ],
+            "Category": "ApplicationManagement"
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-change-is-quiet",
+      "kind": "negative",
+      "label": "A refused change changed nothing",
+      "tables": {
+        "AuditLogs": [
+          {
+            "OperationName": "Add certificate authority",
+            "TargetResources": [
+              {
+                "id": "abababab-abab-abab-abab-abababababab",
+                "displayName": "ContosoLabPKI",
+                "type": "Other",
+                "modifiedProperties": []
+              }
+            ],
+            "Result": "failure"
+          }
+        ]
+      }
+    }
+  ]
+}

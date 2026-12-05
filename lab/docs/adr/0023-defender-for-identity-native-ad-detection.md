@@ -24,8 +24,8 @@ those rules watch the native on-prem AD-attack plane, read from DC01
 Microsoft Defender for Identity (MDI) is purpose-built for exactly this plane.
 Its sensor runs on the domain controller, reads the same events plus network
 traffic and the directory, and ships detections for Kerberoasting, DCSync,
-lateral movement and reconnaissance that Microsoft writes and maintains. Hospital
-IAM job postings name it directly.
+lateral movement and reconnaissance that Microsoft writes and maintains. It is
+Microsoft's own product for exactly these attacks.
 
 The question is not "MDI or the KQL rules". It is which one is the *primary*
 detector for the native AD signatures, and what the KQL rules are *for* once

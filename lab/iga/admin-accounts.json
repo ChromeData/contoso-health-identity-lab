@@ -37,7 +37,7 @@
       "function": "Access governance lead",
       "eligibleFor": [],
       "globalAdminEligible": false,
-      "note": "Reviewer of record and PIM approver, acting from her workforce account; this admin account holds no eligibility so she never certifies or approves access she could activate herself (SOD-08). Kept for read-only governance tooling (Global Reader via a later eligibility, if needed)."
+      "note": "Reviewer of record and PIM approver, acting from her workforce account; this admin account holds no eligibility so she never certifies or approves access she could activate herself (SOD-08). Kept for read-only governance tooling (Global Reader via a later eligibility, if needed). SOD-08 EXCEPTION, time-boxed, recorded 2026-12-05: in the first run the owner made this account eligible for Reader, Storage Blob Data Reader and Storage Account Key Operator on the Bastion sandbox (recording playback, E133, E186) and for PIM-Tier1-Intune-Admins (P1D, the EPM approval, E188). The rebuild repeats only the three playback roles (capture.sh owner-steps). One person plays every admin and approver in the lab, so these approvals show the mechanics, not independence."
     },
     {
       "adminAccount": "adm-presenter",
@@ -48,7 +48,7 @@
         "pim-demo-readers"
       ],
       "globalAdminEligible": false,
-      "note": "No HR owner: the lab owner is its sponsor. Used only to present the lab live: one 8-hour PIM-Demo-Readers activation (MFA + reason, no approval, mailed to the security mailbox) gives Global Reader + Security Reader and, through envs/bootstrap, Azure Reader / Microsoft Sentinel Reader / Log Analytics Reader. Nothing it holds can change the tenant; Global Reader and Security Reader can read BitLocker recovery keys (modules/pim demo-readers.tf). Signs in with a passkey."
+      "note": "No HR owner: the lab owner is its sponsor. Used only to present the lab live: one 8-hour PIM-Demo-Readers activation (MFA + reason, no approval, mailed to the security mailbox) gives Global Reader + Security Reader and, through envs/bootstrap, Azure Reader / Microsoft Sentinel Reader / Log Analytics Reader. Nothing it holds can change the tenant; Global Reader and Security Reader can read BitLocker recovery keys (modules/pim demo-readers.tf). Signs in with a passkey. Note (2026-12-05): its Azure Reader opened DC01's Bastion page in E186, and the Domain Admin session there used the shared contosoadmin password, not anything this account holds; the rebuild uses a named Tier-0 admin for that session (ADR 0036 amendment)."
     }
   ]
 }

@@ -76,11 +76,11 @@ controller, with a Web Application Proxy in front of it for internet sign-ins.
 | Claims Viewer | $0: local Docker |
 | For reference: the VM that cannot be made | Standard_D2als_v7 Windows $0.172/h = $4.13/day if left on, plus disk |
 
-Total: **$0 to about $4 a day**, under the program's $5/day rule. Nothing to delete except AD FS itself (step 10).
+Total: **$0 to about $4 a day** (first run). In the rebuild the money rule is the run plan's ([`RUN-PLAN.md`](../../demo/walkdown/RUN-PLAN.md), "Money guard"). Nothing to delete except AD FS itself (step 10).
 
 ## What was blocked, and what is left
 
-1. **AD FS on DC01:** the owner said yes (2026-11-07). Done.
+1. **AD FS on DC01:** decided on 2026-11-07 (ADR 0009). Done.
 2. **Connect Health registration without a person:** solved in code, not run.
    Learn's unattended form (`-Credential`, an account without MFA) cannot work:
    the agent registers through Azure Resource Manager, and ARM requires MFA
@@ -92,8 +92,9 @@ Total: **$0 to about $4 a day**, under the program's $5/day rule. Nothing to del
    `enable_connect_health_registration` on, merged and applied.
 3. **Reading the report as code:** the operator needs `Reports.Read.All`
    (envs/operator, human-applied; its own PR). Until then, use the portal page.
-4. **Colima:** the default Colima VM forwards no ports to the Mac. Restart
-   Colima before step 7.
+4. **Colima (the Mac, first run only):** the default Colima VM forwarded no
+   ports to the Mac, so it was restarted before step 7. On the PC, Docker runs
+   in WSL and needs no restart.
 
 ## Measured on DC01 (2026-11-07, as the operator, no person)
 
@@ -108,10 +109,11 @@ Total: **$0 to about $4 a day**, under the program's $5/day rule. Nothing to del
 
 ## Run order (STE)
 
-The E5 trial ends about 2026-11-26. Steps 2 to 6 feed the readiness report, so do them first.
+The first run's E5 trial ended on 2026-11-26. In the rebuild it ends on Day 30 of [the run plan](../../demo/walkdown/RUN-PLAN.md). Steps 2 to 6 feed the readiness report, so do them first. On the PC, step 5b (Connect Health registration) is not ported: skip it.
 
 1. Get decision 1. Start DC01 with `lab/scripts/demo/preflight.sh`.
-2. Make the pilot password, straight into the Keychain (the toolkit writes over stdin, never argv):
+2. Make the pilot password, straight into the secret store (written over stdin, never argv). On the PC, in WSL:
+   `python3 -c 'import secrets; print(secrets.token_urlsafe(24))' | python.exe -I "$(wslpath -w lab/scripts/demo/signin/wincred.py)" write contoso-lab-pw-adfs-pilot adfs-pilot@contosohealthlab.com`. On a Mac:
    `node --input-type=module -e "import {keychainWrite, randomPassword} from './lab/scripts/demo/signin/lib.mjs'; keychainWrite('contoso-lab-pw-adfs-pilot', 'adfs-pilot@contosohealthlab.com', 'AD FS pilot (lab/adfs)', randomPassword())"`
 3. Install AD FS:
    `lab/scripts/dc/run-on-dc.py lab/adfs/scripts/10-Install-Adfs.ps1 --param DomainName=corp.contosohealthlab.com --param 'DomainAdminUser=CORP\contosoadmin' --secret DomainAdminPassword=keychain:contoso-lab-dc01-admin`

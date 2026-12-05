@@ -2,7 +2,7 @@
 
 Sign-in security · [Contoso Health Identity Lab](../../README.md)
 
-**Twelve sign-in policies are code. Ten are enforced, and two stay in report-only mode until each admin has a hardware key.**
+**Twelve sign-in policies are code, and ten are enforced. CA002 stays in report-only mode until each admin has a device-bound passkey (chapter 26). CA021 is written but dormant: PIM does not ask for its context until it is enforced.**
 
 ![Conditional Access and MFA](../loops/07-conditional-access-and-mfa.webp)
 

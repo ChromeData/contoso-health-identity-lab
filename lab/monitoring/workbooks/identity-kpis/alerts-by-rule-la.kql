@@ -1,0 +1,10 @@
+// Workbook table for the log-alert path (no Sentinel): fired Azure Monitor
+// alerts by rule, last 30 days. Azure Resource Graph query (alertsmanagementresources).
+// Azure Monitor alerts carry no "real or not" classification: the column is
+// left to the post-incident review (iam-operating-model.md, section 2).
+alertsmanagementresources
+| where type =~ "microsoft.alertsmanagement/alerts"
+| where todatetime(properties.essentials.startDateTime) > ago(30d)
+| where tostring(properties.essentials.alertRule) contains "alert-contoso-"
+| summarize Alarms = count() by Rule = tostring(properties.essentials.alertRule)
+| order by Alarms desc

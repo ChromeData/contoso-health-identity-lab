@@ -1,0 +1,138 @@
+# The approved template. Extended by azure-pipelines.yml.
+#
+#   checks  -> plan  -> apply (main only, environment "prod" with an Approvals check)
+#
+# AzureCLI@2 with addSpnToEnvironment: true puts the federated token in
+# $idToken for the script. Terraform reads it from ARM_OIDC_TOKEN.
+# verify: the idToken lifetime. A long plan can outlive it; then use the
+# providers' Azure DevOps service-connection support (ARM_USE_OIDC with
+# ARM_OIDC_AZURE_SERVICE_CONNECTION_ID and SYSTEM_ACCESSTOKEN), check the
+# azurerm and azuread provider pages on the day.
+
+parameters:
+  - name: planServiceConnection
+    type: string
+  - name: applyServiceConnection
+    type: string
+  - name: applyEnabled
+    type: boolean
+    default: false
+  # Empty = Microsoft-hosted agents (ubuntu-24.04). A name = a self-hosted
+  # agent pool. ADR 0084 amendment 2026-12-05: a new organization's free
+  # hosted job may need a request form and days of waiting; the free
+  # self-hosted job is granted at once.
+  - name: selfHostedPool
+    type: string
+    default: ""
+
+variables:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_WORKING_DIR: lab/terraform/envs/dev
+  TERRAFORM_VERSION: "1.16.5"
+  # SHA-256 of terraform_1.16.5_linux_amd64.zip, from HashiCorp's
+  # terraform_1.16.5_SHA256SUMS (read 2026-12-05).
+  TERRAFORM_SHA256: "2bc2fcfff033265c9e02ca0351f01794eb122f62a9b2a49a3294b9e49eaab5e4"
+  CONFTEST_VERSION: "0.71.1"
+  CONFTEST_SHA256: "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985"
+
+stages:
+  - stage: checks
+    displayName: Checks (no cloud identity)
+    pool:
+      ${{ if eq(parameters.selfHostedPool, '') }}:
+        vmImage: ubuntu-24.04
+      ${{ else }}:
+        name: ${{ parameters.selfHostedPool }}
+    jobs:
+      - job: rules
+        displayName: Rules on the plan, unit tests and positive control
+        steps:
+          - checkout: self
+            persistCredentials: false
+            fetchDepth: 1
+          - bash: bash lab/policy/install-tools.sh "$(Agent.TempDirectory)/policy-tools"
+            displayName: Install OPA and conftest (pinned, SHA-256 checked)
+          - bash: |
+              export PATH="$(Agent.TempDirectory)/policy-tools:$PATH"
+              bash lab/policy/run.sh
+            displayName: Rules, then the positive control
+
+  - stage: plan
+    displayName: Plan (read-only identity)
+    dependsOn: checks
+    pool:
+      ${{ if eq(parameters.selfHostedPool, '') }}:
+        vmImage: ubuntu-24.04
+      ${{ else }}:
+        name: ${{ parameters.selfHostedPool }}
+    jobs:
+      - job: plan
+        steps:
+          - checkout: self
+            persistCredentials: false
+            fetchDepth: 1
+          - template: steps/tools.yml
+          - task: AzureCLI@2
+            displayName: terraform plan + rules on the real plan
+            inputs:
+              azureSubscription: ${{ parameters.planServiceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              inlineScript: |
+                set -euo pipefail
+                export PATH="$(Agent.TempDirectory)/tools:$PATH"
+                export ARM_USE_OIDC=true ARM_OIDC_TOKEN="$idToken" ARM_CLIENT_ID="$servicePrincipalId" ARM_TENANT_ID="$tenantId"
+                cd "$(TF_WORKING_DIR)"
+                terraform init -input=false -no-color \
+                  -backend-config="resource_group_name=$(TFSTATE_RG)" \
+                  -backend-config="storage_account_name=$(TFSTATE_STORAGE_ACCOUNT)"
+                terraform plan -input=false -no-color -lock=false -var-file=lab.tfvars -out=tfplan
+                plan_json="$(Agent.TempDirectory)/plan.json"
+                trap 'rm -f "$plan_json"' EXIT
+                terraform show -json tfplan > "$plan_json"
+                conftest test --no-color --policy "$(Build.SourcesDirectory)/lab/policy/terraform" --data "$(Build.SourcesDirectory)/lab/policy/data" "$plan_json"
+
+  - ${{ if eq(parameters.applyEnabled, true) }}:
+      - stage: apply
+        displayName: Apply (main only, approved)
+        dependsOn: plan
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+        pool:
+          ${{ if eq(parameters.selfHostedPool, '') }}:
+            vmImage: ubuntu-24.04
+          ${{ else }}:
+            name: ${{ parameters.selfHostedPool }}
+        jobs:
+          - deployment: apply
+            environment: prod            # Approvals and checks live on this environment
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - checkout: self
+                      persistCredentials: false
+                      fetchDepth: 1
+                    - template: steps/tools.yml
+                    - task: AzureCLI@2
+                      displayName: terraform plan, rules, apply
+                      inputs:
+                        azureSubscription: ${{ parameters.applyServiceConnection }}
+                        scriptType: bash
+                        scriptLocation: inlineScript
+                        addSpnToEnvironment: true
+                        inlineScript: |
+                          set -euo pipefail
+                          export PATH="$(Agent.TempDirectory)/tools:$PATH"
+                          export ARM_USE_OIDC=true ARM_OIDC_TOKEN="$idToken" ARM_CLIENT_ID="$servicePrincipalId" ARM_TENANT_ID="$tenantId"
+                          cd "$(TF_WORKING_DIR)"
+                          terraform init -input=false -no-color \
+                            -backend-config="resource_group_name=$(TFSTATE_RG)" \
+                            -backend-config="storage_account_name=$(TFSTATE_STORAGE_ACCOUNT)"
+                          terraform plan -input=false -no-color -lock-timeout=120s -var-file=lab.tfvars -out=tfplan
+                          plan_json="$(Agent.TempDirectory)/plan.json"
+                          trap 'rm -f "$plan_json"' EXIT
+                          terraform show -json tfplan > "$plan_json"
+                          conftest test --no-color --policy "$(Build.SourcesDirectory)/lab/policy/terraform" --data "$(Build.SourcesDirectory)/lab/policy/data" "$plan_json"
+                          terraform apply -input=false -no-color -auto-approve tfplan

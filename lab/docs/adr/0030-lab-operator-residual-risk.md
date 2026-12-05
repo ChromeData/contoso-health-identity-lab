@@ -1,6 +1,6 @@
 # ADR 0030: Lab operator residual risk - read-only by default, writes only in an owner-opened session
 
-- **Status:** BUILT (2026-11-06; R4 conditions added 2026-11-08). **Not applied.** The owner applies `lab/terraform/envs/operator` himself. Until he does, the operator still holds the grants listed in ADR 0024: standing Owner, Key Vault Secrets Officer and 16 Graph write permissions (read live 2026-11-08, progress.log). Every "after this ADR" line below describes the state after that apply, not today.
+- **Status:** Applied (2026-12-05 status fix; see the amendment at the end). BUILT 2026-11-06; R4 conditions added 2026-11-08. The apply itself has no capture-log row. It happened by 2026-11-08 23:11Z: E183 records the operator as "read-only since envs/operator apply", and E185, E186 and E188 ran inside owner-opened write sessions, which exist only under this ADR. The R4 live probe below has **no** capture-log row: "no standing read of the Domain Admin password" is built, not proven live. Until 2026-11-08 this line said "Not applied"; the "Today" lines below describe that earlier state.
 - **Date:** 2026-11-06
 - **Risk owner:** Identity platform owner (in the lab, the repository maintainer)
 - **Next review:** 2027-02-06, or earlier on any revisit trigger below
@@ -267,3 +267,29 @@ Source: hostile review round 2, finding R4.
   returns 403 `ForbiddenByRbac` (do not print the value of anything), and an
   upload of a 0-byte blob named `r4-probe` to `tfstate` returns 403
   `AuthorizationPermissionMismatch` (if it ever succeeds, delete it and stop). Record both as one capture-log row.
+
+## Amendment (2026-12-05): applied, and the count to say now
+
+Source: logic review of parts 3 to 5, finding 12.
+
+- **Applied, inferred.** See the status line. The owner's first apply was
+  never captured as its own row, so the "before and after" capture asked
+  for under Evidence does not exist.
+- **The count to say now** (the "after the apply" line above): 1 standing
+  human admin outside break-glass (the build account), 1 standing Tier-0
+  workload (APPLY), and the operator, Tier 0 only inside an owner-opened
+  session. Plus two standing powers this ADR does not cover: the
+  operator's AWS role (residual 7) and Key Vault Secrets Officer held by
+  the build account (`key_vault_secrets_officer_ids`, ADR 0036 amendment).
+- **R4 is not proven live.** No capture-log row holds the 403 for
+  `dc01-admin-password` or the `r4-probe` upload. The rebuild runs the
+  Key Vault half as chapter 10, step 1 (`demo/walkdown/10-...md`).
+- **"It cannot remove the evidence store's CanNotDelete lock" (Decision
+  1) assumes a lock that no capture row shows.** `envs/bootstrap`
+  `enable_evidence_delete_lock` is BUILT; E153 locked only the two Key
+  Vaults. And the immutability policy is Unlocked, so an Owner could still
+  shorten it (residual 6). The evidence store is write-once against the
+  evidence writers only.
+- **Residual 3 has moved.** The key and the `adm-labops` credentials are
+  now in Windows Credential Manager on the owner's PC, not the Mac's
+  Keychain. The risk is the same: whoever holds the unlocked PC holds them.

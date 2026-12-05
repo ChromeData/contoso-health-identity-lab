@@ -2,7 +2,7 @@
 
 Sign-in security · [Contoso Health Identity Lab](../../README.md)
 
-**Two emergency admin accounts are out of all 12 policies. A drill examines them, and a Sentinel rule reports each sign-in.**
+**Two emergency admin accounts are out of every sign-in policy (the first drill checked 11 of 11). A drill examines them, and a Sentinel rule reports each sign-in.**
 
 ![Break-glass accounts](../loops/08-break-glass-accounts.webp)
 
@@ -20,4 +20,4 @@ Sign-in security · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 7. Conditional Access and MFA](07-conditional-access-and-mfa.md) · [All chapters](../../README.md) · [9. Temporary admin rights →](09-temporary-admin-rights.md)
+[← 7. Conditional Access and MFA](07-conditional-access-and-mfa.md) · [All chapters](../../README.md) · [26. A passkey on a phone →](26-a-passkey-on-a-phone.md)

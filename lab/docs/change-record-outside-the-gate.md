@@ -91,7 +91,9 @@ Then `terraform plan` must say **No changes**. If it does not, stop.
 Added 2026-11-16. The rule in [`lab/pipelines`](../pipelines/docs/3-why-a-public-repo.md) is: after
 `APPLY_BOT_LOGIN` is set, the bot authors and merges each pull request, and the owner only approves.
 Four merges did not follow that rule. An AI helper made them from the Windows PC as the owner's
-GitHub account, at the owner's direction. The bot's key is on the Mac only.
+GitHub account, at the owner's direction. The bot's key is on the Mac only. (Update 2026-12-05:
+since 2026-11-16 the bot's key is also on the Windows PC, which is now the only machine. A bot pull
+request is opened and merged from the PC with `bot-gh`.)
 
 | PR | Merged (UTC) | Author | Merged by | How | Paths under `lab/terraform/` or `.github/` | Result |
 |---|---|---|---|---|---|---|
@@ -115,6 +117,15 @@ direction, and the same run passed. A rename needs the steps in `demo/RECORDING-
 computer that does not have the bot's key, a helper opens the pull request and stops. The next change
 under `lab/terraform/` goes through a bot pull request from the Mac. That merge starts a run that the
 owner can approve.
+
+## Planned exception: one AWS root sign-in (the rebuild, Day 4)
+
+Added 2026-12-05, before the rebuild. **Planned, not done.** After the run, the owner adds the
+times and the CloudTrail event ids to the last column.
+
+| When | Who | What root does | Why no other path | What replaces root straight after | Record |
+|---|---|---|---|---|---|
+| Day 4 of the rebuild, two sessions of about 10 minutes | The owner, by hand, off camera, in a private browser window | MFA turned on (or checked) first. Then only: read the service provider values of IAM Identity Center; change the identity source to the new tenant; make a new SCIM token and delete the old one. Steps: [RELINK-OKTA-AWS](../../demo/walkdown/RELINK-OKTA-AWS.md), 3a | The local admin `idlab-admin` was deleted (2026-11-05). LabAdministrator comes only from the old tenant's `PIM-AWS-Lab-Admins`, and the old tenant's PIM stopped on 2026-11-26. The operator role's guardrails deny every Identity Center write, on purpose | LabAdministrator through a PIM activation of `PIM-AWS-Lab-Admins` in the new tenant (`idlab-labadmin`, RELINK 3b). Root's login goes back to Credential Manager; its MFA stays on | The Day 4 Jira ticket, and CloudTrail: `ConsoleLogin` by `Root` and the Identity Center events. A second root use (RELINK 3b.5) gets its own row here |
 
 ## What this means for the spoken lines
 

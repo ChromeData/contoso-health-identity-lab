@@ -53,8 +53,10 @@ umask 077
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TF_BIN="${TF_BIN:-terraform}"
-LAB_SUB="de0b2a93-1c62-47b3-aaaf-1bdd1939a274"
-LAB_TENANT="86a2e327-4951-4348-a3c4-6f4b79ffd8f2"
+# The first tenant's ids are the defaults. A rebuilt lab sets its own
+# (lab/setup/handback.env): LAB_SUBSCRIPTION_ID and LAB_TENANT_ID.
+LAB_SUB="${LAB_SUBSCRIPTION_ID:-de0b2a93-1c62-47b3-aaaf-1bdd1939a274}"
+LAB_TENANT="${LAB_TENANT_ID:-86a2e327-4951-4348-a3c4-6f4b79ffd8f2}"
 LOCATION="${STATE_LEAK_LOCATION:-eastus2}"
 SECRET_NAME="state-leak-db-password"
 SUFFIX="$(openssl rand -hex 4)"

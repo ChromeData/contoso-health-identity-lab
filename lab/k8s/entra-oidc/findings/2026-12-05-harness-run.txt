@@ -1,0 +1,59 @@
+# C01 PATH A harness run, 2026-12-05, WSL Ubuntu on the owner's PC, Docker 29.1.3, kind v0.33.0,
+# node image kindest/node:v1.36.4 (pinned). Synthetic tenant, app and group ids: no Entra sign-in.
+# Entra trace and correlation ids in the API server log are replaced by <redacted-id>.
+# Command: TENANT_ID=.. CLIENT_ID=.. READERS_GROUP=.. ADMINS_GROUP=.. up.sh; test-rbac.sh; down.sh
+
+== kind kind v0.33.0 go1.26.7 linux/amd64
+Creating cluster "pc3-entra" ...
+ • Ensuring node image (kindest/node:v1.36.4) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.36.4) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 15s 💚
+Set kubectl context to "kind-pc3-entra"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-pc3-entra
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+namespace/clinical-apps created
+rolebinding.rbac.authorization.k8s.io/entra-clinical-readers-view created
+clusterrolebinding.rbac.authorization.k8s.io/entra-pim-cluster-admins created
+up.sh: cluster pc3-entra is up on 127.0.0.1:25443
+up.sh: admin (kind's own certificate): kubectl --context kind-pc3-entra ...
+up.sh: as an Entra user:               kubectl --context pc3-entra-entra get pods
+== up.sh exit 0
+PASS  kube-apiserver runs with --authentication-config
+PASS  the mounted file trusts the Entra v2.0 issuer
+PASS  the API server is ready with the file loaded
+PASS  reader lists pods in clinical-apps (yes)
+PASS  reader reads a secret in clinical-apps (no)
+PASS  reader deletes a pod in clinical-apps (no)
+PASS  reader lists pods in kube-system (no)
+PASS  activated admin deletes nodes (yes)
+PASS  activated admin reads secrets in kube-system (yes)
+PASS  same person before PIM activation, no group (no)
+PASS  user in an unrelated Entra group (no)
+PASS  Entra group named system:masters gets prefixed (no)
+test-rbac.sh: 12 passed, 0 failed
+== test-rbac.sh exit 0
+== kube-apiserver log lines about the JWT authenticator (first 5)
+logging.go:55] [core] [Channel #2 SubChannel #4] grpc: addrConn.createTransport failed to connect to {Addr: "127.0.0.1:2379", ServerName: "127.0.0.1:2379", }. Err: connection error: desc = "transport: authentication handshake failed: context canceled"
+oidc.go:313] OIDC: No x509 certificates provided, will use host's root CA set
+oidc.go:433] oidc authenticator: initializing plugin: 400 Bad Request: {"error":"invalid_tenant","error_description":"AADSTS90002: Tenant '11111111-1111-4111-8111-111111111111' not found. Check to make sure you have the correct tenant ID and are signing into the correct cloud. Check with your subscription administrator, this may happen if there are no active subscriptions for the tenant. Trace ID: <redacted-id> Correlation ID: <redacted-id> Timestamp: 2026-12-05 06:01:39Z","error_codes":[90002],"timestamp":"2026-12-05 06:01:39Z","trace_id":"<redacted-id>","correlation_id":"<redacted-id>","error_uri":"https://login.microsoftonline.com/error?code=90002"}
+logging.go:55] [core] [Channel #51 SubChannel #52] grpc: addrConn.createTransport failed to connect to {Addr: "127.0.0.1:2379", ServerName: "127.0.0.1:2379", }. Err: connection error: desc = "transport: authentication handshake failed: context canceled"
+logging.go:55] [core] [Channel #71 SubChannel #72] grpc: addrConn.createTransport failed to connect to {Addr: "127.0.0.1:2379", ServerName: "127.0.0.1:2379", }. Err: connection error: desc = "transport: authentication handshake failed: context canceled"
+Deleting cluster "pc3-entra" ...
+Deleted nodes: ["pc3-entra-control-plane"]
+down.sh: pc3-entra removed
+== done

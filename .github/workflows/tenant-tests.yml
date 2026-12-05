@@ -1,0 +1,141 @@
+# =============================================================================
+# tenant-tests.yml  —  Contoso Health Identity Platform (lab/), chapter 35
+# -----------------------------------------------------------------------------
+# The tenant's settings as tests, READ-ONLY, nightly and on demand:
+#   1. Maester 3.0.0 (MIT; maester.dev), six built-in tests from a published
+#      baseline: MT.1005 (every CA policy excludes an emergency account),
+#      MT.1006 (MFA for admins), MT.1008 (MFA for Azure management), MT.1009
+#      (block legacy authentication), MT.1032 (few Global Admins), MT.1034
+#      (emergency accounts not blocked). Not MT.1021 ("Security Defaults are
+#      enabled"): the lab turns them off on purpose (chapter 7).
+#   2. The lab's own intent checks, lab/tenant-tests/contoso (CT.01-CT.04,
+#      ADR 0054), with Pester 5.7.1.
+# A failed test fails the job. Nothing is written to the tenant.
+#
+# DIFFERENT FROM config-drift.yml: that job diffs the tenant against OUR last
+# reviewed export (ADR 0021). This one judges it against stated rules and a
+# published baseline, so a drift that slipped into the baseline is still
+# caught.
+#
+# IDENTITY: the same read-only PLAN app as config-drift.yml, over GitHub OIDC
+# on main (its github-main-drift federated credential), NO stored secret.
+# The Graph token is minted by az, masked, handed to Connect-MgGraph in the
+# same step. Its default Graph roles cover CT.01-CT.04 (Policy.Read.All,
+# Group.Read.All, RoleManagement.Read.Directory). verify: on the first run,
+# which Maester tests report "skipped: missing permission"; add read-only
+# roles through extra_plan_graph_roles (envs/bootstrap, a person) if needed,
+# for example Directory.Read.All.
+#
+# INPUT: repo Variable BREAK_GLASS_GROUP_ID (the Break-Glass-Admins object
+# id) for Maester's EmergencyAccessAccounts setting. An identifier, not a
+# secret; the job refuses to run without it.
+#
+# OFF UNTIL CHAPTER 35: B6 disables the drift jobs before Day 0; this one
+# ships disabled the same way (Actions > tenant-tests > Disable workflow
+# right after merge) and is enabled on its day.
+# =============================================================================
+
+name: tenant-tests
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "47 4 * * *"       # nightly, after config-drift (04:17 UTC)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tenant-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Maester + Contoso intent (PLAN app, read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write          # GitHub OIDC token for Entra federation
+      contents: read
+    env:
+      BREAK_GLASS_GROUP_ID: ${{ vars.BREAK_GLASS_GROUP_ID }}
+      # OUT is set in the run step from RUNNER_TEMP: a job-level env cannot read the runner context.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Azure login (OIDC, PLAN app)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install pinned PowerShell modules
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module Microsoft.Graph.Authentication -RequiredVersion 2.41.2 -Scope CurrentUser -Force
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force
+
+      - name: Run the tests (read-only)
+        id: run
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:OUT = Join-Path $env:RUNNER_TEMP 'tenant-tests'
+          if (-not $env:BREAK_GLASS_GROUP_ID) { throw 'Repo Variable BREAK_GLASS_GROUP_ID is not set: MT.1005 and MT.1034 would test nothing.' }
+          New-Item -ItemType Directory -Force -Path $env:OUT | Out-Null
+          $token = az account get-access-token --resource-type ms-graph --query accessToken -o tsv
+          if (-not $token) { throw 'No Microsoft Graph token from az (did azure/login succeed?)' }
+          Write-Output "::add-mask::$token"
+          Import-Module Pester -RequiredVersion 5.7.1
+          Import-Module Maester -RequiredVersion 3.0.0
+          Connect-MgGraph -AccessToken (ConvertTo-SecureString -String $token -AsPlainText -Force) -NoWelcome
+          Remove-Variable token
+
+          $config = @('lab/tenant-tests/maester/maester-config.json',
+                      @{ GlobalSettings = @{ EmergencyAccessAccounts = @(@{ Id = $env:BREAK_GLASS_GROUP_ID; Type = 'group' }) } })
+          $m = Invoke-Maester -Path 'lab/tenant-tests/maester' -Config $config `
+                 -TestId 'MT.1005', 'MT.1006', 'MT.1008', 'MT.1009', 'MT.1032', 'MT.1034' `
+                 -SkipGraphConnect -NonInteractive -DisableTelemetry -SkipVersionCheck -NoLogo `
+                 -OutputFolder (Join-Path $env:OUT 'maester') -PassThru
+
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'lab/tenant-tests/contoso'
+          $c.Run.PassThru = $true
+          $c.Output.Verbosity = 'Detailed'
+          $c.TestResult.Enabled = $true
+          $c.TestResult.OutputPath = Join-Path $env:OUT 'contoso-results.xml'
+          $p = Invoke-Pester -Configuration $c
+          Disconnect-MgGraph | Out-Null
+
+          $summary = @(
+            '## Tenant tests (read-only)', '',
+            "| Suite | Passed | Failed | Skipped |", "|---|---|---|---|",
+            "| Maester (6 built-in) | $($m.PassedCount) | $($m.FailedCount) | $($m.SkippedCount) |",
+            "| Contoso intent (CT.01-CT.04) | $($p.PassedCount) | $($p.FailedCount) | $($p.SkippedCount) |", '',
+            'Failed Contoso checks:'
+          ) + @($p.Failed | ForEach-Object { "- $($_.ExpandedName): $($_.ErrorRecord.Exception.Message)" })
+          $summary -join "`n" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          "failed=$([int]$m.FailedCount + [int]$p.FailedCount)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tenant-tests-${{ github.run_id }}
+          path: ${{ runner.temp }}/tenant-tests
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail on a failed test
+        if: ${{ !cancelled() && steps.run.outputs.failed != '0' }}
+        env:
+          FAILED: ${{ steps.run.outputs.failed || 'not run' }}
+        run: |
+          echo "::error::tenant tests failed: ${FAILED}"
+          exit 1

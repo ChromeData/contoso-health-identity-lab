@@ -91,6 +91,10 @@ The decision is what each level does. Three facts frame it:
     blocked.
   - Password writeback for synced users, or the cloud-side change can't
     reach AD. verify: Cloud Sync writeback in the trial tenant.
+    *Note 2026-12-05:* writeback was never set up or verified in the lab
+    tenant (`configure-sync.py` has no writeback step), and CA006 was
+    enforced (`lab.tfvars`). Every HR worker is synced, so for them CA006
+    acts as a block until writeback works. Chapter 7 says so.
 - **Medium risk depends on the SOC.** A Medium detection is an incident, not
   a control. If nobody triages it, nothing happens. Containment (ADR 0017)
   acts only on High.

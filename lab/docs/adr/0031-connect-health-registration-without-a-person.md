@@ -13,7 +13,7 @@ application migration** report. Only the Microsoft Entra Connect Health agent
 for AD FS feeds that report. The agent is installed on DC01 (agent 4.5.2487.0,
 read). It must be **registered** before it uploads anything.
 
-The owner wants this done with no person at the server and at most $10. Four
+The lab's constraint: no person at the server, and at most $10. Four
 routes were checked.
 
 | Route | What we found | Usable? |
@@ -21,7 +21,7 @@ routes were checked.
 | 1. Service principal or certificate | Learn ("Install the Microsoft Entra Connect Health agents", updated 2026-10-02) names no service-principal or certificate registration. The agent's cmdlet has no such parameter set (`Get-Command -Syntax` on DC01, read). The only service-principal method found is a 2021 Tech Community sample that says it is "not supported under any Microsoft standard support program". | No |
 | 2. An existing lab admin that Claude can sign in as (adm-presenter, adm-*, the operator) | Registration needs Global Administrator or Hybrid Identity Administrator (Learn). No adm-* account holds either (read). Hybrid Identity Administrator comes only from `PIM-Tier0-Hybrid-Identity-Admins`, which has no eligible members, and every Tier 0 activation needs approval from `PIM-Approvers-Tier0`, whose only member is the owner (read). The operator is a service principal, so route 1 applies to it. | Not without a role change |
 | 3. Learn's unattended form: `-Credential` with an account "which does *not* have multifactor authentication enabled", plus a CA001 exclusion for it | The agent signs in for scope `https://management.core.windows.net/.default` and then calls **Azure Resource Manager**: `https://management.azure.com/providers/Microsoft.ADHybridHealthService/` (its own registration log on DC01, read with a non-existent user so nothing could register). Since 2025-10-01 ARM requires MFA for every create, update or delete by a user, "regardless of … user exclusions" (Learn, "Plan for mandatory Microsoft Entra MFA"). A password-only sign-in cannot pass that. So a CA001 exclusion would weaken Conditional Access **and** still fail. | No |
-| 4. Interactive sign-in by a person (Learn's default) | Works, but needs an RDP session and a person: what the owner wants to avoid. Device code is not offered by the cmdlet and CA010 blocks device code anyway. | Not unattended |
+| 4. Interactive sign-in by a person (Learn's default) | Works, but needs an RDP session and a person: what the constraint rules out. Device code is not offered by the cmdlet and CA010 blocks device code anyway. | Not unattended |
 
 One more fact changes the picture. The current agent's
 `Register-MicrosoftEntraConnectHealthAgent` has a parameter set

@@ -4,8 +4,12 @@
   **BUILT** in `lab/adfs` (2026-11-07): AD FS on DC01, the Contoso Claims
   Viewer relying party with real claim rules, the Entra app as code with the
   rules converted, a claims diff, a one-command cutover and roll-back, and a
-  gated decommission. **Not run yet:** the lab has no AD FS today. The
-  tenant's domain is never federated (phases 1, 2 and 4 stay design only).
+  gated decommission. **Amended 2026-12-05:** AD FS RAN on DC01 on
+  2026-11-07 (README steps 1-6, capture log E140: the farm, the relying
+  party, 5 sign-ins with "before" claims). The cut-over (step 9) did not
+  run. DC01 stopped with the subscription on 2026-11-26. (Until 2026-12-05 this line
+  said "Not run yet: the lab has no AD FS today", which was out of date.)
+  The tenant's domain is never federated (phases 1, 2 and 4 stay design only).
 - **Date:** 2026-10-20
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
 
@@ -61,7 +65,7 @@ Option 3, in five phases. Each phase has its own rollback.
 
 | Risk | Control |
 |---|---|
-| An administrator can't sign in during cutover | Two cloud-only break-glass accounts, excluded from CA and alerted on (written as code in the lab, not yet applied to a tenant: `modules/groups`, `modules/conditional-access`, `lab/kql/`) |
+| An administrator can't sign in during cutover | Two cloud-only break-glass accounts, excluded from CA and alerted on (`modules/groups`, `modules/conditional-access`, `lab/kql/`; RAN · tenant from 2026-10-27, drill E49) |
 | An AD-disabled user can still use the cloud between syncs | The leaver path revokes sessions in Entra (`04-Leaver.ps1`, `revokeSignInSessions`), and HR-driven disable starts in the feed. Measure the HR-to-disable minutes after the first run (fill after running). |
 | Clinical shared workstations or badge-tap SSO depend on AD FS or WS-Trust | Phase 0 flags them. They move last, after testing against the vendor's Entra guidance (verify per vendor). |
 | Password expiry and lockout behave differently under PHS | Document the cloud password policy for synced users and rely on smart lockout in place of extranet lockout (verify: the setting for enforcing cloud password policy on synced users) |

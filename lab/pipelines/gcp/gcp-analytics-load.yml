@@ -1,0 +1,46 @@
+# gcp-analytics-load.yml - TEMPLATE for runbook C03 (ADR 0082). Not active:
+# copy it to .github/workflows/ in the C03 pull request.
+#
+# The lab's main-branch pipeline loads synthetic, de-identified daily counts
+# into BigQuery clinical_analytics. It signs in to Google Cloud with its
+# GitHub OIDC token through workload identity federation (lab/terraform/gcp,
+# enable_pipeline_wif): no service account key, no stored secret. The
+# provider only trusts this repository's numeric id on refs/heads/main.
+# The two values below are identifiers, set as repository VARIABLES:
+#   GCP_WIF_PROVIDER  projects/<number>/locations/global/workloadIdentityPools/github-contoso-lab/providers/github-oidc
+#   GCP_PROJECT_ID    contoso-health-analytics
+name: gcp-analytics-load
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write          # the GitHub OIDC token Google exchanges
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Google Cloud sign-in (workload identity federation, no key)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - name: Set up gcloud and bq
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Load the synthetic counts (replace the table)
+        run: |
+          bq --project_id="${{ vars.GCP_PROJECT_ID }}" load --replace --source_format=CSV --skip_leading_rows=1 \
+            clinical_analytics.daily_census lab/pipelines/gcp/daily_census.csv \
+            census_date:DATE,ward:STRING,patients:INTEGER
+          bq --project_id="${{ vars.GCP_PROJECT_ID }}" query --use_legacy_sql=false \
+            'SELECT ward, SUM(patients) AS patient_days FROM clinical_analytics.daily_census GROUP BY ward'

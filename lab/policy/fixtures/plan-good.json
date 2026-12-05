@@ -1,0 +1,42 @@
+{
+  "_about": "Synthetic plan JSON in the shape of `terraform show -json` (format 1.2). Every change here is one the lab makes today. conftest must PASS it.",
+  "format_version": "1.2",
+  "terraform_version": "1.16.5",
+  "resource_changes": [
+    {
+      "address": "module.conditional_access.azuread_conditional_access_policy.require_mfa_all_users",
+      "type": "azuread_conditional_access_policy",
+      "change": {
+        "actions": ["update"],
+        "before": {"display_name": "CA001 - Require MFA for all users", "state": "enabledForReportingButNotEnforced", "conditions": [{"users": [{"included_users": ["All"], "excluded_groups": ["aaaaaaaa-0000-4000-8000-00000000b001"], "excluded_users": []}]}]},
+        "after": {"display_name": "CA001 - Require MFA for all users", "state": "enabled", "conditions": [{"users": [{"included_users": ["All"], "excluded_groups": ["aaaaaaaa-0000-4000-8000-00000000b001"], "excluded_users": []}]}]},
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "module.pim.azuread_directory_role_assignment.pim_tier[\"tier1_helpdesk\"]",
+      "type": "azuread_directory_role_assignment",
+      "change": {"actions": ["create"], "before": null, "after": {"role_id": "729827e3-9c14-49f7-bb1b-9608f156bbb8", "directory_scope_id": "/"}, "after_unknown": {"principal_object_id": true}}
+    },
+    {
+      "address": "module.pim.azuread_privileged_access_group_eligibility_schedule.helpdesk[\"adm-sofia\"]",
+      "type": "azuread_privileged_access_group_eligibility_schedule",
+      "change": {"actions": ["create"], "before": null, "after": {"assignment_type": "member", "permanent_assignment": false, "expiration_date": "2027-03-01T00:00:00Z"}, "after_unknown": {}}
+    },
+    {
+      "address": "module.evidence_store.azurerm_storage_account.evidence",
+      "type": "azurerm_storage_account",
+      "change": {"actions": ["create"], "before": null, "after": {"allow_nested_items_to_be_public": false, "public_network_access_enabled": false}, "after_unknown": {}}
+    },
+    {
+      "address": "module.evidence_store.azurerm_storage_container.evidence",
+      "type": "azurerm_storage_container",
+      "change": {"actions": ["create"], "before": null, "after": {"container_access_type": "private"}, "after_unknown": {}}
+    },
+    {
+      "address": "azurerm_role_assignment.plan_reader",
+      "type": "azurerm_role_assignment",
+      "change": {"actions": ["create"], "before": null, "after": {"role_definition_name": "Reader", "scope": "/subscriptions/22222222-2222-2222-2222-222222222222"}, "after_unknown": {}}
+    }
+  ]
+}

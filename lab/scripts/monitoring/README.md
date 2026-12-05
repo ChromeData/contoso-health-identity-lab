@@ -26,7 +26,7 @@ detections need.
 | `../demo/containment-drill.sh` | Arms the on-camera drill (throwaway user, one incident, the card waiting) and disarms it; see `lab/scripts/demo/README.md`. |
 | `Deploy-ContainmentPlaybook.ps1` | Deploys `lab/monitoring/playbook-contain.json` and grants its managed identity exactly the rights it uses. |
 | `Invoke-AdContainment.ps1` | The AD half of containment: disables / re-enables an AD account on DC01 through `az vm run-command`, writes an evidence record. |
-| `ingest-vault-audit.sh` | Ships Vault check-out / check-in evidence (lab/pam audit log) to the `VaultCheckout_CL` table through the Logs Ingestion API. |
+| `ingest-vault-audit.sh` | Ships Vault check-out / check-in evidence (lab/pam audit log) to the `VaultCheckout_CL` table through the Logs Ingestion API. Not used now: `lab/pam` is an earlier local build, superseded by ADR 0036, and both rules that read this table are held back. |
 | `feed-splunk-live.py` | The **Splunk live feed**: every 5 minutes (per-user LaunchAgent) it reads the tenant's new rows from Log Analytics as the operator and posts them to the local Splunk's HTTP Event Collector, so the SPL twins run on real events (all but the Key Vault one: the feed does not carry AzureDiagnostics). See [The Splunk live feed](#the-splunk-live-feed). |
 | `launchd/com.contoso.splunk-live-feed.plist` | The LaunchAgent template `feed-splunk-live.py install` fills in and loads. |
 | `tests/` | Offline tests: `Itdr.Tests.ps1` (Pester), `ingest-vault-audit.test.sh` (stubbed `az`/`curl`, synthetic audit log) and `test_feed_splunk_live.py` (fake Log Analytics, a real HEC stub on 127.0.0.1). |

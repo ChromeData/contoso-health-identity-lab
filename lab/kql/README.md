@@ -7,6 +7,23 @@ Analytics scheduled query alerts (after it), and each one has an SPL twin in
 [`../splunk/detections/`](../splunk/detections/) with the same window,
 threshold and output columns.
 
+### The rule counts, side by side (2026-12-05)
+
+Each count is true for its own date and source. Say the one that answers the
+question asked.
+
+| Count | Number | Date and source |
+|---|---|---|
+| Written: `.kql` files | **45** | this folder, 2026-12-05: the 29 of the first run, each with an SPL twin in `../splunk/detections/` (24 until 2026-11-07), and 16 new ones with no SPL twin ([chapters 25 to 35 and the backlog](#chapters-25-to-35-and-the-backlog-16-written-and-tested-not-deployed)) |
+| Of those, written for a source that is gone | 3 | `tier0-logon-without-checkout` and `vault-privileged-access-anomaly` (Vault, retired by ADR 0036); `dc-logon-outside-operator-allowlist` (DC01's public IP, removed by ADR 0013's amendment) |
+| Running in Sentinel, first day | 11 + Fusion | 2026-10-27, E15 |
+| Running in Sentinel once DC01 rows arrived | 15 + Fusion | 2026-10-28, E15b |
+| Running in Sentinel, live read | 17 (16 scheduled, 1 NRT) + Fusion | 2026-11-07, the table below |
+| Listed in Sentinel at the end | 15 scheduled + Fusion | 2026-12-01, [`tenant-state.json`](../evidence/detection-proof/20261201T051529Z/tenant-state.json) (scheduled rules only; the read does not name them all) |
+| Fired on real tenant events | 11 | the 30 days to 2026-11-07, the table below |
+| Never fired | 6 | the same read. Re-checked 2026-12-01: 5 proven on synthetic rows and quiet on real rows; Kerberoasting cannot fire on real rows, fixed in the repo, not deployed |
+| Ran in Splunk | 22 of 29 | synthetic events: 22 of 22 fired (E61, 2026-10-31). Live tenant rows: only the failed sign-in twin fired (E113, 2026-11-05) |
+
 **Scope.** Splunk is the optional second SIEM. Its SPL column was frozen at
 22; the two rules ported on 2026-11-06 got twins anyway, on request, so every
 rule here still has one. Entra Agent ID is
@@ -69,7 +86,9 @@ The table above is the 2026-11-07 read, and it stays as it was. On
 **State of the pipeline.** The Azure subscription is Disabled. loga-idlab
 takes no data since 2026-11-26 (`SubscriptionSuspended`). The six rules
 still exist in Sentinel and are enabled, but they get no new rows. Each
-deployed query is equal to its file here. In the 30 days of retention, the
+deployed query was equal to its file here at that read; the Kerberoasting
+fix (same day, below) then changed that one file, so it now differs from
+the deployed rule. In the 30 days of retention, the
 six rules have 0 alerts. No live test was possible.
 
 | Rule | Fires on its events? | Quiet on benign events? | Status |
@@ -138,7 +157,9 @@ What has run offline (on 2026-10-20, unless marked otherwise):
   removals that name the group only in `oldValue`; `app-credential-added`
   dropped every new federated identity credential (`to typeof(string)` is a
   cast, so objects became null; it now uses `tostring()`).
-- `lab/pam/test/e2e-vault-anomaly.sh` (RAN · harness, 63 passed, 1 skipped)
+- `lab/pam/test/e2e-vault-anomaly.sh` (RAN · harness, 63 passed, 1 skipped;
+  `lab/pam/` is an earlier local build, superseded by ADR 0036 and kept
+  until the Delinea Secret Server chapter runs; no current chapter uses it)
   turns **real** Vault audit events into `VaultCheckout_CL` rows and checks
   the six signal predicates of `vault-privileged-access-anomaly.kql`,
   re-stated in `jq`. The KQL itself does not run there.
@@ -230,6 +251,29 @@ emulator, a Sentinel rule, an incident.
 | `break-glass-auth-method-added.kql` | Security info registered or changed on a break-glass account by anyone, an application included (the way the break-glass passkeys were minted, E11d) (T1098.005, T1556.006) | High; Medium for a failure or deletion | AuditLogs | 5 min / 1 h | yes | v4 | never |
 | `hr-leaver-lag.kql` | HR leaver disabled in AD but still enabled in Entra 15 minutes later, or the inbound AD write failed (T1078) | High | AADProvisioningLogs | 15 min / 1 h | yes (no data in Splunk) | v4 | never |
 | `failed-signin-spray-by-asn.kql` | Credential failures against 10+ distinct users, 3 or fewer tries each, from one ASN in 1 h (T1110.003) | Medium; High when one of them then signs in | SigninLogs, AADNonInteractiveUserSignInLogs | 15 min / 1 h | yes | v4 | never |
+
+### Chapters 25 to 35 and the backlog (16): written and tested, not deployed
+
+Written on 2026-12-05. Each rule has harness cases that pass `harness.py check` offline; the rules of chapters 25 to 30 also pass KqlLite (`IdentityAdditions.Tests.ps1`). None ran on a Kusto engine, a workspace or Sentinel. None has an SPL twin. **Deployed by** names the off-by-default flag that creates the rule; those flags arrives with the Terraform pull request on Day 0. "None" means no module creates it yet: the rule is written and tested, not deployed.
+
+| File | Chapter | Deployed by |
+|---|---|---|
+| `agent-graph-call-outside-scope.kql` | 25 | `enable_identity_additions_detections` (and `enable_sentinel`) |
+| `helpdesk-method-reset-outside-procedure.kql` | 27 | `enable_identity_additions_detections` |
+| `guest-invited-outside-access-package.kql` | 28 | `enable_identity_additions_detections` |
+| `api-token-unexpected-client.kql` | 29 | `enable_identity_additions_detections` |
+| `pam-vault-emergency-access.kql` | 31 | `enable_pam_vault_emergency_rule` (with `enable_identity_additions_detections`, `enable_itdr_detections` and `vault_feed_v2_columns`; runbook 31 step 14) |
+| `admin-signin-noncompliant-device.kql` | 32 | None |
+| `firewall-deny-from-workload.kql` | backlog N01 | None |
+| `dc-interactive-logon-not-via-bastion.kql` | backlog N06 | None (runbook N06 deploys it by hand for one session; ADR 0065). The core rule `dc-logon-outside-operator-allowlist.kql` now skips the Bastion subnet too (in the repo, not deployed) |
+| `cba-trust-changed.kql` | backlog D02 | None |
+| `linux-local-account-signin.kql` | backlog D03 | None |
+| `app-consent-new-app-by-user.kql` | backlog D07 | None |
+| `entra-hard-delete.kql` | backlog D08 | None |
+| `identity-kpi-off-target.kql` | backlog C06 | `enable_kpi_alerts` (`modules/identity-kpi-monitoring`) |
+| `hr-hire-to-account-slow.kql` | backlog C06 | `enable_kpi_alerts` |
+| `cloud-sync-stalled.kql` | backlog C07 | `enable_sync_stall_alert` |
+| `keyvault-secret-rotation-missed.kql` | backlog C08 | `enable_secret_rotation` (`modules/secret-rotation`) |
 
 ## Before a rule can be deployed
 

@@ -19,4 +19,4 @@ Governance and audit · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 12. Admin access in AWS and Azure](12-admin-access-in-aws-and-azure.md) · [All chapters](../../README.md) · [14. Service accounts and robots →](14-service-accounts-and-robots.md)
+[← 31. A real PAM vault](31-a-real-pam-vault.md) · [All chapters](../../README.md) · [14. Service accounts and robots →](14-service-accounts-and-robots.md)

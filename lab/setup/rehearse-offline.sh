@@ -12,6 +12,7 @@
 #   3. terraform fmt, init -backend=false, validate and the mocked tests of the
 #      roots Day 0 uses: envs/bootstrap, envs/dev, envs/operator, okta, aws
 #   4. the script tests lab-tests.yml runs that need no container or tenant
+#   5. chapter 19's change, in a throwaway worktree (demo/walkdown/ch19/rehearse.sh)
 # =============================================================================
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
@@ -59,6 +60,7 @@ step "sign-in, Okta, HR connector, ServiceNow Node tests" node --test lab/script
 step "ServiceNow tests" python3 -I -m unittest discover -s lab/servicenow/tests
 step "KQL harness decoder tests" python3 -I -m unittest discover -s lab/monitoring/kusto-harness/tests -p 'test_*.py'
 step "Pester + PSScriptAnalyzer (lab suite)" pwsh -NoProfile -NoLogo -File lab/scripts/powershell/tests/Invoke-LabTests.ps1 -CI
+step "chapter 19: the prepared and the camera change pass the PR checks" bash demo/walkdown/ch19/rehearse.sh
 
 echo; echo "$((n - bad)) of $n passed. Logs: $LOG"
 [ "$bad" = 0 ]

@@ -11,7 +11,7 @@ Day 15 · 1 h · cost: $0 (GitHub Actions on a public repo; kind in WSL)
 
 ## Must already exist
 
-Chapter 21. Task B6 reversed: enable `config-drift` again (Actions > config-drift > Enable workflow) after the baseline PR below.
+Chapter 21. Task B6 reversed for `config-drift` only: enable it again (Actions > config-drift > Enable workflow) after the baseline PR below. `pam harness` stays disabled for the whole run: it tests the earlier Vault and Guacamole build (ADR 0036), not this rebuild.
 
 ## Steps
 
@@ -21,11 +21,12 @@ Chapter 21. Task B6 reversed: enable `config-drift` again (Actions > config-drif
 4. [PC] Fresh baseline for the new tenant: `lab/scripts/powershell/Export-IdentityConfig.ps1 -Public`, then put the result in `lab/config-baseline/identity-config.json` (the old file is the old tenant). PR flow (P1 to P11 in [19](19-change-access-with-code.md)), branch `kan-20-baseline`. **LIVE**
 5. [PC] Enable `config-drift`, then Run workflow. → Green, no findings. **LIVE**
 
-**PR flow for a check change, step by step:** P1 branch, P2 edit, P3 commit, P4 `bot-gh push`, P5 `bot-gh gh pr create`, P6 wait for the 5 checks, P7 read the plan, P8 Approve, P9 `bot-gh gh pr merge --squash`. A change outside `lab/terraform/` starts no apply: P10 and P11 do not happen.
+**PR flow for a check change, step by step:** P1 branch, P2 edit, P3 commit, P4 `bot-gh push`, P5 `bot-gh gh pr create`, P6 wait for the 5 checks, P7 read the plan, P8 Approve, P9 `bot-gh gh pr merge --squash`. A change that touches none of the paths in the `on: push: paths:` list of [`terraform-apply.yml`](../../.github/workflows/terraform-apply.yml) starts no apply: P10 and P11 do not happen. That list is `lab/terraform/` (less `aws/`, `k8s/` and `envs/operator/`), the two `lab/iga` rule files, `Set-AutoAssignmentPolicies.ps1`, the workflow itself and `pipeline-config.sh`.
 
 ## Say this (in your own words)
 
 - A check counts only after it has been seen to fail: the scanners run on every PR against a fixture they must catch and a clean twin they must pass. (ADR 0026)
+- For TruffleHog, the self-test proves the detector, not the gate. The gate fails only on a secret that TruffleHog verifies as live, so a secret it cannot verify merges. No test file can hold a live secret. (ADR 0026, `selftest.sh`)
 - A Checkov update once broke the nightly Kubernetes pipeline with no change on my side: a pod had no NetworkPolicy. I added a deny-all-inbound policy. (field note 6)
 - The drift check reads the tenant every night and opens an issue; it never reverts anything by itself: the way back is always a PR. (ADR 0021, field note 5)
 

@@ -1,6 +1,6 @@
 # ADR 0017: Approval-gated identity containment
 
-- **Status:** Accepted (lab). RAN · tenant 2026-11-05 (capture-log E40, E41; record `lab/evidence/itdr/20261105T102000Z/`): `pb-identity-contain` is deployed in `rg-identity-lab`, its Teams connection is authorized as the SOC automation account, and from a drill incident about a throwaway cloud-only user the card ignored a non-approver's Contain, did nothing on a listed approver's Reject, and on that approver's Contain revoked sessions, confirmed the user compromised and disabled the account. The Sentinel automation rule is code behind `enable_itdr_containment` (on in `lab.tfvars` from the same date; it exists after the apply). BUILT, not run: `Invoke-AdContainment.ps1`, the break-glass and self-approval refusals. DESIGNED only: the cloud block group for confirmed compromises.
+- **Status:** Accepted (lab). RAN · tenant 2026-11-05 (capture-log E40, E41; record `lab/evidence/itdr/20261105T102000Z/`): `pb-identity-contain` is deployed in `rg-identity-lab`, its Teams connection is authorized as the SOC automation account, and from a drill incident about a throwaway cloud-only user the card ignored a non-approver's Contain, did nothing on a listed approver's Reject, and on that approver's Contain revoked sessions, confirmed the user compromised and disabled the account. The Sentinel automation rule is code behind `enable_itdr_containment` (on in `lab.tfvars` from the same date; it exists after the apply). BUILT, not run: `Invoke-AdContainment.ps1`, the break-glass and self-approval refusals. DESIGNED only: the cloud block group for confirmed compromises. (2026-12-05: so for an account from AD, which is almost every member of staff, Contain revokes the sessions and flags the AD disable; `Invoke-AdContainment.ps1` has never run in the tenant. The rebuild runs it once, walk-down 18 step 7.)
 - **Date:** 2026-10-20
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
 
@@ -150,7 +150,10 @@ role assignments on that resource group.
   Disabling the account (`Invoke-AdContainment.ps1`) makes the DC refuse
   renewals and new service tickets (verify: on the lab DC), and the user's
   sessions still have to be logged off. Rotating a Tier-0 password through
-  a Vault check-in stops new logons with the stolen password or hash. A
+  a Vault check-in stops new logons with the stolen password or hash.
+  (Amended 2026-12-05: Vault is retired, ADR 0036. The rotation is now a
+  person's run of `lab/scripts/dc/rotate-tier-admin.py` or
+  `rotate-build-admin.py`.) A
   suspected forged ticket means resetting krbtgt twice, a separate
   procedure.
 - **The managed identity can disable any non-admin cloud-only account

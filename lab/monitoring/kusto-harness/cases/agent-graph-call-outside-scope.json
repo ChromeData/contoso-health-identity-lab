@@ -1,0 +1,208 @@
+{
+ "rule": "agent-graph-call-outside-scope",
+ "about": "Engine versions of the KqlLite rows in lab/scripts/monitoring/tests/fixtures/identity-additions-cases.json (identity additions, 2026-12-05). The help-desk cases carry the PIM activation as a real AuditLogs row, so the rule's own RecoveryActivations let runs on the engine.",
+ "cases": [
+  {
+   "id": "negative-the-in-scope-get-is-never-an-alert",
+   "kind": "negative",
+   "label": "negative: the in-scope GET is never an alert",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitions?$top=5",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   }
+  },
+  {
+   "id": "positive-the-demo-s-get-users-refused-medium",
+   "kind": "positive",
+   "label": "positive: the demo's GET /users refused -> Medium",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users?$top=1",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "Medium",
+     "Finding": "out-of-scope read refused",
+     "Path": "/users"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-get-users-that-succeeded-over-permitted-high",
+   "kind": "positive",
+   "label": "positive: GET /users that SUCCEEDED (over-permitted) -> High",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "Finding": "out-of-scope read succeeded"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-a-write-on-the-allowed-path-high",
+   "kind": "positive",
+   "label": "positive: a write on the allowed path -> High",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "POST",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitions",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "Finding": "write attempted"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "negative-another-app-s-call-to-users-is-not-this-rule-s-busi",
+   "kind": "negative",
+   "label": "negative: another app's call to /users is not this rule's business",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "55555555-5555-5555-5555-555555555555",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   }
+  },
+  {
+   "id": "positive-a-look-alike-path-definitionsx-is-not-the-allowed-p",
+   "kind": "positive",
+   "label": "positive: a look-alike path (definitionsX) is NOT the allowed path -> Medium",
+   "tables": {
+    "MicrosoftGraphActivityLogs": [
+     {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitionsX",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     }
+    ]
+   },
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "Medium"
+    }
+   ],
+   "expectRows": 1
+  }
+ ]
+}

@@ -100,9 +100,15 @@
       synchronized from AD DS with Lifecycle Workflows").
       This lab keeps ONE owner per attribute, so by default those arguments
       are "false":
-        * synced users  - the enable/disable task does not touch AD; HR already
+        * synced users  - the enable/disable task does not write AD; HR already
                           did it. Re-enabling or disabling a synced worker is a
                           change to hr_feed.csv, never a cloud write.
+                          MEASURED 2026-11-07 (E179): the scheduled joiner's
+                          "Enable user account" DID re-enable a terminated
+                          synced worker in Entra (84 s after the disable;
+                          ServiceNow saw him active). Fixed by scoping the
+                          joiner to accountEnabled eq true (joiner version 2).
+                          So do not rely on "does not touch" for Entra.
                           # verify: whether such a run shows the task as
                           # Skipped or Failed in Workflow history. Both tasks
                           # are continueOnError, so the rest of the run proceeds
@@ -220,7 +226,14 @@
 
 .PARAMETER AssignmentPolicyName
     Policy of that package to request through. Empty = the package's only
-    policy (Terraform creates exactly one: "<package> - 180 day").
+    policy. STALE NOTE (2026-12-05): Terraform no longer makes a
+    "<package> - 180 day" policy for a T3 package; its only policy is the
+    HR-attribute AUTOMATIC one (Set-AutoAssignmentPolicies.ps1,
+    modules/entitlement README). A request task against an automatic policy
+    is at best redundant, and Graph may refuse it (not tested against an
+    automatic-only package). In E91 and E174 (2026-11-05 and 11-07) the
+    request was delivered; check the package's policies in the tenant before
+    you rely on this task.
 
 .PARAMETER JoinerGroupMailNicknames
     Optional cloud-only, assigned, non-role-assignable security / Microsoft 365

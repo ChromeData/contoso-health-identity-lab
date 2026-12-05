@@ -32,13 +32,18 @@ employeeId,givenName,surname,dept,jobTitle,manager,status,startDate,endDate
 # NOTE: lines beginning with '#' are comments stripped by Invoke-InboundProvisioning.ps1
 #       before parsing. Keep the header row (line 1) first and uncommented.
 #
-# PROTAGONIST: Dana Okafor (employeeId 100492) -- the worker the video follows
-#              from hire (segment 2) to departure (segment 7). Shipped as a
-#              'joiner' so the segment-2 onboarding demo runs against her.
-# MOVER:       Marcus Bello (employeeId 100310) ships in Nursing. The mover demo
-#              edits his dept to ICU here, re-runs inbound provisioning
-#              (-StatusFilter active), then runs 03-Mover.ps1.
-# LEAVER:      the leaver demo flips Dana's status to 'leaver' + sets endDate.
+# PROTAGONIST: Sam Rivera (employeeId 400104, Cloud Engineer) is the worker the
+#              clips follow from hire to departure. He is NOT in this file: HR
+#              (ServiceNow HR, lab/hris) holds him as a pre-hire, and the
+#              connector writes his row on the hr-feed branch when HR hires him.
+# FIRST RUN:   Dana Okafor (100492) was the first-run leaver (2026-10-28); her
+#              row stays as a leaver. The walk-down does not send her.
+# MOVER:       Marcus Bello (employeeId 100310) ships in ICU: that is where the
+#              first run ended. The walk-down moves him back to Nursing in HR
+#              before the roster load (demo/walkdown/01, H5), and chapter 5
+#              moves him to ICU in HR.
+# ROSTER LOAD: a new tenant holds nobody. The walk-down sends the 11 non-leaver
+#              rows once, by hr-feed workflow_dispatch (demo/walkdown/01, H6).
 # IT / IAM:    Ava Lin (IAM engineer), Raj Patel (service desk analyst) and
 #              Mei Tanaka (access governance lead) work in Information
 #              Technology under Joan Ferris. Their WORKFORCE accounts here get

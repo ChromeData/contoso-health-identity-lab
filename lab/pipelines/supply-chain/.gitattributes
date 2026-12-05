@@ -1,0 +1,2 @@
+# The patch must keep LF line ends: git apply compares it with the LF index.
+*.patch -text

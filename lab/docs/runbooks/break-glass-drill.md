@@ -20,7 +20,8 @@
 In production the sign-ins stay manual: a script that could sign in as a
 standing Global Administrator would be the most dangerous file in the repo.
 The lab is the exception, and says so: its keys are software passkeys in the
-operator Mac's Keychain, signed in with by `passkey.mjs prove` (see
+operator's secret store (the Mac's Keychain in the first run; Windows
+Credential Manager on the PC since 2026-11-15), signed in with by `passkey.mjs prove` (see
 [Lab deviation](#lab-deviation-software-passkeys-in-the-operators-keychain)).
 
 - `-Phase Preflight` is read-only and refuses to start the drill on any
@@ -51,7 +52,7 @@ operator Mac's Keychain, signed in with by `passkey.mjs prove` (see
 | | Production standard | This lab (since 2026-11-05) |
 |---|---|---|
 | Keys per account | Two FIDO2 hardware keys, attested, in separate safes | One software passkey (Chromium's virtual authenticator), `notAttested` |
-| Where the key lives | The safe; only the key holder opens it | The operator Mac's login Keychain, `contoso-lab-passkey-bg-admin-NN` |
+| Where the key lives | The safe; only the key holder opens it | The operator's secret store, `contoso-lab-passkey-bg-admin-NN`: the Mac's login Keychain in the first run, Windows Credential Manager on the PC since 2026-11-15 |
 | How it was registered | In person at Security info, never with a TAP | The operator provisioned it through Graph (`fido2Methods/creationOptions` + `POST fido2Methods`, beta): the TAP policy excludes Break-Glass-Admins (ADR 0016) |
 | Who signs in during the drill | The key holder, by hand, watched by a second admin | `node lab/scripts/demo/signin/passkey.mjs prove bg-admin-NN@... --break-glass` (My Account, look only) |
 | Drill preflight | `-ExpectedKeysPerAccount 2` (default) | `-ExpectedKeysPerAccount 1` |

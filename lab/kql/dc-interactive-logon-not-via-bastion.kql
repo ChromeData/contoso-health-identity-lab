@@ -1,0 +1,91 @@
+// =============================================================================
+// Detection: an interactive (RDP) logon on DC01 that did not come through
+//            Azure Bastion
+// Lab:       Contoso Health Identity Platform  (lab/ - networking backlog N06)
+// Decision:  lab/docs/adr/0065-tier0-admin-path-bastion-only.md
+// Related:   lab/kql/dc-logon-outside-operator-allowlist.kql (ADR 0013)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   Since ADR 0013's amendment (2026-11-08) a person reaches DC01 in one way
+//   only: Azure Bastion, created on demand, behind a PIM activation, recorded
+//   (lab/bastion). Bastion opens the RDP session from its own subnet,
+//   AzureBastionSubnet (10.42.250.0/26), so DC01 sees a type 10 logon whose
+//   source is an address in that subnet. Any other source of an interactive
+//   logon is a path the design says does not exist:
+//     4624 LogonType 10 / 7 from outside AzureBastionSubnet   -> High
+//     4625 LogonType 10 / 7 from outside AzureBastionSubnet   -> Medium
+//                              (the port answered someone it should not)
+//   With ADR 0065's NSG rules on, the NSG drops these before Windows sees
+//   them; this rule is the detective half that still fires if the NSG
+//   drifts (a hand-made rule, a removed flag, a new subnet).
+//
+// HOW IT CONNECTS TO THE EXISTING RULE
+//   dc-logon-outside-operator-allowlist.kql used to treat ANY RDP from a
+//   private address as lateral movement ("the lab has no jump host"), so it
+//   raised a High incident for every recorded Bastion session (chapters 10
+//   and 31). Amendment 2026-12-05 (review 2): that rule now skips
+//   AzureBastionSubnet, with a harness case "bastion-rdp-session". This
+//   rule stays the Bastion-aware check for interactive logons that runbook
+//   N06 deploys.
+//
+// TABLE / SOURCE
+//   SecurityEvent from DC01 (AMA + dcr-idlab-dc01-security in
+//   modules/monitoring; 4624 and 4625 are in its event list). No watchlist:
+//   the Bastion subnet is fixed by lab/bastion/capture.sh and is not
+//   sensitive.
+//   Not confirmed (check on the day, one Bastion session): that DC01 logs
+//   the Bastion instance's private address in IpAddress for a Bastion RDP
+//   session, and LogonType 10 (not 3) for it.
+//
+// LICENSE
+//   No Entra licence. AMA ingestion per GB. Azure Bastion Premium $0.45 an
+//   hour while it exists (lab/bastion/README.md).
+//
+// MITRE ATT&CK
+//   T1021.001 Remote Services: Remote Desktop Protocol (LateralMovement)
+//   T1133 External Remote Services (InitialAccess, Persistence)
+//   T1078.002 Valid Accounts: Domain Accounts
+//
+// FALSE-POSITIVE NOTES
+//   - Console logon through the Azure serial console is LogonType 2, not in
+//     scope here.
+//   - Run Command runs as SYSTEM and produces no interactive logon; its own
+//     activity-log alert covers it (modules/dc-vm).
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 5m · Lookback 1h · one alert per row · Severity column ·
+//   Entities: Account = Account / AccountDomain, Host = Host, IP = SourceIp.
+// =============================================================================
+
+let LookBack      = 1h;
+let DcHosts       = dynamic(["DC01"]);
+let BastionRanges = dynamic(["10.42.250.0/26"]);
+SecurityEvent
+| where TimeGenerated > ago(LookBack)
+| where EventID in (4624, 4625)
+| where LogonType in (10, 7)
+| extend Host = toupper(tostring(split(Computer, ".")[0]))
+| where Host in (DcHosts)
+| extend SourceIp = trim_start(@"::ffff:", tostring(IpAddress))
+| where isnotempty(SourceIp) and SourceIp !in ("-", "127.0.0.1", "::1")
+| extend IsIpv4     = isnotnull(parse_ipv4(SourceIp))
+| extend ViaBastion = IsIpv4 and ipv4_is_in_any_range(SourceIp, BastionRanges)
+| where not(ViaBastion)
+| where not(TargetUserName endswith "$")
+| extend IsPrivate = IsIpv4 and ipv4_is_private(SourceIp)
+| summarize TimeGenerated = max(TimeGenerated),
+            FirstSeen     = min(TimeGenerated),
+            Successes     = countif(EventID == 4624),
+            Failures      = countif(EventID == 4625),
+            LogonTypes    = make_set(LogonType, 2),
+            Workstations  = make_set(WorkstationName, 5),
+            IsPrivate     = take_any(IsPrivate)
+            by Account = tolower(TargetUserName), AccountDomain = TargetDomainName, Host, Computer, SourceIp
+| extend Severity = iff(Successes > 0, "High", "Medium")
+| extend Verdict = case(
+    Successes > 0 and IsPrivate, "Interactive logon on DC01 from inside the network, not through Azure Bastion",
+    Successes > 0,               "Interactive logon on DC01 from a public address",
+    "Failed interactive logons on DC01 outside Bastion: the RDP port answered")
+| project TimeGenerated, Severity, Verdict, Account, AccountDomain, Host, Computer, SourceIp, IsPrivate,
+          Successes, Failures, LogonTypes, Workstations, FirstSeen
+| sort by TimeGenerated desc

@@ -1,0 +1,84 @@
+// =============================================================================
+// Detection: the hub firewall dropped a flow from a workload address
+//            (snet-apps or a VPN client), and High when it was headed for
+//            Tier 0
+// Lab:       Contoso Health Identity Platform  (lab/ - networking backlog N01)
+// Decision:  lab/docs/adr/0060-hub-and-spoke-firewall-default-deny.md
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   modules/net-hub forces snet-apps (APP01) and the VPN client pool through
+//   Azure Firewall, whose only collections are ALLOW collections. A flow no
+//   rule allows is dropped with ActionReason "Default Action". A drop from a
+//   workload is one of three things: a missing allow rule (fix the rule in a
+//   pull request), a misconfigured app, or a host that is doing something it
+//   should not. The rule cannot tell which; the person can, so every drop
+//   group becomes one alert.
+//     High   : the destination is in Tier 0 (snet-identity, DC01). The member
+//              server may reach DC01 only on the AD ports the network rule
+//              names; anything else towards the forest is lateral movement
+//              until shown otherwise.
+//     Medium : any other destination (the internet outside the allow list,
+//              another spoke).
+//
+// TABLE / SOURCE
+//   AZFWNetworkRule (resource-specific firewall log; modules/net-hub sends
+//   allLogs with log_analytics_destination_type = "Dedicated"). Columns from
+//   Learn, "Azure Monitor Logs reference - AZFWNetworkRule" (ms.date
+//   2026-07-27): Action, ActionReason, SourceIp, DestinationIp,
+//   DestinationPort, Protocol, Rule, RuleCollection.
+//   Not confirmed (check on the day with one blocked flow): that a default
+//   drop is written with Action "Deny". Learn names ActionReason "Default
+//   Action" but gives no Action value for it; this rule accepts "Deny" and
+//   "Drop" to be safe.
+//   Application-rule drops (HTTPS to an unlisted FQDN) land in
+//   AZFWApplicationRule, which this rule does not read: a FQDN twin is a
+//   follow-up once the table has data.
+//
+// ADDRESSES (not sensitive: the lab's own private plan, also in
+// envs/dev/additions-net.tf):
+//   workload : 10.42.4.0/24 snet-apps, 172.16.201.0/24 VPN clients
+//   Tier 0   : 10.42.2.0/24 snet-identity
+//
+// LICENSE
+//   No Entra licence. Log Analytics ingestion per GB; Azure Firewall itself
+//   bills by the hour (ADR 0060).
+//
+// MITRE ATT&CK
+//   T1021 Remote Services (LateralMovement)
+//   T1046 Network Service Discovery (Discovery)
+//   T1041 Exfiltration Over C2 Channel (Exfiltration)
+//
+// FALSE-POSITIVE NOTES
+//   - The first day after a new app: missing allow rules. The fix is a rule
+//     in a pull request, never a wider rule "for now".
+//   - Windows Update or CRL hosts that moved: check the FQDN tag and the
+//     certificate-revocation rule in additions-net.tf.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 5m · Lookback 1h · one alert per row · Severity column ·
+//   Entities: IP = SourceIp, IP = DestinationIp.
+// =============================================================================
+
+let LookBack       = 1h;
+let WorkloadRanges = dynamic(["10.42.4.0/24", "172.16.201.0/24"]);
+let Tier0Ranges    = dynamic(["10.42.2.0/24"]);
+AZFWNetworkRule
+| where TimeGenerated > ago(LookBack)
+| where Action in ("Deny", "Drop")
+| where isnotnull(parse_ipv4(SourceIp)) and ipv4_is_in_any_range(SourceIp, WorkloadRanges)
+| extend ToTier0 = isnotnull(parse_ipv4(DestinationIp)) and ipv4_is_in_any_range(DestinationIp, Tier0Ranges)
+| extend DefaultDeny = ActionReason == "Default Action" or isempty(Rule)
+| summarize TimeGenerated = max(TimeGenerated),
+            FirstSeen     = min(TimeGenerated),
+            Attempts      = count(),
+            Ports         = make_set(DestinationPort, 10),
+            Protocols     = make_set(Protocol, 3),
+            DefaultDeny   = max(toint(DefaultDeny))
+            by SourceIp, DestinationIp, ToTier0
+| extend Severity = iff(ToTier0, "High", "Medium")
+| extend Verdict = iff(ToTier0,
+                       "A workload address tried to reach Tier 0 on a port the firewall does not allow",
+                       "A workload address tried to leave the network outside the allow list")
+| project TimeGenerated, Severity, Verdict, SourceIp, DestinationIp, ToTier0, Attempts, Ports, Protocols,
+          DefaultDeny = DefaultDeny == 1, FirstSeen
+| sort by TimeGenerated desc

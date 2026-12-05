@@ -4,6 +4,12 @@
 lab's fictional 5,000-user hospital. Day 0 is the day licensing is in place
 and the first tenant apply is approved.
 
+> **Historical (pre-tenant plan, 2026-10-20).** Kept as written. Lines such as
+> "nothing has been measured yet" were true on that date. What ran, and when:
+> [`platform-details.md`](platform-details.md) and
+> [`../evidence/capture-log.csv`](../evidence/capture-log.csv). The plan for
+> the rebuild: [`../../demo/walkdown/RUN-PLAN.md`](../../demo/walkdown/RUN-PLAN.md).
+
 Each phase has one KPI. Only definitions are given here. Values come from the
 tenant after each phase runs. Nothing below has been measured yet.
 Target state: `target-state.md`. Risks (R01–R16): `risk-register.md`.

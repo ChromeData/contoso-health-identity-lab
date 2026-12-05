@@ -2,7 +2,7 @@
 
 Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
-**The same rules, in the Splunk search language, run on the same tenant logs.**
+**The same rules in the Splunk search language, tested on the same test events. One fired on live tenant rows.**
 
 ![Detection in Splunk](../loops/17-detection-in-splunk.webp)
 

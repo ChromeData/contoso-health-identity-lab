@@ -1,0 +1,2 @@
+# Keep the patches byte for byte: git apply needs the exact lines.
+*.patch -text

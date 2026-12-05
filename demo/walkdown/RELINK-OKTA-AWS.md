@@ -37,9 +37,47 @@ Read each id with the Okta Admin API (token: Credential Manager `contoso-lab-okt
 
 Then: write `terraform.tfvars` again from `terraform.tfvars.example` (`after-signup.sh --only=D`), set `entra_tenant_id` and `entra_client_id` to the NEW tenant, put each import in an `imports.tf` (`import { to = <address> id = "<id>" }`, Terraform 1.5+), and run `terraform plan`. **Expect only** the IdP's issuer, client id and secret to change, and nothing to be created or destroyed. Any other change: stop and read it. The client secret goes in as `TF_VAR_entra_client_secret`, never in a file.
 
-## 3. AWS (account `182002546409`, Paid plan): import the identity objects, create the operator trust fresh
+## 3. AWS (account `182002546409`, Paid plan): one root step, then import the identity objects, create the operator trust fresh
 
-Read the ids as the owner with `aws sso login --profile idlab-admin` (never the root login).
+**Why root, once.** No other admin path into IAM Identity Center is left:
+
+- `idlab-admin`, the local Identity Center admin, was deleted on 2026-11-05 ([`lab/terraform/aws/README.md`](../../lab/terraform/aws/README.md), "AWS admin without root", step 4).
+- LabAdministrator comes only through the group `PIM-AWS-Lab-Admins`, which the OLD tenant fills. PIM in the old tenant stopped with the trials on 2026-11-26.
+- The operator role `contoso-lab-operator` trusts the OLD tenant, and its guardrails deny every `sso:` and `identitystore:` write and the identity source change, on purpose.
+
+So only the root user can point Identity Center at the new tenant. The plan's rule "never use root" has one exception: this step. The owner does it by hand, off camera, on Day 4. It is recorded in the [change record](../../lab/docs/change-record-outside-the-gate.md), "Planned exception: one AWS root sign-in".
+
+### 3a. The root step (Day 4, the owner, off camera, two short sessions)
+
+The stages are those of [`lab/terraform/modules/apps/README.md`](../../lab/terraform/modules/apps/README.md), "Staged order (tenant time)". Root does only the AWS console stages 2, 2b and 4. Everything in Entra and every PR is done without root.
+
+Must already exist: stages 1 and 1a (the Day 4 apps PR, walk-down 03 step 4, and the signing certificate), and your `adm-` account is eligible for `PIM-AWS-Lab-Admins`, with a given name and a surname.
+
+Root session A (about 10 minutes):
+
+1. [PC] Browser, private window: `https://console.aws.amazon.com/`. Sign in as the root user with the login in Credential Manager (`contoso-lab-aws-root`).
+2. MFA first. It is on from task B17 (a hardware security key), if that task is in the plan: check that the sign-in asked for it. If root has no MFA: account name (top right) > Security credentials > Multi-factor authentication (MFA) > Assign MFA device, then sign out and in again with MFA. Do nothing else until an MFA sign-in works.
+3. Stage 2: IAM Identity Center > Settings > Identity source > Actions > Change identity source > External identity provider. Copy the Issuer URL, the ACS URLs and the access portal URL. Do not change anything. (Check on the day: if the page offers "Manage authentication" for the current provider instead, read the values there.)
+4. Sign out of root.
+
+Without root: stage 2a, the PR that sets `aws_saml_entity_id`, `aws_saml_acs_urls` and `aws_access_portal_url` (P1 to P11 in [19](19-change-access-with-code.md)).
+
+Root session B (about 10 minutes):
+
+5. Sign in as root again, with MFA.
+6. Stage 2b: upload the Entra metadata (output `aws_federation_metadata_url`) under IdP SAML metadata, type `ACCEPT`, then Change identity source.
+7. Stage 4: Settings > Automatic provisioning: generate a new access token. Put the SCIM endpoint and the token straight into Key Vault (the `az keyvault secret set` lines in stage 4). Delete the old tenant's token.
+8. Sign out of root. Do not use root again in this run, except step 3b.5.
+
+### 3b. What replaces root, straight after
+
+1. [PC] Entra admin center as your `adm-` account: Privileged Identity Management > My roles > Groups > `PIM-AWS-Lab-Admins` > Activate (2 hours, reason "Day 4: AWS re-link").
+2. Stages 4a and 4b: the SCIM token seeding apply (walk-down 03 step 5). Then Provision on demand: the group `PIM-AWS-Lab-Admins` and your `adm-` account.
+3. [PC, WSL] Write the `idlab-labadmin` profile in `~/.aws/config` ([`lab/terraform/aws/README.md`](../../lab/terraform/aws/README.md), "AWS admin without root"; the start URL does not change: the identity store stays). `aws sso login --profile idlab-labadmin`.
+4. `aws sts get-caller-identity --profile idlab-labadmin`. → Account `182002546409`, role `AWSReservedSSO_LabAdministrator_…`. From here, every read and import below uses `--profile idlab-labadmin`.
+5. If step 4 fails because SCIM made a NEW `PIM-AWS-Lab-Admins` group that has no LabAdministrator assignment: sign in as root once more (with MFA), AWS accounts > `182002546409` > Assign users or groups > `PIM-AWS-Lab-Admins` > LabAdministrator. Sign out. Write the second root use in the change record. Then repeat step 4.
+
+Read the ids below with `aws sso login --profile idlab-labadmin`, during that activation, never as root.
 
 | Address | Action | Import id, and where it comes from |
 |---|---|---|
@@ -53,7 +91,7 @@ Read the ids as the owner with `aws sso login --profile idlab-admin` (never the 
 | `aws_iam_role.entra_operator[0]`, `aws_iam_role_policy_attachment.entra_operator_admin[0]`, `aws_iam_role_policy.entra_operator_guardrails[0]` | import the role (`contoso-lab-operator`), the attachment (`contoso-lab-operator/arn:aws:iam::aws:policy/AdministratorAccess`) and the inline policy (`contoso-lab-operator:guardrails`), then let the plan change the trust to the new tenant | `aws iam get-role --role-name contoso-lab-operator`, `aws iam list-role-policies` |
 | Session Manager (19 resources), the audit trail, GitHub OIDC | nothing | destroyed after the 2026-11-07 capture, or never applied (`lab/terraform/aws/README.md`); created fresh on Day 13 only if chapter 12 runs live |
 
-Then `terraform plan` with the rebuilt `terraform.tfvars` (`aws_profile = "idlab-admin"`, `allowed_account_ids = ["182002546409"]`, the flags `enable_entra_operator` and `enable_lab_admin_jit` = `true`, the new tenant's ids). **Expect:** the new OIDC provider, the role's trust change, and nothing else. Never destroy `entra_operator_guardrails` (README, Session Manager step 4).
+Then `terraform plan` with the rebuilt `terraform.tfvars` (`aws_profile = "idlab-labadmin"`, `allowed_account_ids = ["182002546409"]`, the flags `enable_entra_operator` and `enable_lab_admin_jit` = `true`, the new tenant's ids). **Expect:** the new OIDC provider, the role's trust change, and nothing else. Never destroy `entra_operator_guardrails` (README, Session Manager step 4).
 
 ## 4. What already exists in AWS and may bill (read the bill on Day -1)
 

@@ -1,0 +1,10 @@
+[
+  {"secretAuditId": 9001, "dateRecorded": "2026-12-10T14:00:00Z", "action": "CHECKOUT", "byUserDisplayName": "adm-ava.lin", "secretName": "DC01 - tier0-admin-01", "folderPath": "\\Tier0\\Domain admins", "notes": "KAN-31 patch DC01", "ipAddress": "203.0.113.10"},
+  {"secretAuditId": 9002, "dateRecorded": "2026-12-10T14:01:30Z", "action": "LAUNCH", "byUserDisplayName": "adm-ava.lin", "secretName": "DC01 - tier0-admin-01", "folderPath": "\\Tier0\\Domain admins", "notes": "", "ipAddress": "203.0.113.10"},
+  {"secretAuditId": 9003, "dateRecorded": "2026-12-10T14:40:00+00:00", "action": "CHECKIN", "byUserDisplayName": "adm-ava.lin", "secretName": "DC01 - tier0-admin-01", "folderPath": "\\Tier0\\Domain admins", "notes": "", "ipAddress": "203.0.113.10"},
+  {"secretAuditId": 9004, "dateRecorded": "2026-12-10T15:00:00Z", "action": "HEARTBEAT FAILED", "byUserDisplayName": "System", "secretName": "DC01 - tier0-admin-02", "folderPath": "\\Tier0\\Domain admins", "notes": "Login failed: the password is not the vault's", "ipAddress": ""},
+  {"secretAuditId": 9005, "dateRecorded": "2026-12-10T15:05:00Z", "action": "VIEW", "byUserDisplayName": "adm-mei.tanaka", "secretName": "Local admin - CH-WIN11-02", "folderPath": "\\Tier1\\Local admins", "notes": "", "ipAddress": "203.0.113.11"},
+  {"secretAuditId": 9006, "dateRecorded": "2026-12-10T16:00:00Z", "action": "UNLIMITED ADMIN ENABLED", "byUserDisplayName": "vault-emergency", "secretName": "", "folderPath": "", "notes": "Drill KAN-31: approvers away", "ipAddress": "203.0.113.12"},
+  {"secretAuditId": 9007, "dateRecorded": "2026-12-10T16:10:00Z", "action": "UNLIMITED ADMIN DISABLED", "byUserDisplayName": "vault-emergency", "secretName": "", "folderPath": "", "notes": "", "ipAddress": "203.0.113.12"},
+  {"secretAuditId": 9008, "dateRecorded": "2026-12-10T16:20:00Z", "action": "EDIT", "byUserDisplayName": "adm-ava.lin", "secretName": "DC01 - tier0-admin-01", "folderPath": "", "notes": "", "ipAddress": ""}
+]

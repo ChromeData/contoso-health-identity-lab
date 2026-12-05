@@ -1,0 +1,57 @@
+== opa test
+lab/policy/terraform/policy_test.rego:105:
+data.main_test.test_sp2_active_membership_with_no_end_is_refused: PASS (8.874982ms)
+lab/policy/terraform/policy_test.rego:40:
+data.main_test.test_bg1_new_policy_without_any_exclusion_is_refused: PASS (9.033775ms)
+lab/policy/terraform/policy_test.rego:188:
+data.main_test.test_ps3_dataset_grant_to_a_federated_group_is_allowed: PASS (10.860959ms)
+lab/policy/terraform/policy_test.rego:176:
+data.main_test.test_ps2_private_container_is_allowed: PASS (11.005926ms)
+lab/policy/terraform/policy_test.rego:180:
+data.main_test.test_ps3_bucket_for_all_users_is_refused: PASS (7.71352ms)
+lab/policy/terraform/policy_test.rego:36:
+data.main_test.test_bg_policy_with_break_glass_exclusion_passes: PASS (8.350647ms)
+lab/policy/terraform/policy_test.rego:141:
+data.main_test.test_sp3_contributor_on_a_resource_group_is_allowed: PASS (9.282421ms)
+lab/policy/terraform/policy_test.rego:55:
+data.main_test.test_bg_exclusion_known_only_after_apply_is_not_judged: PASS (10.745356ms)
+lab/policy/terraform/policy_test.rego:164:
+data.main_test.test_ps1_public_blob_access_is_refused: PASS (12.67126ms)
+lab/policy/terraform/policy_test.rego:51:
+data.main_test.test_bg2_adding_an_exclusion_is_not_refused: PASS (4.402078ms)
+lab/policy/terraform/policy_test.rego:68:
+data.main_test.test_bg_deleted_policy_is_not_judged: PASS (13.007878ms)
+lab/policy/terraform/policy_test.rego:109:
+data.main_test.test_sp2_active_membership_for_eight_hours_is_allowed: PASS (11.115755ms)
+lab/policy/terraform/policy_test.rego:172:
+data.main_test.test_ps2_anonymous_container_is_refused: PASS (5.530911ms)
+lab/policy/terraform/policy_test.rego:101:
+data.main_test.test_sp2_permanent_active_group_membership_is_refused: PASS (13.538908ms)
+lab/policy/terraform/policy_test.rego:131:
+data.main_test.test_sp3_role_by_definition_id_is_refused: PASS (12.323393ms)
+lab/policy/terraform/policy_test.rego:90:
+data.main_test.test_sp1_role_held_by_a_pim_group_is_allowed: PASS (11.379175ms)
+lab/policy/terraform/policy_test.rego:126:
+data.main_test.test_sp3_contributor_on_a_management_group_is_refused: PASS (14.563422ms)
+lab/policy/terraform/policy_test.rego:168:
+data.main_test.test_ps1_private_account_is_allowed: PASS (12.946867ms)
+lab/policy/terraform/policy_test.rego:146:
+data.main_test.test_sp3_reader_on_the_subscription_is_allowed: PASS (13.037596ms)
+lab/policy/terraform/policy_test.rego:85:
+data.main_test.test_sp1_new_direct_role_assignment_is_refused: PASS (14.885843ms)
+lab/policy/terraform/policy_test.rego:184:
+data.main_test.test_ps3_dataset_binding_with_all_authenticated_users_is_refused: PASS (10.828572ms)
+lab/policy/terraform/policy_test.rego:44:
+data.main_test.test_bg2_update_that_drops_break_glass_is_refused: PASS (7.354708ms)
+lab/policy/terraform/policy_test.rego:151:
+data.main_test.test_sp3_reviewed_exception_is_allowed: PASS (12.032259ms)
+lab/policy/terraform/policy_test.rego:121:
+data.main_test.test_sp3_owner_on_the_subscription_is_refused: PASS (12.078687ms)
+--------------------------------------------------------------------------------
+PASS: 24/24
+== positive control: the good plan passes
+
+8 tests, 8 passed, 0 warnings, 0 failures, 0 exceptions
+== positive control: the bad plan is refused, one failure per rule
+refused as expected: BG1 BG2 PS1 PS2 PS3 SP1 SP2 SP3
+run.sh: PASS

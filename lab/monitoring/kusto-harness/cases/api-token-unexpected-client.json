@@ -1,0 +1,172 @@
+{
+ "rule": "api-token-unexpected-client",
+ "about": "Engine versions of the KqlLite rows in lab/scripts/monitoring/tests/fixtures/identity-additions-cases.json (identity additions, 2026-12-05). The help-desk cases carry the PIM activation as a real AuditLogs row, so the rule's own RecoveryActivations let runs on the engine.",
+ "cases": [
+  {
+   "id": "negative-the-approved-caller-with-a-certificate-assertion",
+   "kind": "negative",
+   "label": "negative: the approved caller with a certificate assertion",
+   "tables": {
+    "AADServicePrincipalSignInLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "AppId": "88888888-8888-8888-8888-888888888888",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     }
+    ]
+   },
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   }
+  },
+  {
+   "id": "positive-another-app-refused-aadsts501051-medium",
+   "kind": "positive",
+   "label": "positive: another app refused (AADSTS501051) -> Medium",
+   "tables": {
+    "AADServicePrincipalSignInLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "501051",
+      "ResultSignature": "AADSTS501051",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     }
+    ]
+   },
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "Medium",
+     "Finding": "unexpected client was refused"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-another-app-got-a-token-high",
+   "kind": "positive",
+   "label": "positive: another app GOT a token -> High",
+   "tables": {
+    "AADServicePrincipalSignInLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     }
+    ]
+   },
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "Finding": "unexpected client got a token"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "positive-the-approved-caller-used-a-client-secret-high",
+   "kind": "positive",
+   "label": "positive: the approved caller used a client secret -> High",
+   "tables": {
+    "AADServicePrincipalSignInLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "AppId": "88888888-8888-8888-8888-888888888888",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientSecret",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     }
+    ]
+   },
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   },
+   "expect": [
+    {
+     "Severity": "High",
+     "Finding": "approved caller used a client secret"
+    }
+   ],
+   "expectRows": 1
+  },
+  {
+   "id": "negative-a-sign-in-to-another-resource",
+   "kind": "negative",
+   "label": "negative: a sign-in to another resource",
+   "tables": {
+    "AADServicePrincipalSignInLogs": [
+     {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "00000003-0000-0000-c000-000000000000",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     }
+    ]
+   },
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   }
+  }
+ ]
+}

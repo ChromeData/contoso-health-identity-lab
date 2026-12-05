@@ -1,0 +1,50 @@
+// =============================================================================
+// Detection: an identity KPI left its target (manager-level alarm)
+// Lab:       Contoso Health Identity Platform (backlog chapter C06, ADR 0085)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   08-Measure-KPIs.ps1 measures the KPIs from the tenant; send_kpi_snapshot.py
+//   sends each snapshot to IdentityKpi_CL (one row per KPI). This rule takes
+//   the LATEST measured value of each KPI in the last 2 days and fires for
+//   each one outside its target. A KPI that was "not-measured" or "failed" is
+//   never treated as 0: a missing number is its own row (Severity Low), so a
+//   broken measurement cannot hide a breach.
+//
+//   The targets are here, in code: a target change is a pull request.
+//     admin_standing_users              <= 1    the build account only; break-glass counted apart
+//     admin_jit_pct                     >= 90   % of admins who elevate just in time
+//     access_review_completion_pct      >= 95   % of review decisions made by a person
+//     hr_to_disable_minutes             <= 30   operating model, section 3 (median)
+//     nhi_expired_or_orphaned           <= 0
+//     privileged_service_principals     <= 2    the APPLY identity and the leaver Logic App (ADR 0037)
+//
+// TABLE / SOURCE
+//   IdentityKpi_CL (custom; modules/identity-kpi-monitoring defines it).
+//   Hire-to-account is alarmed per hire by hr-hire-to-account-slow.kql.
+//
+// LICENSE: none beyond the KPI script's own reads (P1/P2 for some KPIs).
+// SEVERITY: High for standing admins, Medium for the rest, Low = not measured.
+// =============================================================================
+
+let Window = 2d;
+let Targets = datatable(KpiName:string, Op:string, Target:real, Sev:string) [
+    "admin_standing_users",          "<=", 1,  "High",
+    "admin_jit_pct",                 ">=", 90, "Medium",
+    "access_review_completion_pct",  ">=", 95, "Medium",
+    "hr_to_disable_minutes",         "<=", 30, "Medium",
+    "nhi_expired_or_orphaned",       "<=", 0,  "Medium",
+    "privileged_service_principals", "<=", 2,  "Medium"
+];
+let Latest = IdentityKpi_CL
+| where TimeGenerated > ago(Window)
+| summarize arg_max(TimeGenerated, Status, Value, Unit, SnapshotSha256) by KpiName;
+Targets
+| join kind=leftouter Latest on KpiName
+| extend Measured = Status =~ "measured" and isnotnull(Value)
+| extend Breach = Measured and ((Op == "<=" and Value > Target) or (Op == ">=" and Value < Target))
+| where Breach or not(Measured)
+| extend Severity = iff(Breach, Sev, "Low")
+| extend Reason = iff(Breach, strcat(KpiName, " = ", Value, " ", Unit, "; target ", Op, " ", Target),
+                      strcat(KpiName, " not measured in the last 2 days (status: ", coalesce(Status, "no row"), ")"))
+| extend TimeGenerated = coalesce(TimeGenerated, now())
+| project TimeGenerated, Severity, Reason, KpiName, Value, Target, Op, Status, SnapshotSha256

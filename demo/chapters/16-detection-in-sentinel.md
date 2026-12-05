@@ -18,4 +18,4 @@ Detect and respond · [Contoso Health Identity Lab](../../README.md)
 
 ---
 
-[← 15. Audit evidence](15-audit-evidence.md) · [All chapters](../../README.md) · [17. Detection in Splunk →](17-detection-in-splunk.md)
+[← 28. Guest and partner access](28-guest-and-partner-access.md) · [All chapters](../../README.md) · [17. Detection in Splunk →](17-detection-in-splunk.md)

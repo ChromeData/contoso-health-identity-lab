@@ -9,12 +9,12 @@ Before: import the walk-down tickets into Jira,"Request: Import demo/walkdown/ji
 Done when: Every ticket from the CSV is in KAN.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b2,B2
-Before: ServiceNow dev467702 ready and kept awake,"Request: The HR module is loaded (branch feat/servicenow-hr-source). Sign in every 2 days so the developer instance is not reclaimed.
+Before: ServiceNow dev467702 ready and kept awake,"Request: The HR module is loaded (its branch is in PR 311). Sign in every 2 days so the developer instance is not reclaimed.
 
 Done when: The HR form saves a test hire.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b3,B3
-Before: merge the open code work,"Request: Merge docs/walkdown-runbooks and feat/servicenow-hr-source. The bot opens and merges; you approve.
+Before: merge the open code work,"Request: Merge PR 311 (this PC's run branch, with the walk-down runbooks and the ServiceNow HR source) and the review-fix work. The bot opens and merges; you approve.
 
 Done when: 0 open pull requests.
 
@@ -24,7 +24,7 @@ Before: remove contosohealthlab.com from the old tenant,"Request: Move every use
 Done when: The domain is in no tenant.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b5,B5
-Before: disable the nightly workflows that use the old tenant,"Request: GitHub > Actions: disable config-drift and pam harness until Day 15.
+Before: disable the nightly workflows that use the old tenant,"Request: GitHub > Actions: disable config-drift (until chapter 20, Day 15) and pam harness (for the whole run: it tests the earlier PAM build).
 
 Done when: Both workflows show Disabled.
 
@@ -64,7 +64,7 @@ Before: a backed-up state home for the okta and aws roots,"Request: PR: backend 
 Done when: Merged; the init command for each root is written in this ticket.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b13,B13
-Before: read the Okta and AWS re-link plan,"Request: Read demo/walkdown/RELINK-OKTA-AWS.md. Make one Day 4 ticket (AWS ids, imports) and one Day 13 ticket (Okta ids, imports).
+Before: read the Okta and AWS re-link plan,"Request: Read demo/walkdown/RELINK-OKTA-AWS.md. Make one Day 4 ticket (the AWS root step, then the AWS ids and imports: section 3) and one Day 13 ticket (Okta ids, imports).
 
 Done when: You can say which objects are imported and which are made fresh.
 
@@ -79,16 +79,66 @@ Before: check the scripts read Credential Manager,"Request: WSL: python3 -I lab/
 Done when: It prints found and no secret.
 
 Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b16,B16
+Before: add a hardware MFA key to the AWS root user (owner only),"Request: Root of the AWS management account 182002546409 has a password and an emailed code only (ADR 0025). Sign in as root by hand in the browser (Credential Manager, contoso-lab-aws-root). Security credentials > Multi-factor authentication > Assign MFA device: a hardware security key. Only root can switch the AWS identity source on Day 4. No helper does this step.
+
+Done when: Security credentials lists the MFA device, and a capture-log row records it.
+
+Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-b17,B17
+Before: VirtualBox 7 and the Windows 11 Enterprise evaluation on this PC,"Request: Install VirtualBox 7 (base package only; the Extension Pack is not needed). Download the Windows 11 Enterprise evaluation ISO from the Microsoft Evaluation Center (registration form). Make the VM of chapter 32 step 2 and install Windows to the first setup screen. Read the licence terms on screen. Take a snapshot and shut the VM down. Do it at most 50 days before Day 0: the 90-day evaluation starts at install.
+
+Done when: The VM boots to the first setup screen with TPM 2.0 and Secure Boot; the snapshot exists; the licence terms allow the use, or the ticket says why not.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b18,B18
+Before: disable the tenant-tests workflow after the B4 merge,"Request: The docs pull request of B4 brings the tenant-tests workflow. Right after that merge, disable tenant-tests, as B6 does for config-drift. Turn it on again for chapter 35.
+
+Done when: Actions shows tenant-tests as Disabled.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-b19,B19
+Before (additions): read the licence facts again for chapters 25 to 30,"Request: On Day -1, open each page listed in ADDITIONS-IDENTITY.md and check that nothing changed: Agent ID free, Agent 365 needed for agent security features, guest governance billing, Verified ID and Face Check prices, Grafana's Entra settings.
+
+Done when: Each line of the licence table has today's date, or the change is written in the ticket.
+
+Plan: demo/walkdown/ADDITIONS-IDENTITY.md",High,walkdown,plan-b20,B20
+Before (additions): phone ready for an Authenticator passkey,"Request: Check the phone: Android 14+ or iOS 17+, Microsoft Authenticator installed, Bluetooth on the phone and the PC.
+
+Done when: The phone's OS version is written in the ticket and Bluetooth pairs.
+
+Plan: demo/walkdown/ADDITIONS-IDENTITY.md",High,walkdown,plan-b21,B21
+Before (additions): the partner tenant for chapter 28,"Request: Sign in to the FIRST lab tenant (Entra ID Free). Turn on security defaults. Make users li.chen and sam.ortiz and the group Contoso-Partner-Physicians with li.chen only.
+
+Done when: Its tenant id, domain and the group's object id are in the ticket (no password).
+
+Plan: demo/walkdown/ADDITIONS-IDENTITY.md",Medium,walkdown,plan-b22,B22
+Before (additions): ServiceNow recovery fields and the test nurse,"Request: On dev467702, create the incident fields in lab/servicenow/helpdesk-recovery/fields.json, the script include and the business rule. Then create nora.diaz as a pre-hire, like Sam Rivera (lab/hris/README.md): a user record and an HR profile with employee number 100499, no Job. Put a mobile phone you control on her HR profile and on Grace Mwangi's. Day 3 hires her (RUN-PLAN).
+
+Done when: Setting Recovery state = verified on an empty incident is refused with 'Not verified'. HR profile 100499 exists; both phone fields are filled.
+
+Plan: demo/walkdown/ADDITIONS-IDENTITY.md",Medium,walkdown,plan-b23,B23
+Before (additions): offline checks of chapters 25 to 35 pass,"Request: In the WSL clone run the commands in ADDITIONS-IDENTITY.md, 'Offline checks', and the jobs of .github/workflows/lab-tests.yml (B15 runs most of them).
+
+Done when: Every line reports passed; the Grafana smoke reports PASS.
+
+Plan: demo/walkdown/ADDITIONS-IDENTITY.md",High,walkdown,plan-b24,B24
 Day 0: start the clocks in order,"Request: RUN-PLAN Day 0 lines 1 to 6: E5 trial, recurring billing off, Governance trial, recurring billing off, Azure pay-as-you-go, domain verify, bootstrap.
 
-Done when: Both trials show their end dates with recurring billing off; the subscription exists; the domain is verified.
+Done when: Both trials show their end dates with recurring billing off; the subscription exists; the domain is verified; gh auth status on this PC shows no ChromeData login.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-d0,D0
-Day 2: set the Azure and AWS budgets,"Request: Azure: monthly $27, alerts at $9, $18, $24 actual and 100% forecast. AWS: monthly $3 with an email alert at 100%.
+Day 1: repo Variable BREAK_GLASS_GROUP_ID,"Request: After the Day 1 apply makes Break-Glass-Admins, put its object id in GitHub > Settings > Secrets and variables > Actions > Variables as BREAK_GLASS_GROUP_ID. An identifier, not a secret.
+
+Done when: The Variable shows in the repo settings.
+
+Plan: demo/walkdown/RUN-PLAN.md",Medium,walkdown,plan-d1,D1
+Day 2: set the Azure and AWS budgets,"Request: Azure: from code, chapter 33 step 1 (enable_cost_budget): monthly $29, alerts at $10, $20, $26 actual and 100% forecast. AWS: monthly $1 by hand today, from code on Day 4 (chapter 33 step 3), with an email alert at 100%.
 
 Done when: Both budgets show.
 
 Plan: demo/walkdown/RUN-PLAN.md",Highest,walkdown,plan-d2,D2
+Day 5 evening: sign up for the Delinea Secret Server trial (starts a 30-day clock),"Request: Sign up at delinea.com/secret-server-free-trial with your own details, after the Day 5 work. The trial may need approval; the welcome email can take time. The 30 days run from Day 6 to about Day 35, past the tear-down on Day 27.
+
+Done when: The welcome email gives the vault URL; its host name and domain are in this ticket.
+
+Plan: demo/walkdown/RUN-PLAN.md",High,walkdown,plan-d5,D5
 Day 27: tear down and stop all billing,"Request: RUN-PLAN tear-down steps 1 to 7: flags off, okta and aws state pulled to a local copy, resource groups deleted, subscription cancelled, Okta provider inactive, AWS Session Manager destroyed.
 
 Done when: Next day, Azure Cost Management and AWS Bills show no new cost.
@@ -104,14 +154,14 @@ Ch02: build DC01 and sync AD to Entra with Cloud Sync,"Request: Build the domain
 Done when: A user made in AD shows in Entra with source ""Windows Server AD"".
 
 Runbook: demo/walkdown/02-one-account-in-two-directories.md",Highest,walkdown,chapter-02,02
-"Ch03: birthright access packages, AWS SSO and SCIM, the patient portal","Request: Give staff their day-one access from the HR job title: the clinical catalog and packages, AWS IAM Identity Center sign-in through Entra with SCIM, and read-only access to the patient portal.
+"Ch03: birthright access packages, AWS SSO and SCIM, the patient portal","Request: Give staff their day-one access from the HR job title: the clinical catalog and packages, AWS IAM Identity Center sign-in through Entra with SCIM, and view-only access to the patient-portal stand-in bucket.
 
-Done when: A test user gets the package with no request, signs in to AWS from My Apps, and the SCIM log shows Create, Success.
+Done when: Sam gets ""IT - Cloud Engineering Apps"" with no request, signs in to AWS from My Apps, and the SCIM log shows his Create, Success.
 
 Runbook: demo/walkdown/03-access-on-day-one.md",Highest,walkdown,chapter-03,03
 Ch04: a nurse requests ICU float access in ServiceNow; her manager approves,"Request: A float nurse needs ICU apps for her shifts. She asks in the ServiceNow portal, her manager approves, and Entra gives the ICU - Float Access package. No admin touches it.
 
-Done when: ServiceNow shows the request closed, and Entra shows the package delivered with an end date 180 days out.
+Done when: ServiceNow shows the request closed, and Entra shows the package delivered with the end date the nurse asked for (180 days at most).
 
 Runbook: demo/walkdown/04-request-more-access.md",High,walkdown,chapter-04,04
 Ch05: move a nurse from Nursing to ICU in HR; access follows,"Request: HR moves Marcus Bello (test nurse) from Nursing to ICU. His access must change from the new department, with no ticket to IT.
@@ -121,17 +171,17 @@ Done when: Entra shows department ICU and the ""ICU - Critical Care Apps"" packa
 Runbook: demo/walkdown/05-the-employee-changes-jobs.md",High,walkdown,chapter-05,05
 "Ch06: terminate Sam Rivera in HR; AD, Entra, ServiceNow and AWS disable him","Request: HR ends Sam's job today. Every system must disable him with no ticket, and his automatic packages must go.
 
-Done when: AD, Entra, ServiceNow and AWS each show Sam disabled, with the times written in the ticket.
+Done when: AD, Entra, ServiceNow and AWS each show Sam disabled, with the times written in the ticket, and the leaver workflow history shows his automatic package removed.
 
 Runbook: demo/walkdown/06-the-employee-leaves.md",Highest,walkdown,chapter-06,06
 "Ch07: Conditional Access as code, report-only first, then graduate one policy per PR","Request: Apply the sign-in policies in report-only mode, read the report-only results, then enforce them one pull request at a time.
 
-Done when: The policy list in Entra matches `ca_policy_states` in `lab.tfvars`, and each graduation has its own merged PR.
+Done when: Each policy whose flag is on shows in Entra in the state that `ca_policy_states` in `lab.tfvars` gives it, and each graduation has its own merged PR.
 
 Runbook: demo/walkdown/07-conditional-access-and-mfa.md",Highest,walkdown,chapter-07,07
 "Ch08: two break-glass accounts, out of every policy, with a drill and an alarm","Request: Make the two emergency admin accounts, register a key on each, prove they are excluded from every Conditional Access policy, and run the drill.
 
-Done when: `01-Verify-Baseline.ps1` passes every check, and the drill record shows a sign-in with each key.
+Done when: `01-Verify-Baseline.ps1` shows 0 FAIL (the build-account WARN is expected until `Convert-BuildAccountToEligible.ps1` runs), both passwords are rotated, and the drill record shows a sign-in with each key.
 
 Runbook: demo/walkdown/08-break-glass-accounts.md",Highest,walkdown,chapter-08,08
 Ch09: PIM tiers; an admin activates the help-desk role for a limited time,"Request: No admin keeps standing rights. Build the PIM tier groups as code, make the named admins eligible, and show one activation with a reason and an end time.
@@ -139,19 +189,19 @@ Ch09: PIM tiers; an admin activates the help-desk role for a limited time,"Reque
 Done when: PIM shows the admin eligible (with an end date), then active for at most 8 hours after the activation.
 
 Runbook: demo/walkdown/09-temporary-admin-rights.md",Highest,walkdown,chapter-09,09
-"Ch10: secrets in Key Vault, no password in state, a recorded admin session through Bastion","Request: Show that admin secrets live in Key Vault and Terraform keeps no copy, then record one admin session to DC01 through Azure Bastion behind PIM, and delete Bastion the same hour.
+"Ch10: secrets in Key Vault, no password in state, a recorded admin session through Bastion","Request: Show that admin secrets live in Key Vault, that nobody reads a Tier-0 secret without an approved activation, and that Terraform keeps no copy. Then record one session to DC01 through Azure Bastion: a named Tier-0 admin, an approved PIM activation, a named AD account. Delete Bastion the same hour.
 
-Done when: The state-leak run passes, one recording plays back, and Bastion no longer exists.
+Done when: The operator's read of `dc01-admin-password` is refused, Key Vault Secrets Officer has no standing person, the state-leak run passes, the recording of the named session plays back, and Bastion no longer exists.
 
 Runbook: demo/walkdown/10-admin-passwords-and-recorded-sessions.md",Medium,walkdown,chapter-10,10
 "Ch11: admin tiers, Protected Users and Windows LAPS on DC01, scanned before and after","Request: Keep top admins off lower-tier computers. Apply the tier model and LAPS on DC01, and prove it with a scan before and after and one refused sign-in.
 
-Done when: `Test-AdHardening.ps1` shows the ""after"" state, and a Tier-0 admin is refused on a lower tier.
+Done when: `Test-AdHardening.ps1` shows the ""after"" state, and the record of a Tier-0 admin refused on a Tier 2 PC (E142) is shown.
 
 Runbook: demo/walkdown/11-harden-active-directory.md",Medium,walkdown,chapter-11,11
-Ch12: AWS admin through a 2-hour PIM activation; Session Manager shell; a narrow Azure operator role,"Request: AWS admins use no root and no standing role: they activate PIM-AWS-Lab-Admins for 2 hours, and the only way to a server is a logged Session Manager shell. In Azure, the operator holds a narrow role only.
+Ch12: AWS admin through a 2-hour PIM activation; Session Manager shell; a narrow Azure operator role,"Request: People administer AWS only through a 2-hour PIM-AWS-Lab-Admins activation, never as root, and reach a server only through a logged Session Manager shell. Apply the operator's deny on server shells and on audit changes (guardrails v3 and v4), and prove it. In Azure, an admin borrows a narrow VM operator role through PIM.
 
-Done when: An activation gives AWS access, a Session Manager session is logged, and the access is gone after the window.
+Done when: An activation gives AWS access, a Session Manager session is logged, the operator's own shell attempt gets ""explicit deny"", and the access is gone after the window.
 
 Runbook: demo/walkdown/12-admin-access-in-aws-and-azure.md",Medium,walkdown,chapter-12,12
 "Ch13: access reviews by risk tier, expiry, and a blocked combination","Request: Turn on the access reviews for each risk tier, show a package that expires, and prove that a nurse cannot get the controlled-substance package next to her nurse package.
@@ -159,14 +209,14 @@ Runbook: demo/walkdown/12-admin-access-in-aws-and-azure.md",Medium,walkdown,chap
 Done when: The review series exist in Entra, and My Access refuses the conflicting request with the incompatibility message.
 
 Runbook: demo/walkdown/13-access-governance.md",High,walkdown,chapter-13,13
-Ch14: inventory every non-human identity and give each one an owner,"Request: List all app registrations, managed identities and third-party apps in the new tenant, with findings by severity, and record two owners for each.
+Ch14: inventory the apps and managed identities and give each app an owner,"Request: List all app registrations, managed identities and third-party apps in the new tenant, with findings by severity. Record two named owners for each app in scope; the Tier-0 pipeline identities are owned by a role.
 
 Done when: The second inventory run shows 0 identities with no owner.
 
 Runbook: demo/walkdown/14-service-accounts-and-robots.md",Medium,walkdown,chapter-14,14
-Ch15: one workflow run files seven evidence records in the write-once store,"Request: Prove the evidence store cannot lose a record, then file the audit evidence pack from GitHub Actions, each record with a SHA-256 hash that is read back.
+Ch15: one workflow run files seven evidence records in the write-once store,"Request: Prove that an evidence writer cannot delete or overwrite a record, then file the audit evidence pack from GitHub Actions, each record with a SHA-256 hash that is read back. Say plainly that the store's policy stays Unlocked.
 
-Done when: A delete on the store is refused, and the `evidence-pack` run says 7 of 7 records filed.
+Done when: The writer's delete is refused, an overwrite only adds a version, and the `evidence-pack` run says 7 of 7 records filed.
 
 Runbook: demo/walkdown/15-audit-evidence.md",Medium,walkdown,chapter-15,15
 Ch16: detection rules as code; a PIM activation opens a Sentinel incident,"Request: Turn on Sentinel with the rules from `lab/kql`, after the Entra logs have reached the workspace, and show one rule opening an incident for a real admin activation.
@@ -174,19 +224,19 @@ Ch16: detection rules as code; a PIM activation opens a Sentinel incident,"Reque
 Done when: Sentinel > Incidents shows the `pim-activation` incident for your activation, with its entities.
 
 Runbook: demo/walkdown/16-detection-in-sentinel.md",High,walkdown,chapter-16,16
-"Ch17: the same detection rules in Splunk, on the same tenant logs","Request: Run the SPL twins of the KQL rules in Splunk: first on the synthetic cases, then on the live rows copied from Log Analytics.
+"Ch17: the same detection rules in Splunk, tested on the same test events, then on live rows","Request: Run the SPL twins of the KQL rules in Splunk: first on the synthetic cases, then on the live rows copied from Log Analytics.
 
 Done when: Splunk shows the PIM activation search returning the same activation as Sentinel in chapter 16.
 
 Runbook: demo/walkdown/17-detection-in-splunk.md",Low,walkdown,chapter-17,17
-Ch18: a named approver in Teams approves; a playbook revokes sessions and disables the account,"Request: When a High identity incident opens, ask a listed approver in Teams. Only after the approval: revoke the sessions, confirm the user compromised, disable the account. A non-approver's answer must be ignored.
+Ch18: a named approver in Teams approves; a playbook revokes sessions and disables the account,"Request: When a High identity incident opens, ask a listed approver in Teams. Only after the approval: revoke the sessions, confirm the user compromised, disable a cloud-only account, and flag an account from AD for a person. A non-approver's answer must be ignored. Run the AD disable once.
 
-Done when: The drill shows: non-approver ignored, a Reject changes nothing, a Contain disables the throwaway user.
+Done when: The drill shows: non-approver ignored, a Reject changes nothing, a Contain disables the throwaway user; and the AD disable of one synced test worker ran and was undone (step 7, Day 10).
 
 Runbook: demo/walkdown/18-contain-a-compromised-account.md",High,walkdown,chapter-18,18
 Ch19: move AWS access from the nurse package to a cloud engineer package,"Request: Nurses do not use AWS. Take AWS off the nurse access package, add a cloud engineer package that has it, and give it to every cloud engineer from the HR job title.
 
-Done when: The PR plan shows the two package changes, you approved the apply, and Entra shows the new package and a nurse package with no AWS.
+Done when: The PR has 5 green checks and a plan that adds ""IT - Cloud Engineering Apps"" and takes AWS off ""Nurse - Clinical Apps"". You approved the PR and the `prod` deployment, the apply run is green, and Entra shows the new package and a nurse package with no AWS.
 
 Runbook: demo/walkdown/19-change-access-with-code.md",High,walkdown,chapter-19,19
 Ch20: prove each scanner fails on a bad file before the pipeline trusts it,"Request: Show that Checkov and TruffleHog catch a known-bad fixture and pass its clean twin on every PR, run the Kubernetes permission check, and run the nightly drift check once on the new tenant.
@@ -196,7 +246,7 @@ Done when: A PR shows the self-test green, and `config-drift` runs green against
 Runbook: demo/walkdown/20-checks-on-the-code.md",Medium,walkdown,chapter-20,20
 Ch21: bootstrap the pipeline in the new tenant and apply the free tier,"Request: Make the PLAN and APPLY identities in the new tenant, point GitHub at them, and apply the free tier (resource group, Log Analytics, Key Vault, evidence store) through one reviewed pull request.
 
-Done when: The PR shows a plan comment from the PLAN identity, you approved the `prod` deployment, and the apply run is green.
+Done when: The PR shows a plan comment from the PLAN identity, you approved the `prod` deployment, the apply run is green, and `gh auth status` on this PC shows no `ChromeData` login.
 
 Runbook: demo/walkdown/21-the-lab-in-vs-code-and-github.md",Highest,walkdown,chapter-21,21
 "Ch22: move the claims viewer app from AD FS to Entra, with its claim rules","Request: One app signs in through AD FS on DC01. Build its Entra twin as code, convert the claim rules, test it, and say plainly that the cut-over did not run in the first build.
@@ -214,3 +264,98 @@ Ch24: deploy the fixed Kerberoasting rule and prove it fires on the real log sha
 Done when: The rule is enabled in Sentinel, its harness cases pass, and a lab Kerberoast from a test box opens an incident.
 
 Runbook: demo/walkdown/24-prove-the-alarms-work.md",High,walkdown,chapter-24,24
+"Ch25: the AI agent gets one read permission, a runtime with no secret, an end date and an alarm","Request: Give 'Contoso Access Review Assistant' its own token from a GitHub job, one Graph read that ends in at most 90 days (this run sets 30), and show it refused one step outside.
+
+Done when: The run log shows 200 on access reviews and 403 on users, the blueprint has no secret, and Sentinel shows the Medium alert for the 403.
+
+Runbook: demo/walkdown/25-identity-for-ai-agents.md",High,walkdown,chapter-25,25
+Ch26: admins sign in with a passkey in Authenticator; CA002 goes from report-only to enforced,"Request: Register a device-bound Authenticator passkey for each lab admin, check break-glass, then enforce CA002 with a one-line PR.
+
+Done when: CA002 is enforced, an admin sign-in with a passkey succeeds and one with password and a second method is refused, and the break-glass check passed in the same week.
+
+Runbook: demo/walkdown/26-a-passkey-on-a-phone.md",Highest,walkdown,chapter-26,26
+Ch27: a caller who lost every sign-in method gets a TAP only after a verified callback,"Request: Run one honest recovery and two attacks on the help desk (a caller-supplied number, an admin target). Show what each one gets.
+
+Done when: The honest caller registers a new passkey with a one-time TAP; both attacks are refused; a TAP issued in the portal without the role raises a High alert.
+
+Runbook: demo/walkdown/27-safe-account-recovery.md",High,walkdown,chapter-27,27
+"Ch28: one partner tenant, one allowed group, an approved 90-day package, a review that removes the unconfirmed","Request: Let Northwind Imaging (the first lab tenant) request access through the package, block every other organisation, require MFA for its guests, and show an unreviewed guest losing access.
+
+Done when: An allowed partner user gets the package; a partner user outside the group is refused; the unreviewed guest is removed; a hand-made invite raises the alarm.
+
+Runbook: demo/walkdown/28-guest-and-partner-access.md",Medium,walkdown,chapter-28,28
+Ch29: an application calls a protected API with its own certificate-signed token; three refusals,"Request: Register the Lab Results Feed API and its poller in code, call the API with no user, and show a wrong audience, a missing role and an expired token refused.
+
+Done when: The poller gets 200; the unapproved caller gets no token; a Graph token gets 401 from the API; a saved token gets 401 after it expired.
+
+Runbook: demo/walkdown/29-access-between-applications.md",Medium,walkdown,chapter-29,29
+Ch30: Grafana roles from the Entra token; the pipeline into AWS with no key,"Request: Sign in to Grafana with Entra and show the role change with a group move; run the AWS proof from main and from a branch.
+
+Done when: A user moves from Editor to Viewer by a group change; a user with no role is refused; the main run is as designed; the branch run is refused; CloudTrail shows the session's subject.
+
+Runbook: demo/walkdown/30-openid-connect-grafana-and-aws.md",Medium,walkdown,chapter-30,30
+"Ch31: Delinea Secret Server as the hospital's vault, signed in through Entra","Request: Sign in to the vault through Entra (SAML). Take the Tier-0 AD accounts into the vault, rotate them, check one out with approval, and use it on DC01. Run the vault's emergency drill. Send the vault audit to Sentinel.
+
+Done when: A role member signs in and a non-member is refused; a rotation and an approved check-out are in the vault audit; a DC01 logon outside a check-out raises an incident and one inside does not; the emergency drill raises an incident.
+
+Runbook: demo/walkdown/31-a-real-pam-vault.md",High,walkdown,chapter-31,31
+"Ch32: admin portals only from a managed, compliant device, with a $0 device","Request: Build a compliant Windows 11 device at no cost, put the compliance policy in code, and show both sides: a compliant device gets in, an unmanaged and a non-compliant device are refused, each with the sign-in log line that says why. Put CA031 on the admin roles in report-only and read who it would block.
+
+Done when: Three sign-in log entries (success, not managed, not compliant) are in the ticket, and the CA031 would-block list is attached.
+
+Runbook: demo/walkdown/32-device-health-as-a-gate.md",High,walkdown,chapter-32,32
+"Ch33: the $30 guard as code: budgets, alerts, a tag policy, spend by day, the real bill","Request: Replace the hand-made Day 2 budgets with code in both clouds, assign the tag policy in Audit, read spend by day against the plan, and after the tear-down show the real bill next to the estimate.
+
+Done when: Both budgets exist from code; the first alert mail (if any) is in the ticket with its delay; the Day 28 report and both bills are attached; the total is at or under $30, or the ticket says by how much it is over and why.
+
+Runbook: demo/walkdown/33-cost-guardrails-as-code.md",Highest,walkdown,chapter-33,33
+"Ch34: policy guardrails on: Audit, fix one finding by PR, one rule to Deny","Request: Assign the two guardrails and the tag policy in Audit, read the compliance result, fix one finding through a pull request, then set the Key Vault rule to Deny and show a request it refuses.
+
+Done when: The compliance numbers before and after the fix are in the ticket; a RequestDisallowedByPolicy refusal and its alert are shown; the next envs/dev apply is green.
+
+Runbook: demo/walkdown/34-policy-guardrails-on.md",Medium,walkdown,chapter-34,34
+"Ch35: the tenant's settings as tests, with one deliberate drift caught","Request: Run six Maester tests and the four Contoso intent checks against the live tenant, read-only, with the pipeline's no-secret sign-in. Make one drift by hand, show both suites catch it, and undo it the right way.
+
+Done when: One green run, one red run that names CA001, and one green run after the fix are linked in the ticket.
+
+Runbook: demo/walkdown/35-the-tenants-settings-as-tests.md",Medium,walkdown,chapter-35,35
+Intake: AWS IAM Identity Center (SAML + SCIM),"Request: Fill the 12 fields of the app onboarding intake form for AWS IAM Identity Center in this ticket. Copy the answers from lab/docs/integrations.md, record 2.
+
+Done when: Every field has an answer, or a gap is on the exception register with an end date.
+
+Runbook: demo/walkdown/03-access-on-day-one.md (step 0)",High,walkdown,intake-03,I03
+"Intake: ServiceNow (SAML sign-in, provisioning, fulfilment)","Request: Fill the 12 fields of the app onboarding intake form for ServiceNow in this ticket. Copy the answers from lab/docs/integrations.md, records 3, 4 and 5.
+
+Done when: Every field has an answer, or a gap is on the exception register with an end date.
+
+Runbook: demo/walkdown/04-request-more-access.md (step 0)",High,walkdown,intake-04,I04
+"Demo: SAML 2.0, two ways (portal, then Terraform)","Request: On camera, about 3 minutes: make a throwaway non-gallery SAML app by hand (Entity ID, reply URL, Name ID, certificate, assignment required, one group), delete it, then show the same settings in servicenow.tf and the PR plan.
+
+Done when: The throwaway app is deleted, and the Terraform table in the runbook was shown.
+
+Runbook: demo/walkdown/04-request-more-access.md (SAML 2.0, two ways)",Medium,walkdown,demo-saml,S04
+Intake: Contoso Claims Viewer (AD FS to Entra),"Request: Fill the 12 fields of the app onboarding intake form for the Claims Viewer in this ticket. Copy the answers from lab/docs/integrations.md, record 10.
+
+Done when: Every field has an answer, or a gap is on the exception register with an end date.
+
+Runbook: demo/walkdown/22-move-an-app-from-ad-fs.md (step 0)",Low,walkdown,intake-22,I22
+"UAT: Claims Viewer, app-owner test before the cut-over closes","Request: As the app owner role, with no admin rights, run lab/docs/uat/claims-viewer.md. Record PASS, FAIL or NOT RUN per case here, with evidence.
+
+Done when: Every mandatory case is PASS, or the ticket says plainly that the cut-over did not run. Then ticket 22 may close.
+
+Runbook: demo/walkdown/22-move-an-app-from-ad-fs.md (step 6)",Low,walkdown,uat-22,U22
+"Intake: Clinic Lab Results (Okta to Entra, OIDC)","Request: Fill the 12 fields of the app onboarding intake form for Clinic Lab Results in this ticket. Copy the answers from lab/docs/integrations.md, record 7.
+
+Done when: Every field has an answer, or a gap is on the exception register with an end date.
+
+Runbook: demo/walkdown/23-move-the-clinic-from-okta.md (step 0)",Medium,walkdown,intake-23,I23
+"UAT: Clinic Lab Results, app-owner test before the cut-over closes","Request: As the app owner role, with no admin rights, run lab/docs/uat/clinic-lab-results.md. Record PASS or FAIL per case here, with evidence.
+
+Done when: Every mandatory case (1, 2, 3, 5, 8) is PASS. Then ticket 23 may close.
+
+Runbook: demo/walkdown/23-move-the-clinic-from-okta.md (step 6)",Medium,walkdown,uat-23,U23
+"Demo: OpenID Connect, two ways (portal, then Terraform)","Request: On camera, about 3 minutes: register a throwaway OIDC app by hand (single tenant, redirect URI, openid profile email, assignment required, one group), sign in and show the ID token claims, delete it, then show the same settings in clinic_results.tf and the PR plan.
+
+Done when: The ID token claims were shown, a non-member was refused (AADSTS50105), and the throwaway app is deleted.
+
+Runbook: demo/walkdown/23-move-the-clinic-from-okta.md (OpenID Connect, two ways)",Medium,walkdown,demo-oidc,O23

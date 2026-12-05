@@ -1,0 +1,694 @@
+{
+ "_about": [
+  "Fixture rows for the identity-additions rules (ADR 0040, 0042, 0043, 0044), run by IdentityAdditions.Tests.ps1 through KqlLite.ps1.",
+  "schemas: the columns of the two tables the shared fixtures/table-schemas.json does not list, copied from Microsoft Learn (MicrosoftGraphActivityLogs: 'Access Microsoft Graph activity logs', updated 2026-11-25; AADServicePrincipalSignInLogs: Azure Monitor table reference, ms.date 2026-08-27; both read 2026-12-05). AuditLogs comes from table-schemas.json.",
+  "Ids are repeated-digit placeholders. 'ago:<n>' is relative to the test clock."
+ ],
+ "schemas": {
+  "MicrosoftGraphActivityLogs": {
+   "AadTenantId": "string",
+   "ApiVersion": "string",
+   "AppId": "string",
+   "ATContent": "string",
+   "ATContentH": "string",
+   "ATContentP": "string",
+   "_BilledSize": "real",
+   "ClientAuthMethod": "int",
+   "ClientRequestId": "string",
+   "ConditionalAccessStatus": "string",
+   "DeviceId": "string",
+   "DurationMs": "int",
+   "IdentityProvider": "string",
+   "IPAddress": "string",
+   "_IsBillable": "string",
+   "Location": "string",
+   "OperationId": "string",
+   "RequestId": "string",
+   "RequestMethod": "string",
+   "RequestUri": "string",
+   "ResponseSizeBytes": "int",
+   "ResponseStatusCode": "int",
+   "Roles": "string",
+   "Scopes": "string",
+   "ServicePrincipalId": "string",
+   "SessionId": "string",
+   "SignInActivityId": "string",
+   "SourceSystem": "string",
+   "TenantId": "string",
+   "TimeGenerated": "datetime",
+   "TokenIssuedAt": "datetime",
+   "Type": "string",
+   "UniqueTokenId": "string",
+   "UserAgent": "string",
+   "UserId": "string",
+   "Wids": "string"
+  },
+  "AADServicePrincipalSignInLogs": {
+   "AADTenantId": "string",
+   "Agent": "string",
+   "AppId": "string",
+   "AppOwnerTenantId": "string",
+   "AuthenticationContextClassReferences": "string",
+   "AuthenticationProcessingDetails": "string",
+   "AutonomousSystemNumber": "string",
+   "Category": "string",
+   "ClientCredentialType": "string",
+   "ConditionalAccessAudiences": "string",
+   "ConditionalAccessPolicies": "string",
+   "ConditionalAccessStatus": "string",
+   "CorrelationId": "string",
+   "FederatedCredentialId": "string",
+   "Id": "string",
+   "Identity": "string",
+   "IPAddress": "string",
+   "_IsBillable": "string",
+   "Level": "string",
+   "Location": "string",
+   "LocationDetails": "string",
+   "NetworkLocationDetails": "string",
+   "OperationName": "string",
+   "OperationVersion": "string",
+   "ResourceDisplayName": "string",
+   "ResourceGroup": "string",
+   "ResourceIdentity": "string",
+   "ResourceOwnerTenantId": "string",
+   "ResourceServicePrincipalId": "string",
+   "ResultDescription": "string",
+   "ResultSignature": "string",
+   "ResultType": "string",
+   "ServicePrincipalCredentialKeyId": "string",
+   "ServicePrincipalCredentialThumbprint": "string",
+   "ServicePrincipalId": "string",
+   "ServicePrincipalName": "string",
+   "SessionId": "string",
+   "SourceSystem": "string",
+   "TenantId": "string",
+   "Type": "string",
+   "UniqueTokenIdentifier": "string",
+   "UserAgent": "string",
+   "_BilledSize": "real",
+   "CreatedDateTime": "datetime",
+   "DurationMs": "long",
+   "TimeGenerated": "datetime"
+  }
+ },
+ "cases": [
+  {
+   "rule": "agent-graph-call-outside-scope",
+   "table": "MicrosoftGraphActivityLogs",
+   "lets": {
+    "AgentServicePrincipalIds": [
+     "33333333-3333-3333-3333-333333333333"
+    ],
+    "AgentAllowedPaths": [
+     "/identityGovernance/accessReviews/definitions"
+    ]
+   },
+   "rows": [
+    {
+     "label": "negative: the in-scope GET is never an alert",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitions?$top=5",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": null,
+     "droppedBy": "where OutOfScope"
+    },
+    {
+     "label": "positive: the demo's GET /users refused -> Medium",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users?$top=1",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": {
+      "Severity": "Medium",
+      "Finding": "out-of-scope read refused",
+      "Path": "/users"
+     }
+    },
+    {
+     "label": "positive: GET /users that SUCCEEDED (over-permitted) -> High",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": {
+      "Severity": "High",
+      "Finding": "out-of-scope read succeeded"
+     }
+    },
+    {
+     "label": "positive: a write on the allowed path -> High",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "POST",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitions",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": {
+      "Severity": "High",
+      "Finding": "write attempted"
+     }
+    },
+    {
+     "label": "negative: another app's call to /users is not this rule's business",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "55555555-5555-5555-5555-555555555555",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/users",
+      "ResponseStatusCode": 200,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": null,
+     "droppedBy": "where ServicePrincipalId in (AgentServicePrincipalIds)"
+    },
+    {
+     "label": "positive: a look-alike path (definitionsX) is NOT the allowed path -> Medium",
+     "row": {
+      "TimeGenerated": "ago:20m",
+      "ServicePrincipalId": "33333333-3333-3333-3333-333333333333",
+      "AppId": "44444444-4444-4444-4444-444444444444",
+      "RequestMethod": "GET",
+      "RequestUri": "https://graph.microsoft.com/v1.0/identityGovernance/accessReviews/definitionsX",
+      "ResponseStatusCode": 403,
+      "Roles": "AccessReview.Read.All",
+      "IPAddress": "203.0.113.40",
+      "SignInActivityId": "abc",
+      "RequestId": "r1"
+     },
+     "expect": {
+      "Severity": "Medium"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "helpdesk-method-reset-outside-procedure",
+   "table": "AuditLogs",
+   "joinRows": {
+    "RecoveryActivations": {
+     "columns": [
+      "RecoveryActorId",
+      "LastActivation",
+      "LastTicketedActivation",
+      "Tickets"
+     ],
+     "rows": []
+    }
+   },
+   "rows": [
+    {
+     "label": "negative: TAP after a ticketed recovery activation is the procedure",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     },
+     "joinRows": {
+      "RecoveryActivations": {
+       "columns": [
+        "RecoveryActorId",
+        "LastActivation",
+        "LastTicketedActivation",
+        "Tickets"
+       ],
+       "rows": [
+        {
+         "RecoveryActorId": "11111111-1111-1111-1111-111111111111",
+         "LastActivation": "ago:2h",
+         "LastTicketedActivation": "ago:2h",
+         "Tickets": [
+          "INC0010042"
+         ]
+        }
+       ]
+      }
+     },
+     "expect": null,
+     "droppedBy": "where not(HasTicket)"
+    },
+    {
+     "label": "positive: TAP with NO recovery activation (standing role) -> High",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     },
+     "expect": {
+      "Severity": "High",
+      "IsTap": true,
+      "Finding": "no recovery activation in the 8 hours before",
+      "Method": "temporary access pass"
+     }
+    },
+    {
+     "label": "positive: TAP under an activation with no incident number -> High",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     },
+     "joinRows": {
+      "RecoveryActivations": {
+       "columns": [
+        "RecoveryActorId",
+        "LastActivation",
+        "LastTicketedActivation",
+        "Tickets"
+       ],
+       "rows": [
+        {
+         "RecoveryActorId": "11111111-1111-1111-1111-111111111111",
+         "LastActivation": "ago:2h",
+         "LastTicketedActivation": null,
+         "Tickets": []
+        }
+       ]
+      }
+     },
+     "expect": {
+      "Severity": "High",
+      "Finding": "recovery activation without an incident number"
+     }
+    },
+    {
+     "label": "positive: method deleted under an activation with no incident number -> Medium",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin deleted security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin deleted Authenticator App method for user",
+      "CorrelationId": "c1"
+     },
+     "joinRows": {
+      "RecoveryActivations": {
+       "columns": [
+        "RecoveryActorId",
+        "LastActivation",
+        "LastTicketedActivation",
+        "Tickets"
+       ],
+       "rows": [
+        {
+         "RecoveryActorId": "11111111-1111-1111-1111-111111111111",
+         "LastActivation": "ago:2h",
+         "LastTicketedActivation": null,
+         "Tickets": []
+        }
+       ]
+      }
+     },
+     "expect": {
+      "Severity": "Medium",
+      "IsTap": false
+     }
+    },
+    {
+     "label": "negative: the joiner workflow (an application actor) is out of scope",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Admin registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "app": {
+        "displayName": "Lifecycle Workflows"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "Admin registered temporary access pass method for user",
+      "CorrelationId": "c1"
+     },
+     "expect": null,
+     "droppedBy": "where isnotempty(ActorObjectId)"
+    },
+    {
+     "label": "negative: a user registering their own method",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "User registered security info",
+      "LoggedByService": "Authentication Methods",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "id": "11111111-1111-1111-1111-111111111111",
+        "userPrincipalName": "adm-raj.patel@contosohealthlab.onmicrosoft.com",
+        "ipAddress": "198.51.100.20"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        "type": "User",
+        "userPrincipalName": "nora.diaz@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "ResultReason": "User registered Passkey",
+      "CorrelationId": "c1"
+     },
+     "expect": null,
+     "droppedBy": "OperationName in~ (\"Admin registered security info\""
+    }
+   ]
+  },
+  {
+   "rule": "guest-invited-outside-access-package",
+   "table": "AuditLogs",
+   "lets": {
+    "PartnerDomains": [
+     "northwind-imaging.example"
+    ]
+   },
+   "rows": [
+    {
+     "label": "negative: entitlement management invites the approved requester",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "app": {
+        "displayName": "Azure AD Identity Governance - Entitlement Management"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen@northwind-imaging.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     },
+     "expect": null,
+     "droppedBy": "where not(ActorApp contains \"Entitlement Management\""
+    },
+    {
+     "label": "positive: an admin invites a partner address by hand -> Medium",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen@northwind-imaging.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     },
+     "expect": {
+      "Severity": "Medium",
+      "PartnerAddress": true,
+      "InvitedDomain": "northwind-imaging.example"
+     }
+    },
+    {
+     "label": "positive: an admin invites a non-partner address -> High",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "someone@gmail.example"
+       }
+      ],
+      "CorrelationId": "c2"
+     },
+     "expect": {
+      "Severity": "High",
+      "PartnerAddress": false
+     }
+    },
+    {
+     "label": "positive: the guest UPN form (#EXT#) is parsed for the domain",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "Category": "UserManagement",
+      "OperationName": "Invite external user",
+      "LoggedByService": "Invited Users",
+      "Result": "success",
+      "InitiatedBy": {
+       "user": {
+        "userPrincipalName": "adm-ava.lin@contosohealthlab.onmicrosoft.com",
+        "id": "22222222-2222-2222-2222-222222222222"
+       }
+      },
+      "TargetResources": [
+       {
+        "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+        "type": "User",
+        "userPrincipalName": "li.chen_northwind-imaging.example#EXT#@contosohealthlab.onmicrosoft.com"
+       }
+      ],
+      "CorrelationId": "c2"
+     },
+     "expect": {
+      "Severity": "High",
+      "InvitedDomain": "contosohealthlab.onmicrosoft.com"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "api-token-unexpected-client",
+   "table": "AADServicePrincipalSignInLogs",
+   "lets": {
+    "ApiAppIds": [
+     "77777777-7777-7777-7777-777777777777"
+    ],
+    "AllowedCallerAppIds": [
+     "88888888-8888-8888-8888-888888888888"
+    ]
+   },
+   "rows": [
+    {
+     "label": "negative: the approved caller with a certificate assertion",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "AppId": "88888888-8888-8888-8888-888888888888",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     },
+     "expect": null,
+     "droppedBy": "where not(ApprovedCaller) or UsedSecret"
+    },
+    {
+     "label": "positive: another app refused (AADSTS501051) -> Medium",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "501051",
+      "ResultSignature": "AADSTS501051",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     },
+     "expect": {
+      "Severity": "Medium",
+      "Finding": "unexpected client was refused"
+     }
+    },
+    {
+     "label": "positive: another app GOT a token -> High",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     },
+     "expect": {
+      "Severity": "High",
+      "Finding": "unexpected client got a token"
+     }
+    },
+    {
+     "label": "positive: the approved caller used a client secret -> High",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "AppId": "88888888-8888-8888-8888-888888888888",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "77777777-7777-7777-7777-777777777777",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientSecret",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     },
+     "expect": {
+      "Severity": "High",
+      "Finding": "approved caller used a client secret"
+     }
+    },
+    {
+     "label": "negative: a sign-in to another resource",
+     "row": {
+      "TimeGenerated": "ago:10m",
+      "AppId": "99999999-9999-9999-9999-999999999999",
+      "ServicePrincipalName": "x",
+      "ResourceIdentity": "00000003-0000-0000-c000-000000000000",
+      "ResourceDisplayName": "Contoso Lab Results Feed API",
+      "ResultType": "0",
+      "ResultSignature": "",
+      "ClientCredentialType": "clientAssertion",
+      "IPAddress": "203.0.113.50",
+      "CorrelationId": "c3"
+     },
+     "expect": null,
+     "droppedBy": "where ResourceIdentity in (ApiAppIds)"
+    }
+   ]
+  }
+ ]
+}

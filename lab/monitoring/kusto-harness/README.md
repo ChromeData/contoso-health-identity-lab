@@ -86,7 +86,7 @@ exits 2 before it touches Docker. Nothing is pulled or started, and
     publish emulator timings anywhere else in the repo either.
   - The run is evaluation use on the author's own machine: the emulator
     tested the lab's queries, and nothing served users from it.
-  - Whether a personal portfolio lab counts as "internal business use", and
+  - Whether a personal, non-commercial demonstration lab counts as "internal business use", and
     not as "commercial ... activity" (§2 e), is the operator's call. The
     harness cannot decide it.
   - §4 (data): the software "may interact with other Microsoft products that

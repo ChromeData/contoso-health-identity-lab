@@ -13,7 +13,9 @@ Azure Bastion session recording for admin sessions, Windows LAPS for local
 admin passwords, Intune Endpoint Privilege Management for local admin rights,
 and PIM for just-in-time roles. A local Vault and Guacamole harness also
 exists (`lab/docs/STAND-INS.md`). This standard is written for the capability, not for
-any one product.
+any one product. Note 2026-12-05: where a "Lab" column names Vault or
+Guacamole, it describes that earlier harness. The tenant controls are Key
+Vault, Bastion session recording (E186), LAPS and EPM (E188).
 
 ## 1. Tiers and account types
 
@@ -89,6 +91,8 @@ and in a hospital that means PHI. So they need approval, like Intune.
 
 ## 3. Vaulting and rotation
 
+**The Lab column below (2026-12-05).** Its Vault entries are an earlier local build (`lab/pam/`, superseded by ADR 0036, kept until the Delinea Secret Server chapter runs; it ran only against a Samba harness). In the tenant today: `contosoadmin` and `t0-adm-01` are rotated by a person with `rotate-build-admin.py` and `rotate-tier-admin.py`; DC01's DSRM password by Windows LAPS; `tier0-admin-01/02`, `svc-backup` and `svc-vault-rotator` by nothing (gap P12).
+
 | Credential | Vaulted | Rotation | Lab |
 |---|---|---|---|
 | AD Tier-0 admin (interactive) | Yes, with exclusive check-out | **On every check-in**. Check-out TTL 1 h, max 4 h | Vault library `tier0-admin-01/02`: `ttl=1h max_ttl=4h` (`lab/pam/lib.sh`). Check-out needs an approved change assigned to the operator (`pam-policy.json` `require_ticket`) and, for Tier 0, two distinct approvers who are not the requester (dual control, `approvals_required`; RAN · harness) |
@@ -108,6 +112,8 @@ and in a hospital that means PHI. So they need approval, like Intune.
   tested offline with a stubbed API and has never run against a workspace.
 
 ## 4. Session management and recording
+
+**The Lab column below (2026-12-05).** Its Guacamole entries are the same earlier local build. In the tenant, Tier-0 sessions to DC01 go through Azure Bastion with recording (ADR 0036). The broker does not inject the password: the admin types it, and both recorded sessions used the shared `contosoadmin` (gap P12).
 
 | Scope | Requirement | Lab |
 |---|---|---|
@@ -161,6 +167,7 @@ as drift, and the next apply puts the reviewed code back.
 | P9 | `tier0-logon-without-checkout.kql` ties a Tier-0 logon on DC01 to a vault check-out, but it has never run: it needs DC01 security events and the vault feed in the workspace | `lab/kql/tier0-logon-without-checkout.kql`, `lab/scripts/monitoring/ingest-vault-audit.sh` |
 | P10 | Exchange and SharePoint Administrator activate without approval in code | `modules/pim/variables.tf` (`pim_tier_groups`: no `require_approval` on either); [exception-process.md](exception-process.md) E10 |
 | P11 | The containment playbook's identity can hold a standing Authentication Administrator assignment (opt-in) | `lab/scripts/monitoring/Deploy-ContainmentPlaybook.ps1` (`-GrantDisableRole`); [exception-process.md](exception-process.md) E7 |
+| P12 | Since Vault was retired (ADR 0036), nothing vaults or rotates `tier0-admin-01/02`, `svc-backup` or `svc-vault-rotator` (Tier 0: Reset Password on AdminSDHolder). The recorded DC01 sessions used the shared built-in `contosoadmin`, not a named account. The rebuild can skip the Vault accounts (`02-Configure-Domain.ps1 -SkipVaultAccounts`, an owner decision) and records the session as `t0-adm-01` | ADR 0036 amendment 2026-12-05; capture log E133, E186; `lab/docs/standards/nhi-standard.md` |
 
 verify: whether the CA "directory roles" condition (CA002) applies to a role
 held through a role-assignable group activated with PIM for Groups. Until

@@ -1,0 +1,18 @@
+{
+  "_about": "The DELIBERATE DRIFT for chapter 35: the good fixture plus three hand changes in the portal. (1) Someone removed Break-Glass-Admins from CA001's exclusions. (2) Someone made a policy by hand, 'Block legacy auth (test)'. (3) Someone gave adm-ava.lin (a7777777-...) Global Administrator as a permanent active assignment. CT.01, CT.02 and CT.04 must fail; CT.03 must still pass.",
+  "securityDefaultsEnabled": false,
+  "breakGlassGroupId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+  "breakGlassUserIds": ["b1111111-1111-1111-1111-111111111111", "b2222222-2222-2222-2222-222222222222"],
+  "conditionalAccessPolicies": [
+    {"id": "c0000001-0000-0000-0000-000000000001", "displayName": "CA001 - Require MFA for all users", "state": "enabled", "excludeGroups": [], "grantControls": ["mfa"], "authStrength": false},
+    {"id": "c0000002-0000-0000-0000-000000000002", "displayName": "CA002 - Phishing-resistant MFA for admins", "state": "enabledForReportingButNotEnforced", "excludeGroups": ["bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"], "grantControls": [], "authStrength": true},
+    {"id": "c0000005-0000-0000-0000-000000000005", "displayName": "CA005 - Require compliant device for admin portals (pilot)", "state": "enabled", "excludeGroups": ["bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"], "grantControls": ["compliantDevice"], "authStrength": false},
+    {"id": "c0000031-0000-0000-0000-000000000031", "displayName": "CA031 - Admin roles need a compliant device (report-only)", "state": "enabledForReportingButNotEnforced", "excludeGroups": ["bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"], "grantControls": ["compliantDevice"], "authStrength": false},
+    {"id": "c9999999-0000-0000-0000-000000000099", "displayName": "Block legacy auth (test)", "state": "enabled", "excludeGroups": ["bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"], "grantControls": ["block"], "authStrength": false}
+  ],
+  "globalAdminAssignments": [
+    {"principalId": "b1111111-1111-1111-1111-111111111111", "assignmentType": "Assigned", "endDateTime": null},
+    {"principalId": "b2222222-2222-2222-2222-222222222222", "assignmentType": "Assigned", "endDateTime": null},
+    {"principalId": "a7777777-7777-7777-7777-777777777777", "assignmentType": "Assigned", "endDateTime": null}
+  ]
+}

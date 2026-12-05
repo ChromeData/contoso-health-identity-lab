@@ -1,0 +1,97 @@
+// =============================================================================
+// Detection: An AI agent identity calls Microsoft Graph outside its scope
+// Lab:       Contoso Health Identity Platform  (lab/ - identity additions, ADR 0040)
+// SPL twin:  none (Sentinel only; Microsoft Graph activity logs are not in the
+//            lab's Splunk feed)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   The lab's agent identity ("Contoso Access Review Assistant",
+//   modules/agent-runtime) is for ONE thing: it reads access-review
+//   definitions with GET. Any other Graph request by that identity is out of
+//   scope:
+//     * a request to any other path (for example GET /users) - refused (403)
+//       or, worse, allowed;
+//     * any method other than GET (a write attempt), on any path.
+//   A refused out-of-scope call means the agent (or whoever holds its
+//   runtime) is probing: Medium. An out-of-scope call that SUCCEEDED, or any
+//   write, means the agent holds more than its grant says: High. The lab's
+//   own demo run makes exactly one Medium alert on purpose (the GET /users
+//   step in runbook 25).
+//
+// SEVERITY (the Severity column)
+//   High   : a write attempt (any method but GET), or an out-of-scope path that
+//            returned 2xx.
+//   Medium : an out-of-scope path that was refused (401 / 403).
+//   In-scope GETs never alert, whatever their status.
+//
+// TABLE / SOURCE
+//   MicrosoftGraphActivityLogs (Entra diagnostic setting, category
+//   MicrosoftGraphActivityLogs, exported by modules/entra-diagnostics by
+//   default). Columns: ServicePrincipalId, AppId, RequestMethod, RequestUri,
+//   ResponseStatusCode, Roles, IPAddress, SignInActivityId (Learn, "Access
+//   Microsoft Graph activity logs", read 2026-12-05). Delivery is usually
+//   within 30 minutes, up to 2 hours (same page), hence the 3 h look-back.
+//   verify: on the first agent run, that ServicePrincipalId carries the AGENT
+//   IDENTITY's object id (not the blueprint's).
+//
+// LICENSE
+//   Microsoft Graph activity logs need Entra ID P1 or P2 (Microsoft 365 E5
+//   trial) and an Azure Log Analytics workspace (ingestion inside the
+//   Sentinel trial's 10 GB a day). Conditional Access FOR AGENTS would block
+//   instead of alert, but it needs Microsoft Agent 365: not in the lab.
+//
+// MITRE ATT&CK
+//   T1087.004 Account Discovery: Cloud Account (Discovery)
+//   T1078.004 Valid Accounts: Cloud Accounts (DefenseEvasion, Persistence,
+//     PrivilegeEscalation, InitialAccess)
+//
+// FALSE-POSITIVE NOTES
+//   - The demo's deliberate GET /users (runbook 25 step 6): Medium, expected;
+//     close it with the run id of the workflow.
+//   - A new, approved permission whose path is not yet in AgentAllowedPaths:
+//     the plan of modules/agent-runtime renders both together, so this only
+//     happens when the rule was deployed by hand.
+//
+// TUNABLE
+//   LookBack 3h. AgentServicePrincipalIds and AgentAllowedPaths are rendered
+//   by Terraform (modules/identity-additions-detections, from
+//   modules/agent-runtime output agent_detection_inputs). Committed empty, so
+//   a standalone run matches nothing.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 1h, period 3h, one alert per row, Severity column. Entities:
+//   Application = AppId, IP = IPAddress. Suppress 1h per AppId + Path.
+//
+// AUTOMATED RESPONSE
+//   Notify only. On High: remove the grant (PR on modules/agent-runtime that
+//   moves grant_expires_on to today) and disable the agent identity
+//   (sponsor or owner, My Account > agents, or Entra admin center > Agent
+//   ID > the agent > Disable).
+// =============================================================================
+
+let LookBack = 3h;
+let AgentServicePrincipalIds = dynamic([]); // @@AGENT_SERVICE_PRINCIPAL_IDS@@
+let AgentAllowedPaths = dynamic([]); // @@AGENT_ALLOWED_PATHS@@
+MicrosoftGraphActivityLogs
+| where TimeGenerated > ago(LookBack)
+| where ServicePrincipalId in (AgentServicePrincipalIds)
+// Path without host, version and query string, lower case.
+| extend Path = tolower(extract(@"^https://graph\.microsoft\.com/(?:v1\.0|beta)(/[^?]*)", 1, RequestUri))
+| mv-apply p = AgentAllowedPaths to typeof(string) on (
+    summarize InScopePath = countif(Path == tolower(p) or Path startswith strcat(tolower(p), "/"))
+  )
+| extend IsWrite = not(RequestMethod =~ "GET")
+| extend OutOfScope = IsWrite or InScopePath == 0
+| where OutOfScope
+| extend Succeeded = ResponseStatusCode >= 200 and ResponseStatusCode < 300
+| extend Refused = ResponseStatusCode == 401 or ResponseStatusCode == 403
+| extend Finding = case(
+    IsWrite and Succeeded, "write succeeded",
+    IsWrite, "write attempted",
+    Succeeded, "out-of-scope read succeeded",
+    Refused, "out-of-scope read refused",
+    "out-of-scope request failed")
+| extend Severity = iff(IsWrite or Succeeded, "High", "Medium")
+| project TimeGenerated, Severity, Finding, AppId, ServicePrincipalId, RequestMethod, Path,
+          ResponseStatusCode, Roles, IPAddress, SignInActivityId, RequestId
+| sort by TimeGenerated desc

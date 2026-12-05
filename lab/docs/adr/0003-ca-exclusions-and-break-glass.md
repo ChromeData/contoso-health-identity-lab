@@ -1,6 +1,6 @@
 # ADR 0003: Conditional Access exclusions and break-glass strategy
 
-- **Status:** Accepted (lab). RAN · tenant: the 11 CA policies exclude `Break-Glass-Admins` (E12, E13); the first lab drill ran on 2026-11-05 (E49). Lab deviations, recorded: one software passkey per account, kept on the operator Mac, not two hardware keys in separate safes (E11d); the seeded passwords were not rotated (E11f, PR #226). Not run: `Convert-BuildAccountToEligible.ps1`.
+- **Status:** Accepted (lab). RAN · tenant: the 10 CA policies of E12 exclude `Break-Glass-Admins` (E12, E13); the first lab drill ran on 2026-11-05 and checked the 11 policies that existed then (E49); CA061 came on 2026-11-08, so the lab tenant had 12, each excluding the group in code. Lab deviations, recorded: one software passkey per account, kept on the operator Mac (Windows Credential Manager on the PC since 2026-11-15), not two hardware keys in separate safes (E11d); the seeded passwords were not rotated (E11f, PR #226), and the walk-down rotates them on Day 1 (chapter 8). Not run: `Convert-BuildAccountToEligible.ps1`. Amended 2026-12-05: the "only exclusion" rule below is read as "only standing exclusion" (see Exclusions).
 - **Date:** 2026-10-20
 - **Scope:** Contoso Health lab scenario (fictional 5,000-user hospital). Not a real employer.
 
@@ -54,6 +54,13 @@ during an incident affects patient care. The design needs:
 - That is the **only** exclusion the standard allows. Any other carve-out is
   done by **scoping inclusion** instead. For example, CA005 targets a pilot
   group rather than excluding everyone who isn't in it.
+- *Amendment 2026-12-05.* The code allows one more kind: a time-boxed
+  exception group `CA0NN-Exclusion-<reason>`, through the exception process
+  (`conditional-access-design-principles.md` §3, `exception-process.md`).
+  CA010 has the input for it (`ca010_exception_group_object_ids`, and
+  `ca010_excluded_applications`). So break-glass is the only **standing**
+  exclusion. Exception groups are tenant ids, so they are set in
+  `terraform.tfvars`, never in `lab.tfvars`; no capture-log row records one.
 
 **Rollout:** every policy starts **report-only**. Promotion to enforced is
 one policy per PR, through `lab.tfvars`. CA002 (phishing-resistant MFA for

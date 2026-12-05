@@ -1,0 +1,73 @@
+{
+  "rule": "dc-interactive-logon-not-via-bastion",
+  "about": "RDP (type 10/7) on DC01 from any source outside AzureBastionSubnet 10.42.250.0/26. A Bastion session is quiet; a VNet host, a VPN client or a public address alerts. Backlog chapter N06, ADR 0065.",
+  "defaults": {
+    "SecurityEvent": {
+      "Computer": "DC01.corp.test.local", "TargetDomainName": "CORP", "WorkstationName": "BASTION",
+      "TargetUserName": "tier0-admin-01", "TargetUserSid": "S-1-5-21-1000000001-2000000002-3000000003-1201",
+      "EventID": 4624, "LogonType": 10, "IpAddress": "10.42.250.5", "TimeGenerated": "ago:20m"
+    }
+  },
+  "cases": [
+    {
+      "id": "bastion-session-is-quiet",
+      "kind": "negative",
+      "label": "A recorded Bastion session: source in AzureBastionSubnet, no alert",
+      "tables": {"SecurityEvent": [{}]}
+    },
+    {
+      "id": "rdp-from-app01",
+      "kind": "positive",
+      "label": "RDP to DC01 from APP01 (snet-apps): inside the network, not Bastion: High",
+      "tables": {"SecurityEvent": [{"IpAddress": "10.42.4.4", "WorkstationName": "APP01"}]},
+      "expect": [{"Severity": "High", "SourceIp": "10.42.4.4", "IsPrivate": true, "Successes": 1,
+                  "Verdict": "Interactive logon on DC01 from inside the network, not through Azure Bastion"}]
+    },
+    {
+      "id": "rdp-from-vpn-client",
+      "kind": "positive",
+      "label": "RDP from a VPN client address: the VPN is not an admin path to Tier 0",
+      "tables": {"SecurityEvent": [{"IpAddress": "172.16.201.10", "WorkstationName": "LAPTOP-7"}]},
+      "expect": [{"Severity": "High", "SourceIp": "172.16.201.10", "IsPrivate": true}]
+    },
+    {
+      "id": "rdp-from-public-address",
+      "kind": "positive",
+      "label": "RDP from a public address (the NSG would have to be open)",
+      "tables": {"SecurityEvent": [{"IpAddress": "203.0.113.50"}]},
+      "expect": [{"Severity": "High", "IsPrivate": false, "Verdict": "Interactive logon on DC01 from a public address"}]
+    },
+    {
+      "id": "failed-rdp-outside-bastion",
+      "kind": "positive",
+      "label": "Failed RDP from the Intune PC subnet: the port answered: Medium",
+      "tables": {"SecurityEvent": [{"EventID": 4625, "IpAddress": "10.42.3.4", "TargetUserName": "Administrator", "TargetUserSid": "S-1-0-0"}]},
+      "expect": [{"Severity": "Medium", "Failures": 1, "Successes": 0,
+                  "Verdict": "Failed interactive logons on DC01 outside Bastion: the RDP port answered"}]
+    },
+    {
+      "id": "ipv4-mapped-bastion-address-is-quiet",
+      "kind": "negative",
+      "label": "The Bastion address written as ::ffff:10.42.250.6 is still Bastion",
+      "tables": {"SecurityEvent": [{"IpAddress": "::ffff:10.42.250.6"}]}
+    },
+    {
+      "id": "network-logon-is-not-in-scope",
+      "kind": "negative",
+      "label": "A type 3 network logon (Kerberos, SMB) from APP01 is normal member traffic, not this rule",
+      "tables": {"SecurityEvent": [{"LogonType": 3, "IpAddress": "10.42.4.4"}]}
+    },
+    {
+      "id": "machine-account-is-ignored",
+      "kind": "negative",
+      "label": "A computer account (name ends in $) is not a person at the console",
+      "tables": {"SecurityEvent": [{"IpAddress": "10.42.4.4", "TargetUserName": "APP01$"}]}
+    },
+    {
+      "id": "other-host-is-not-dc01",
+      "kind": "negative",
+      "label": "RDP to APP01 itself is out of scope (APP01's NSG allows RDP from Bastion only)",
+      "tables": {"SecurityEvent": [{"Computer": "APP01.corp.test.local", "IpAddress": "10.42.4.9"}]}
+    }
+  ]
+}

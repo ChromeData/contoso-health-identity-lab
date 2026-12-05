@@ -1,0 +1,75 @@
+// =============================================================================
+// Detection: A guest is invited by hand, outside the partner access package
+// Lab:       Contoso Health Identity Platform  (lab/ - identity additions, ADR 0043)
+// SPL twin:  none yet (Sentinel only)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   In the lab a partner's people arrive ONLY through the access package
+//   "Affiliated Physicians" (modules/entitlement b2b.tf): they request it,
+//   a sponsor approves, entitlement management creates the guest, the
+//   assignment ends, the guest is blocked and removed. A guest invited by
+//   hand has none of that: no approval, no end date, no review. This rule
+//   raises an alert on every invitation whose actor is not entitlement
+//   management.
+//
+// SEVERITY (the Severity column)
+//   High   : the invited address is NOT in a partner domain (PartnerDomains).
+//   Medium : a partner address, but invited by hand (should have requested
+//            the package).
+//
+// TABLE / SOURCE
+//   AuditLogs, OperationName "Invite external user" (Learn audit activity
+//   reference, B2B). The invited address is the target's userPrincipalName
+//   or displayName. verify: on the first lab package request, the
+//   InitiatedBy.app.displayName that entitlement management uses for the
+//   invitation; the rule allows any app actor whose name contains
+//   "Entitlement Management" or "Identity Governance".
+//
+// LICENSE
+//   AuditLogs export, no premium licence.
+//
+// MITRE ATT&CK
+//   T1136.003 Create Account: Cloud Account (Persistence)
+//   T1098 Account Manipulation
+//
+// FALSE-POSITIVE NOTES
+//   - Cross-tenant settings (modules/guest-partner-access) already restrict
+//     who may be invited; an alert here means someone with an inviter role
+//     used it. Ask them for the ticket.
+//
+// TUNABLE
+//   LookBack 1h. PartnerDomains is rendered by Terraform
+//   (modules/identity-additions-detections).
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 1h, period 1h, one alert per row, Severity column. Entities:
+//   Account = ActorUpn, Account = InvitedAddress.
+//
+// AUTOMATED RESPONSE
+//   Notify. The invite is removed (delete the guest) unless the inviter
+//   shows a ticket, and the partner user is pointed to the access package.
+// =============================================================================
+
+let LookBack = 1h;
+let PartnerDomains = dynamic([]); // @@PARTNER_DOMAINS@@
+AuditLogs
+| where TimeGenerated > ago(LookBack)
+| where OperationName =~ "Invite external user"
+| where Result =~ "success"
+| extend ActorUpn = tostring(InitiatedBy.user.userPrincipalName)
+| extend ActorApp = tostring(InitiatedBy.app.displayName)
+| where not(ActorApp contains "Entitlement Management" or ActorApp contains "Identity Governance")
+| mv-apply t = TargetResources on (
+    where tostring(t.type) =~ "User"
+    | take 1
+    | extend InvitedAddress = tolower(coalesce(tostring(t.userPrincipalName), tostring(t.displayName))),
+             InvitedObjectId = tostring(t.id)
+  )
+| extend InvitedDomain = tolower(extract(@"@([^@#]+)$", 1, InvitedAddress))
+| extend InvitedDomain = iff(isempty(InvitedDomain),
+                             tolower(extract(@"_([^_#]+)#EXT#", 1, InvitedAddress)), InvitedDomain)
+| extend PartnerAddress = InvitedDomain in (PartnerDomains)
+| extend Severity = iff(PartnerAddress, "Medium", "High")
+| project TimeGenerated, Severity, PartnerAddress, InvitedAddress, InvitedDomain, InvitedObjectId,
+          ActorUpn, ActorApp, CorrelationId
+| sort by TimeGenerated desc

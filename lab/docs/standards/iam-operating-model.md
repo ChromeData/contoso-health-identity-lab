@@ -9,9 +9,8 @@
 The RACI (`raci.md`) says **who** does each activity. This document says
 **how the function runs**: where decisions are made, who may say no, what
 cadence things happen on, and what gets reported upward. It exists because
-senior identity roles are judged on the operating model as much as on the
-controls: "define an IAM operating model with decision rights" is a
-responsibility in the postings this lab was measured against.
+a hospital's identity controls work only when someone owns each decision:
+the operating model says who decides, who is told, and when.
 
 ## 1. Decision rights
 

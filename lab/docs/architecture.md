@@ -1,6 +1,13 @@
 # Architecture — Contoso Health Identity Platform
 
-The map the video opens on. Microsoft Entra ID sits in the middle, inside the
+> **A dated map (rendered 2026-10-20; the text was updated later).** The
+> diagram has not been rendered again since. It still shows the Vault and
+> Guacamole PAM harness, which ADR 0036 replaced with Key Vault, Bastion
+> session recording, LAPS and EPM (E132, E186, E188); and its status labels
+> are older than the table below. The video now opens on the lab guide, not
+> on this map. What ran, and when: [`platform-details.md`](platform-details.md).
+
+The lab's architecture map. Microsoft Entra ID sits in the middle, inside the
 thick blue border. What feeds it is above: HR, on-prem AD, the delivery
 pipeline and the managed device. What it drives is below: applications,
 identity threat detection and response, and audit evidence. The PAM stand-ins
@@ -25,7 +32,7 @@ fill repeats it, so the map can't claim more than the repo proves:
 |---|---|---|---|
 | **RAN · harness** | green | Executed end to end on a local harness. The hashed run record is in [`../evidence/`](../evidence/) (index: [`../evidence/README.md`](../evidence/README.md)), except for the Vault audit feed box ("log not in repo"), whose count is self-reported in its README. The Kubernetes box still reads "log not in repo" in this rendering; its run record has since been committed in [`../evidence/k8s/`](../evidence/k8s/). No GitHub Actions run yet: the repo isn't published | Vault lifecycle, Guacamole, Vault HA/DR, dynamic database credentials, midPoint campaign, the Vault audit feed, the Kubernetes segment |
 | **BUILT** | amber | Code plus offline tests (mocked `terraform test`, Pester, fixture runs); **never applied to a tenant**. Three boxes say "untested": the DC01 scripts behind AD DS and AD CS, and Intune's compliance script, have no tests (the Intune VM module itself now has its own mocked `terraform test` suite) | Everything in Entra except Cloud Sync, HR feed, AD DS and AD CS, Intune, pipeline, Key Vault, detections, both playbooks, evidence pack, KPIs, WORM store, SSO + SCIM, ServiceNow (tickets and SAML SSO) |
-| **DESIGNED** | white | Portal steps or a runbook only | Provisioning agent, Cloud Sync, Okta cut-over |
+| **DESIGNED** | white | Portal steps or a runbook only | In the 2026-10-20 rendering: provisioning agent, Cloud Sync, Okta cut-over. Two of them ran later: Cloud Sync (E52) and the Okta cut-over of one app (E184). The map was not rendered again |
 | **RAN · tenant** | blue | Run in the Entra tenant, with captured evidence | **Most of the map since 2026-10-28**: directory, joiner and leaver runs, nine enforced sign-in policies, PIM, Sentinel rules, SSO and SCIM for AWS, ServiceNow and Okta, evidence pack, drift baseline |
 
 A box moves up only when its row exists in `lab/evidence/capture-log.csv`
@@ -34,7 +41,7 @@ Each harness's latest pass count is in its own README
 ([`../pam/README.md`](../pam/README.md) "Verify",
 [`../k8s/README.md`](../k8s/README.md) status), not repeated here.
 
-Two harness boxes lean on test fixtures, named on the boxes: a Samba AD DC
+The PAM harness boxes (`../pam/`) are an earlier local build, superseded by ADR 0036 and kept until the Delinea Secret Server chapter runs. Two harness boxes lean on test fixtures, named on the boxes: a Samba AD DC
 stands in for DC01, and a mock ServiceNow change API (tickets and their
 approvals) stands in for the developer instance. Since this rendering, the
 harness also records an RDP session to a Linux xrdp container standing in
@@ -117,7 +124,10 @@ each Conditional Access graduation.
    approval and the step-up (ADR 0020). The help desk's roles are scoped to an
    administrative unit of ordinary workforce accounts, VIPs sit in a
    restricted one, and a shadow-admin finder lists who is one step from a
-   privileged role. Tier-0 AD credentials live in Vault: discovered,
+   privileged role. (The rest of this item is the earlier PAM build, kept for
+   the record. Since ADR 0036 the controls are Key Vault with PIM, Bastion
+   session recording (E186), LAPS and Intune EPM (E188).) Tier-0 AD
+   credentials lived in Vault: discovered,
    bulk-onboarded, rotated only after a dependency check, reconciled, and
    checked out against an approved change ticket (two distinct approvers
    for Tier 0, neither the requester) into a per-person, recorded

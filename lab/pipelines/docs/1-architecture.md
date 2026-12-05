@@ -14,10 +14,12 @@
    • fmt -check                                • OIDC login          protection
    • init / validate                             (PLAN app)          requires
    • plan  ──► PR comment                       • az get-access-      the 5 checks
-   • Checkov  ──► code scanning (SARIF)           token (Entra)       green; 0
-   • TruffleHog ──► fail on verified secret      • diff -> Azure       approvals on
-        (PLAN app, READ-ONLY, OIDC)               OpenAI -> PR        a solo repo,
+   • Checkov  ──► code scanning (SARIF)           token (Entra)       green; 1
+   • TruffleHog ──► fail on verified secret      • diff -> Azure       code-owner
+        (PLAN app, READ-ONLY, OIDC)               OpenAI -> PR        approval,
                                                   comment (advisory)  see §5 F)
+                                                  (only when Azure
+                                                  OpenAI is set)
                 │
                 ▼
           Review + approve, merge to main
@@ -65,11 +67,15 @@ finding comes back by itself. Until the first tenant export is committed the
 baseline is a placeholder and the job succeeds with "no baseline yet". The
 loop is described in
 [`../scripts/powershell/README.md`](../../scripts/powershell/README.md#configuration-drift-export-compare-nightly-reconcile).
-BUILT; no workflow has run yet.
+RAN · tenant: it ran each night from 2026-10-30. The first six nights failed
+at sign-in, and the first comparison ran on 2026-11-05 (field note 5). It
+stopped when the Azure subscription stopped on 2026-11-26.
 
-The reviewer approves the run before it re-plans. The applied plan is the fresh
-one on `main`, not the PR comment's; drift since the PR (portal edits, other
-merges) is applied without a second look and is visible in the plan step's log.
+The reviewer approves the plan that the `plan` job made from `main`. After the
+approval the apply job plans again and refuses to apply unless the new plan
+has the same fingerprint (resources, actions and values) as the reviewed plan,
+made less than 60 minutes before. So drift since the review stops the apply.
+Who approves what: [the approval rule](3-why-a-public-repo.md#the-approval-rule).
 
 **Two identities, two triggers, least privilege:**
 

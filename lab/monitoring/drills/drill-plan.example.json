@@ -1,0 +1,9 @@
+{
+  "_about": "C07 drill plan (ADR 0086). Copy to drill-plan.json and fill the <...> part. Each value is ONE command, split like a shell splits it, run without a shell, from the repo root in WSL, as the lab operator. Read-only: detect_alert, detect_human, recovered. Changes: fault (stops the agent service), probe (one HR change for the drill account 499999), fix (starts the service, clears the quarantine). verify: the agent's Windows service name AADConnectProvisioningAgent on DC01 (Get-Service *Provisioning*) on the day.",
+  "fault": "lab/scripts/operator/op az vm run-command invoke -g rg-identity-lab -n vm-dc01 --command-id RunPowerShellScript --scripts 'Stop-Service AADConnectProvisioningAgent'",
+  "probe": "bash lab/monitoring/drills/probe.sh",
+  "detect_alert": "bash lab/monitoring/drills/alert-fired.sh <alert rule resource id of alert-contoso-cloud-sync-stalled>",
+  "detect_human": "bash lab/scripts/demo/preflight.sh --check",
+  "fix": "bash lab/monitoring/drills/fix-sync.sh",
+  "recovered": "bash lab/monitoring/drills/probe-in-entra.sh"
+}

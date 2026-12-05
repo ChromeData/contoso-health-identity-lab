@@ -1,0 +1,30 @@
+diff --git a/.github/workflows/terraform-plan.yml b/.github/workflows/terraform-plan.yml
+index 238998c..d10cc49 100644
+--- a/.github/workflows/terraform-plan.yml
++++ b/.github/workflows/terraform-plan.yml
+@@ -297,6 +297,25 @@ jobs:
+           echo "sha256=$(sha256sum "${RUNNER_TEMP}/changeset.txt" | cut -c1-64)" >> "$GITHUB_OUTPUT"
+         working-directory: ${{ env.TF_WORKING_DIR }}
+ 
++      # Backlog C04 (ADR 0083): the rules on the plan. conftest reads the
++      # JSON plan and refuses a plan that drops a break-glass exclusion,
++      # adds standing privilege or makes storage public. NO continue-on-error:
++      # a refused plan fails this job, so the PR cannot merge. The JSON plan
++      # holds every value in clear text: RUNNER_TEMP only, never printed,
++      # deleted on exit. Tools pinned by SHA-256 (lab/policy/install-tools.sh).
++      - name: Rules on the plan (conftest)
++        id: rules
++        if: ${{ !cancelled() && steps.plan.outputs.plan_exit == '0' }}
++        run: |
++          plan_json="${RUNNER_TEMP}/plan-rules.json"
++          trap 'rm -f "$plan_json"' EXIT
++          terraform show -json tfplan > "$plan_json"
++          bash "${GITHUB_WORKSPACE}/lab/policy/install-tools.sh" "${RUNNER_TEMP}/pt"
++          "${RUNNER_TEMP}/pt/conftest" test --no-color \
++            --policy "${GITHUB_WORKSPACE}/lab/policy/terraform" \
++            --data "${GITHUB_WORKSPACE}/lab/policy/data" "$plan_json"
++        working-directory: ${{ env.TF_WORKING_DIR }}
++
+       - name: Post plan to PR
+         if: ${{ !cancelled() }}
+         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

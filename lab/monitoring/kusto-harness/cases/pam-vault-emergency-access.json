@@ -1,0 +1,104 @@
+{
+  "rule": "pam-vault-emergency-access",
+  "about": "Delinea Unlimited Vault Access on/off rows in VaultCheckout_CL, as lab/pam/secret-server/ss_audit_feed.py writes them (ADR 0050). Every switch-on alerts; open, closed and ticketless are told apart; check-outs and a lone switch-off are quiet.",
+  "defaults": {
+    "VaultCheckout_CL": {
+      "Operation": "emergency-access-on",
+      "Account": "",
+      "AccountResolved": true,
+      "Library": "delinea-secret-server",
+      "VaultPath": "vault/unlimited admin enabled",
+      "RequestId": "9006",
+      "RemoteAddress": "203.0.113.12",
+      "VaultActor": "vault-emergency",
+      "TokenPolicies": "",
+      "SourceHost": "delinea-secret-server-cloud",
+      "Ticket": "KAN-31",
+      "Operator": "vault-emergency",
+      "ErrorText": "",
+      "TimeGenerated": "ago:40m"
+    }
+  },
+  "cases": [
+    {
+      "id": "switched-on-and-off-with-ticket",
+      "kind": "positive",
+      "label": "A ticketed drill: on, then off 10 minutes later. Alerts once, closed.",
+      "tables": {
+        "VaultCheckout_CL": [
+          {},
+          {"Operation": "emergency-access-off", "RequestId": "9007", "TimeGenerated": "ago:30m"}
+        ]
+      },
+      "expect": [
+        {"Severity": "High", "Actor": "vault-emergency", "Ticket": "KAN-31", "TicketMissing": false, "Open": false, "MinutesOpen": 10, "RequestId": "9006"}
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "still-open",
+      "kind": "positive",
+      "label": "Switched on and never off: Open = true",
+      "tables": {"VaultCheckout_CL": [{}]},
+      "expect": [
+        {"Severity": "High", "Open": true, "TicketMissing": false}
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "no-ticket",
+      "kind": "positive",
+      "label": "Switched on with no ticket in the reason, then off: TicketMissing = true",
+      "tables": {
+        "VaultCheckout_CL": [
+          {"Ticket": ""},
+          {"Operation": "emergency-access-off", "Ticket": "", "TimeGenerated": "ago:35m"}
+        ]
+      },
+      "expect": [
+        {"TicketMissing": true, "Open": false, "MinutesOpen": 5}
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "an-earlier-off-does-not-close-a-later-on",
+      "kind": "positive",
+      "label": "An off BEFORE the on (an older session) does not close it: still open",
+      "tables": {
+        "VaultCheckout_CL": [
+          {"Operation": "emergency-access-off", "TimeGenerated": "ago:90m"},
+          {}
+        ]
+      },
+      "expect": [
+        {"Open": true}
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "normal-checkouts-are-quiet",
+      "kind": "negative",
+      "label": "Check-out, check-in and a heartbeat: no row",
+      "tables": {
+        "VaultCheckout_CL": [
+          {"Operation": "check-out", "Account": "tier0-admin-01", "VaultPath": "secret/DC01 - tier0-admin-01/checkout"},
+          {"Operation": "check-in", "Account": "tier0-admin-01", "TimeGenerated": "ago:20m"},
+          {"Operation": "heartbeat", "TimeGenerated": "ago:5m"}
+        ]
+      },
+      "expectRows": 0
+    },
+    {
+      "id": "lone-switch-off-is-quiet",
+      "kind": "negative",
+      "label": "Only a switch-off in the window (the on is older than 2 h): no row",
+      "tables": {
+        "VaultCheckout_CL": [
+          {"Operation": "emergency-access-off", "TimeGenerated": "ago:20m"},
+          {"TimeGenerated": "ago:3h"}
+        ]
+      },
+      "expectRows": 0
+    }
+  ]
+}

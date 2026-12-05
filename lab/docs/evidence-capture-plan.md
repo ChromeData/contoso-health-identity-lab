@@ -1,7 +1,12 @@
 # Evidence capture plan: the 30-day E5 + Entra ID Governance window
 
-> **Status: in progress.** The rows that have run are in `../evidence/capture-log.csv`
-> (E07 to E58 so far); the rest is still to do. Every E capture is something to do *during* the trial window.
+> **Historical (the plan for the first run's trial window, which ended on
+> 2026-11-26).** Kept as written. The rows that ran are in
+> `../evidence/capture-log.csv` (E01 to E188); rows of this plan with no
+> capture-log row did not run. The rebuild has its own plan:
+> `../../demo/walkdown/RUN-PLAN.md`. The text below is from the plan's last
+> update: "The rows that have run are in `../evidence/capture-log.csv`
+> (E07 to E58 so far); the rest is still to do." Every E capture is something to do *during* the trial window.
 > None of it is evidence until the capture log has a row with a real UTC time
 > and a SHA-256. Don't cite any result from this plan until that row exists.
 > The only things that have run are the four local harnesses listed under

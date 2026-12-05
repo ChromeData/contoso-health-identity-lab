@@ -1,0 +1,116 @@
+// =============================================================================
+// Detection: A sign-in method is reset or a TAP is issued outside the
+//            help-desk recovery procedure
+// Lab:       Contoso Health Identity Platform  (lab/ - identity additions, ADR 0042)
+// SPL twin:  none yet (Sentinel only)
+// -----------------------------------------------------------------------------
+// WHAT IT CATCHES
+//   The recovery procedure (lab/docs/runbooks/help-desk-identity-verification.md,
+//   and the ServiceNow flow in lab/servicenow/helpdesk-recovery/) says: an
+//   analyst changes another person's sign-in methods ONLY after a PIM
+//   activation of the narrow recovery group (PIM-Helpdesk-Recovery, or the
+//   Tier-0 PIM-Tier0-Privileged-Auth-Admins for V3 targets), and the
+//   activation's justification carries the ServiceNow incident number. This
+//   rule raises an alert when a person changed someone else's methods and:
+//     * had NO recovery activation in the 8 hours before (the role was held
+//       some other way: a standing assignment, a broader admin role); or
+//     * had an activation, but its justification carries no incident number.
+//   It complements auth-method-changed-by-admin.kql (which reviews EVERY
+//   admin method change and rates the TARGET); this one rates the PROCESS.
+//
+// SEVERITY (the Severity column)
+//   High   : no recovery activation at all, or a TAP issued under an
+//            activation with no incident number.
+//   Medium : another method change (delete or update) under an activation
+//            with no incident number.
+//
+// TABLE / SOURCE
+//   AuditLogs. Method changes: Category "UserManagement", OperationName
+//   "Admin registered / updated / deleted security info", the method in
+//   ResultReason (as auth-method-changed-by-admin.kql). PIM activations:
+//   LoggedByService "PIM", ActivityDisplayName "... completed (PIM
+//   activation)" (as pim-activation.kql). verify: on the first lab
+//   activation, which field holds the justification text (ResultReason or
+//   AdditionalDetails); the rule reads both.
+//
+// LICENSE
+//   AuditLogs export, no premium licence. PIM needs Entra ID P2 (E5 trial).
+//
+// MITRE ATT&CK
+//   T1556.006 Modify Authentication Process: Multi-Factor Authentication
+//   T1098.005 Account Manipulation: Device Registration
+//   T1656 Impersonation (the caller who talks the help desk into it)
+//
+// FALSE-POSITIVE NOTES
+//   - The joiner workflow's day-one TAP has an APPLICATION actor (Lifecycle
+//     Workflows), not a person: out of this rule's scope by design
+//     (auth-method-changed-by-admin.kql still sees it).
+//   - A Global Administrator fixing their own lab: High. That is correct:
+//     the procedure has no exception for seniority.
+//
+// TUNABLE
+//   LookBack 1h of method changes; ActivationWindow 8h (the Tier-1 PIM cap).
+//   RecoveryGroupIds is rendered by Terraform (modules/helpdesk-recovery);
+//   RecoveryGroupNames is the fallback for standalone runs.
+//   TicketPattern: ServiceNow incident numbers, INC + 7 digits.
+//
+// SUGGESTED SENTINEL RULE
+//   Frequency 15m, period 9h (1 h judged, 8 h of activations), one alert
+//   per row, Severity column. Entities: Account = ActorUpn (the analyst),
+//   IP = ActorIp. The target is a custom detail, never an entity.
+//
+// AUTOMATED RESPONSE
+//   Notify. The SOC calls the target back on the HR-record number and asks
+//   whether they asked for the change. If not: compromised-identity.md for
+//   the TARGET (delete the new method, revoke sessions) and for the analyst.
+// =============================================================================
+
+let LookBack = 1h;
+let ActivationWindow = 8h;
+let RecoveryGroupIds = dynamic([]); // @@HELPDESK_RECOVERY_GROUP_IDS@@
+let RecoveryGroupNames = dynamic(["PIM-Helpdesk-Recovery", "PIM-Tier0-Privileged-Auth-Admins"]);
+let TicketPattern = @"(INC[0-9]{7})";
+let RecoveryActivations = AuditLogs
+    | where TimeGenerated > ago(LookBack + ActivationWindow)
+    | where LoggedByService == "PIM"
+    | where ActivityDisplayName has "PIM activation" and ActivityDisplayName has "completed"
+    | mv-apply tr = TargetResources on (
+        summarize ActGroupId   = take_anyif(tostring(tr.id), tostring(tr.type) in ("Group", "Other")),
+                  ActGroupName = take_anyif(tostring(tr.displayName), tostring(tr.type) in ("Group", "Other"))
+      )
+    | where ActGroupId in (RecoveryGroupIds) or ActGroupName in~ (RecoveryGroupNames)
+    | extend Ticket = extract(TicketPattern, 1, strcat(ResultReason, " ", tostring(AdditionalDetails)))
+    | summarize LastActivation = max(TimeGenerated),
+                LastTicketedActivation = maxif(TimeGenerated, isnotempty(Ticket)),
+                Tickets = make_set_if(Ticket, isnotempty(Ticket), 20)
+                by RecoveryActorId = tostring(InitiatedBy.user.id);
+AuditLogs
+| where TimeGenerated > ago(LookBack)
+| where Category =~ "UserManagement"
+| where Result =~ "success"
+| where OperationName in~ ("Admin registered security info", "Admin updated security info",
+                           "Admin deleted security info")
+| extend ActorUpn      = tostring(InitiatedBy.user.userPrincipalName)
+| extend ActorObjectId = tostring(InitiatedBy.user.id)
+| extend ActorIp       = tostring(InitiatedBy.user.ipAddress)
+// People only: an application actor (the joiner workflow) is out of scope.
+| where isnotempty(ActorObjectId)
+| mv-apply t = TargetResources on (
+    where tostring(t.type) =~ "User"
+    | take 1
+    | extend TargetUpn      = tostring(t.userPrincipalName),
+             TargetObjectId = tostring(t.id)
+  )
+| where ActorObjectId != TargetObjectId
+| extend IsTap = ResultReason has "temporary access pass"
+| extend Method = extract(@"(?i)admin (?:registered|updated|deleted) (.+?) method", 1, ResultReason)
+| join kind=leftouter RecoveryActivations on $left.ActorObjectId == $right.RecoveryActorId
+| extend HasActivation = isnotempty(RecoveryActorId)
+| extend HasTicket = HasActivation and isnotempty(LastTicketedActivation)
+| where not(HasTicket)
+| extend Finding = iff(HasActivation, "recovery activation without an incident number",
+                       "no recovery activation in the 8 hours before")
+| extend Severity = iff(not(HasActivation) or IsTap, "High", "Medium")
+| project TimeGenerated, Severity, Finding, IsTap, Method, OperationName, TargetUpn, TargetObjectId,
+          ActorUpn, ActorObjectId, ActorIp, LastActivation, Tickets, CorrelationId
+| sort by TimeGenerated desc

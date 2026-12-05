@@ -616,7 +616,7 @@ export class Cockpit {
       const out = !dry && ready.length === pieces.length
         ? { full: await concat(ready.sort(), path.join(dir, 'preview-full.mp4')) }
         : await buildPreview({ pieces, timeline: this.timeline, narration: this.narration || {}, dir, log: this.log });
-      // The owner wants it the moment it exists: say so BEFORE the reset.
+      // Report it the moment it exists: say so BEFORE the reset.
       const want = this.v2 ? new Set(this.list.map((x) => x.piece)).size : this.pieces.length;
       if (!dry && pieces.length === want) {
         const { duration } = await import('./mix.mjs');

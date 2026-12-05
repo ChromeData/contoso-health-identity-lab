@@ -1,0 +1,7 @@
+image: openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0
+
+24 tests, 24 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+
+8 tests, 8 passed, 0 warnings, 0 failures, 0 exceptions
+positive control: plan-bad.json refused with 8 failures
+exit: 0

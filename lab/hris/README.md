@@ -117,6 +117,57 @@ The OrangeHRM files stay (`orangehrm/`, ADR 0028). To use it on the Mac:
 OrangeHRM's screens: PIM > Add Employee, Job, Report-to, Terminate
 Employment; its rehearsal driver is `orangehrm/hr-clicks.mjs`.
 
+## Measured times
+
+Each time names its run (rows in `lab/evidence/capture-log.csv`). The start
+point is not the same in each run: read the "from" column before you compare.
+
+| Run | Date | What | From | AD | Entra | ServiceNow | AWS | Other |
+|---|---|---|---|---|---|---|---|---|
+| E52 | 2026-10-28 | Leaver, hand-edited CSV (no HR system yet) | provisioning send 23:41:26Z | +0:07 | +2:47 | not recorded | +8:57 | |
+| E122 | 2026-11-07 | Leaver, the Contoso HR form | HR click 01:26:04Z | +7:10 (after a re-run: the agent was offline) | +7:56 | +11:06 | +29:17 | |
+| E174 | 2026-11-07 | Hire, OrangeHRM | last HR click 17:50:37Z | +1:31 | +16:36 | +26:46 | +45:51 | |
+| E175 | 2026-11-07 | Job change, OrangeHRM | HR save 18:20:15Z | +0:45 | +2:15 | | | ICU package +34:55 |
+| E176 | 2026-11-07 | Leaver, OrangeHRM | HR save 18:37:19Z | +0:39 | +10:37 | +20:05 | +39:10 | |
+| E180 | 2026-11-07 | Leaver, leave-date workflow | HR click 23:45:56Z | +1:04 | +6:41 | | | scheduled leaver ran +1:24:38 |
+| E187 | 2026-11-10 | Leaver, with the Logic App | the re-sent run 01:52:30Z | +1:03 | on demand | | | automatic package removed +12:43 |
+
+The clips use E174 (hire), E175 (job change) and E176 (leaver). "7 seconds"
+and "less than 3 minutes" are E52: they start at the provisioning send of a
+hand-edited file, not at an HR click.
+
+## What the leaver does, in order, and what it does not do
+
+With no hand step (HR's end date, then the automation):
+
+1. HR saves the end date. Within a minute the connector sends one fact, not
+   active. AD disables the account and moves it to `OU=Disabled` (E176: 39 s).
+2. Entra disables the account at the next Cloud Sync cycle (E176: 10 min 37 s).
+   Dynamic groups drop the user. An automatic package goes into its 72-hour
+   grace period; it is not removed yet.
+3. ServiceNow and AWS disable the user at their next SCIM cycle (E176: 20 min
+   and 39 min). AWS sessions and role credentials that were already issued
+   stay valid until they expire (AWS behaviour; not tested in the lab).
+4. At the next scheduled run of the leave-date leaver workflow (every hour in
+   the lab tenant, E179; Entra's default is 3 hours): refresh tokens revoked,
+   pending requests cancelled, requested packages removed, the Logic App
+   removes the automatic packages (E187), groups and licences removed. So
+   sign-in sessions are revoked last, not first (E180: 1 h 24 min after HR).
+5. Not done by any automated step:
+   - the person's `adm-` admin account (`lab/iga/admin-accounts.json`). It
+     stays enabled with its PIM eligibility, so it can still activate a role.
+     Compensating control today: the quarterly review of privileged access
+     (ADR 0012, T1), and the PIM activation alarm (chapter 16);
+   - AD group memberships: `lab/scripts/dc/Clear-LeaverAdGroups.ps1` is built
+     and tested offline, but it never ran and no leaver step calls it;
+   - non-human identities the person owns: `04-Leaver.ps1` reports them, by
+     hand.
+
+The manual path contains first: `lab/scripts/powershell/04-Leaver.ps1`
+revokes sessions even while the disable is still pending, then removes
+packages, groups and app accounts. It is the urgent-leaver path, and an
+operator runs it.
+
 ## Files
 
 | File | What it does |

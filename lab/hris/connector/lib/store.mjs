@@ -14,9 +14,12 @@
 // connector re-reads on its next cycle).
 //
 // WHO WRITES (karen-review round 2, R10; owner decision 2026-11-08): `gh`
-// on this Mac signs in ONLY as the lab bot (a GitHub App). So `gh` runs
+// on the connector host (the Windows PC since 2026-11-16; the Mac before)
+// signs in ONLY as the lab bot (a GitHub App). So `gh` runs
 // through lab/scripts/operator/github-bot/bot-gh, which mints a 1-hour
-// installation token for THIS repo only from the App key in the Keychain.
+// installation token for THIS repo only from the App key in Credential
+// Manager (the Keychain on a Mac). That bot also authors and merges the
+// Terraform PRs: ADR 0038, risks (added 2026-12-05).
 // The commit author is the bot, not the owner, and there is no long-lived
 // personal token. There is no fallback to a plain `gh` login: if the bot
 // cannot sign in, the save fails and says so (fail closed).

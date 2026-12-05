@@ -1,0 +1,97 @@
+{
+  "rule": "linux-local-account-signin",
+  "about": "Backlog D03 (ADR 0072). Accepted sshd sign-ins with a user name that is not a UPN are local accounts. The Entra sign-in message shape is from OpenSSH's own log format and is NOT yet confirmed on a live aadsshlogin VM (verify note in the rule).",
+  "defaults": {
+    "Syslog": {
+      "Computer": "vm-lnx01",
+      "Facility": "auth",
+      "ProcessName": "sshd",
+      "SeverityLevel": "info",
+      "HostName": "vm-lnx01"
+    }
+  },
+  "cases": [
+    {
+      "id": "bootstrap-account-key-signin",
+      "kind": "positive",
+      "label": "The bootstrap local account signs in with a key: High",
+      "tables": {
+        "Syslog": [
+          { "SyslogMessage": "Accepted publickey for lnxbreakglass from 203.0.113.7 port 50122 ssh2: ED25519 SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG" }
+        ]
+      },
+      "expect": [
+        { "Severity": "High", "LocalUser": "lnxbreakglass", "Method": "publickey", "SourceIp": "203.0.113.7", "KeyType": "ED25519", "Computer": "vm-lnx01" }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "other-local-account",
+      "kind": "positive",
+      "label": "A local account nobody should have created: Medium",
+      "tables": {
+        "Syslog": [
+          { "Facility": "authpriv", "SyslogMessage": "Accepted publickey for backupjob from 10.43.0.9 port 40000 ssh2: RSA SHA256:zyxwvutsrqponmlkjihgfedcba9876543210ZYXWVUT" }
+        ]
+      },
+      "expect": [
+        { "Severity": "Medium", "LocalUser": "backupjob", "Method": "publickey", "SourceIp": "10.43.0.9" }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "password-signin-is-high",
+      "kind": "positive",
+      "label": "A password sign-in (password auth is off on this VM): High",
+      "tables": {
+        "Syslog": [
+          { "SyslogMessage": "Accepted password for backupjob from 198.51.100.5 port 51515 ssh2" }
+        ]
+      },
+      "expect": [
+        { "Severity": "High", "Method": "password", "LocalUser": "backupjob" }
+      ],
+      "expectRows": 1
+    },
+    {
+      "id": "entra-certificate-signin-is-quiet",
+      "kind": "negative",
+      "label": "An Entra ID user (UPN) with an OpenSSH certificate: the normal path, no alert",
+      "tables": {
+        "Syslog": [
+          { "SyslogMessage": "Accepted publickey for ava.lin@contosohealthlab.com from 203.0.113.7 port 50200 ssh2: RSA-CERT SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG ID ava.lin@contosohealthlab.com (serial 1) CA RSA SHA256:0123456789abcdefghijklmnopqrstuvwxyzABCDEFG" }
+        ]
+      }
+    },
+    {
+      "id": "refused-signin-is-quiet",
+      "kind": "negative",
+      "label": "A refused attempt by a local name is not an accepted sign-in (failed-signin rules cover brute force)",
+      "tables": {
+        "Syslog": [
+          { "SyslogMessage": "Failed publickey for root from 198.51.100.5 port 51516 ssh2: RSA SHA256:zyxwvutsrqponmlkjihgfedcba9876543210ZYXWVUT" }
+        ]
+      }
+    },
+    {
+      "id": "sudo-line-is-quiet",
+      "kind": "negative",
+      "label": "sudo writes to auth too; only sshd accepted lines count",
+      "tables": {
+        "Syslog": [
+          { "ProcessName": "sudo", "SyslogMessage": "ava.lin@contosohealthlab.com : TTY=pts/0 ; PWD=/home/ava.lin@contosohealthlab.com ; USER=root ; COMMAND=/usr/bin/apt update" }
+        ]
+      }
+    },
+    {
+      "id": "outside-lookback",
+      "kind": "negative",
+      "label": "A local sign-in two hours ago is outside the 1 h look-back",
+      "tables": {
+        "Syslog": [
+          { "TimeGenerated": "ago:2h", "SyslogMessage": "Accepted publickey for lnxbreakglass from 203.0.113.7 port 50122 ssh2: ED25519 SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG" }
+        ]
+      }
+    }
+  ]
+}

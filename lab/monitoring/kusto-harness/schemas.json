@@ -709,6 +709,121 @@
         "ProvisioningStatusInfo": "string",
         "Type": "string"
       }
+    },
+    "MicrosoftGraphActivityLogs": {
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview",
+        "read": "2026-12-05",
+        "note": "Column table on the Learn page 'Access Microsoft Graph activity logs for tenant monitoring' (updated 2026-11-25). Added for agent-graph-call-outside-scope.kql (ADR 0040)."
+      },
+      "learnColumns": {
+        "AadTenantId": "string",
+        "ApiVersion": "string",
+        "AppId": "string",
+        "ATContent": "string",
+        "ATContentH": "string",
+        "ATContentP": "string",
+        "_BilledSize": "real",
+        "ClientAuthMethod": "int",
+        "ClientRequestId": "string",
+        "ConditionalAccessStatus": "string",
+        "DeviceId": "string",
+        "DurationMs": "int",
+        "IdentityProvider": "string",
+        "IPAddress": "string",
+        "_IsBillable": "string",
+        "Location": "string",
+        "OperationId": "string",
+        "RequestId": "string",
+        "RequestMethod": "string",
+        "RequestUri": "string",
+        "ResponseSizeBytes": "int",
+        "ResponseStatusCode": "int",
+        "Roles": "string",
+        "Scopes": "string",
+        "ServicePrincipalId": "string",
+        "SessionId": "string",
+        "SignInActivityId": "string",
+        "SourceSystem": "string",
+        "TenantId": "string",
+        "TimeGenerated": "datetime",
+        "TokenIssuedAt": "datetime",
+        "Type": "string",
+        "UniqueTokenId": "string",
+        "UserAgent": "string",
+        "UserId": "string",
+        "Wids": "string"
+      }
+    },
+    "AZFWNetworkRule": {
+      "source": {
+        "url": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/azfwnetworkrule",
+        "msDate": "2026-07-27",
+        "read": "2026-12-05"
+      },
+      "learnColumns": {
+        "Action": "string",
+        "ActionReason": "string",
+        "_BilledSize": "real",
+        "DestinationIp": "string",
+        "DestinationPort": "int",
+        "_IsBillable": "string",
+        "Policy": "string",
+        "Protocol": "string",
+        "_ResourceId": "string",
+        "Rule": "string",
+        "RuleCollection": "string",
+        "RuleCollectionGroup": "string",
+        "SourceIp": "string",
+        "SourcePort": "int",
+        "SourceSystem": "string",
+        "_SubscriptionId": "string",
+        "TenantId": "string",
+        "TimeGenerated": "datetime",
+        "Type": "string"
+      }
+    },
+    "Syslog": {
+      "source": {
+        "url": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/syslog",
+        "read": "2026-12-05",
+        "note": "Page updated 2026-07-28. Added for lab/kql/linux-local-account-signin.kql (backlog D03, ADR 0072)."
+      },
+      "learnColumns": {
+        "_BilledSize": "real",
+        "CollectorHostName": "string",
+        "Computer": "string",
+        "EventTime": "datetime",
+        "Facility": "string",
+        "HostIP": "string",
+        "HostName": "string",
+        "_IsBillable": "string",
+        "ProcessID": "int",
+        "ProcessName": "string",
+        "_ResourceId": "string",
+        "SeverityLevel": "string",
+        "SourceSystem": "string",
+        "_SubscriptionId": "string",
+        "SyslogMessage": "string",
+        "TimeGenerated": "datetime",
+        "Type": "string"
+      }
+    },
+    "IdentityKpi_CL": {
+      "source": {
+        "url": "lab/terraform/modules/identity-kpi-monitoring/main.tf (kpi_columns)",
+        "read": "2026-12-05",
+        "note": "Custom table (backlog chapter C06, ADR 0085): the lab defines it, so its Terraform is the reference. One row per KPI per snapshot of 08-Measure-KPIs.ps1, sent by lab/scripts/kpi/send_kpi_snapshot.py. Not created in any workspace yet."
+      },
+      "learnColumns": {
+        "TimeGenerated": "datetime",
+        "KpiName": "string",
+        "Status": "string",
+        "Value": "real",
+        "Unit": "string",
+        "Label": "string",
+        "SnapshotSha256": "string"
+      }
     }
   },
   "watchlists": {
