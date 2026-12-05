@@ -82,8 +82,22 @@ Results: fill after running. Nothing has been measured.
 
 - `lab/terraform/modules/apps/okta.tf`, `tests/okta.tftest.hcl`
 - `lab/terraform/okta/` (root, README, tests)
-- `lab/terraform/envs/dev/lab.tfvars` (`enable_okta_federation = false`)
+- `lab/terraform/envs/dev/lab.tfvars` (`enable_okta_federation`: `false` when this record was written, `true` since PR #65 on 2026-10-28; see the amendment)
 - `lab/docs/okta-migration-runbook.md` (Phase 1 now points at the code)
+
+## Amendment 2026-12-05: the flag and the token store
+
+- **The flag.** The status line says `enable_okta_federation` is on, and the
+  Evidence list said `= false`. Both were true on their dates: the record was
+  written on 2026-10-26 with the flag off, and PR #65 turned it on on
+  2026-10-28. The merged `lab.tfvars` has `true`. In the second run the Day 0
+  branch sets every `enable_*` flag to `false` (RUN-PLAN B10), and chapter 23
+  turns this one on again.
+- **The token.** The Okta API token was in the operator Mac's Keychain. Since
+  2026-11-15 it is in Windows Credential Manager on the PC
+  (`contoso-lab-okta-token`), read through the Keychain port
+  (`lab/scripts/demo/signin/keychain_shim.py`,
+  `demo/walkdown/BUILD-ON-THIS-PC.md` section 2). It is still never in CI.
 
 ## Sources
 
