@@ -1,4 +1,4 @@
 # Patient-portal sample (backlog D01). Pinned; install in a venv.
 # verify: current versions on the day (pip index versions msal flask).
 msal==1.31.1
-Flask==3.1.0
+Flask==3.1.3
