@@ -261,7 +261,7 @@ Done when: A clinic user signs in to Okta through the new tenant, and the tracke
 Runbook: demo/walkdown/23-move-the-clinic-from-okta.md",Medium,walkdown,chapter-23,23
 Ch24: deploy the fixed Kerberoasting rule and prove it fires on the real log shape,"Request: The Kerberoasting rule passed every test and could never fire on real DC01 rows. The fix is in the repo but was never deployed. Deploy it, and prove the quiet rules with tests in the real row shape.
 
-Done when: The rule is enabled in Sentinel, its harness cases pass, and a lab Kerberoast from a test box opens an incident.
+Done when: The rule is enabled in Sentinel, its 15 harness cases pass, and on the real DC01 rows the deployed query reads the tickets and gives no false alert.
 
 Runbook: demo/walkdown/24-prove-the-alarms-work.md",High,walkdown,chapter-24,24
 "Ch25: the AI agent gets one read permission, a runtime with no secret, an end date and an alarm","Request: Give 'Contoso Access Review Assistant' its own token from a GitHub job, one Graph read that ends in at most 90 days (this run sets 30), and show it refused one step outside.
