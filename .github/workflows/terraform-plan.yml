@@ -434,11 +434,11 @@ jobs:
   # `#checkov:skip=<ID>:<reason>` on its resource (lab/terraform/README.md,
   # "Checkov"), so a new finding is either fixed or skipped with a reason in
   # the same PR, where a reviewer sees it.
-  # The pinned action (v12.3139.0) hard-codes ghcr.io/bridgecrewio/checkov:3.4.3
-  # (a tag, not a digest; action.yml read 2026-12-05) and the workflow cannot
-  # override it: accepted residual risk (verify: re-check on each SHA bump).
-  # selftest.sh pins the same 3.4.3 by digest. Local runs and k8s-identity.yml
-  # use Checkov 3.3.20, so CI may report other checks (verify: first CI run).
+  # The pinned action hard-codes image ghcr.io/bridgecrewio/checkov:3.3.3 (a
+  # tag, not a digest) and the workflow cannot override it: accepted residual
+  # risk (verify: re-check the image line on each SHA bump). The local runs
+  # and k8s-identity.yml use Checkov 3.3.20, so CI's 3.3.3 may report a
+  # different set of checks (verify: on the first CI run).
   # ---------------------------------------------------------------------------
   checkov:
     name: checkov (IaC scan)
