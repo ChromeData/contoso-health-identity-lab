@@ -37,7 +37,7 @@ Free tier applied (chapter 21). `contosohealthlab.com` verified in the new tenan
 
 ## If it goes wrong
 
-- Apply fails with "directory object quota limit": the tenant is less than 48 hours old. Wait, then re-run the apply. (SIGNUP-KIT)
+- Apply fails with "directory object quota limit": the tenant is less than 48 hours old. Wait, then start a new apply run as the bot, `bash lab/scripts/operator/github-bot/bot-gh gh api repos/ChromeData/contoso-health-identity-lab/dispatches -f event_type=apply-main`, and approve it. Do not click Re-run yourself: "Prevent self-review" then stops your approval. (SIGNUP-KIT)
 - Cloud sync shows "Quarantine": [PC, WSL] `lab/scripts/demo/preflight.sh` clears it and checks the jobs. (field note 4)
 - The agent install fails: DC01 has no outbound path. Check that the NAT gateway exists.
 

@@ -27,7 +27,7 @@ Chapter 21 (bootstrap), chapter 33 (`modules/cost-guardrails` merged). You are a
 6. Day 17 [PC] PR flow, branch `kan-34-tags`: in `lab.tfvars`, add `cost-owner = "identity-platform"` to `tags`. → Plan: tag changes only, 0 to destroy. Merge and apply. Scan again (step 4). → The count falls; list what is left (resources Terraform does not own). **LIVE**
 7. [PC, WSL] `envs/bootstrap`: `keyvault_protection_effect = "Deny"`, targeted plan (1 to change, the assignment now says "(Deny)"), apply. **LIVE**
 8. [PC, WSL] `az keyvault create -n kv-deny-test-<suffix> -g rg-lab-sandbox -l eastus2` (no purge protection). → `RequestDisallowedByPolicy` with "Key Vaults in this lab keep soft delete and purge protection on". Nothing is created. **LIVE**
-9. [PC] Azure Monitor > Alerts. → `ala-policy-deny` fired (activity-log alerts can take a few minutes). Then re-run the last `envs/dev` apply job. → Green: the lab vault has purge protection. **LIVE**
+9. [PC] Azure Monitor > Alerts. → `ala-policy-deny` fired (activity-log alerts can take a few minutes). Then start a new apply run as the bot, `bash lab/scripts/operator/github-bot/bot-gh gh api repos/ChromeData/contoso-health-identity-lab/dispatches -f event_type=apply-main`, and approve it (P10 in [19](19-change-access-with-code.md)). Do not click Re-run yourself: "Prevent self-review" then stops your approval. → Green: the lab vault has purge protection. **LIVE**
 
 ## Say this (in your own words)
 
