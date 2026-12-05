@@ -35,7 +35,6 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSecret } from '../../scripts/demo/signin/store.mjs';   // Keychain on a Mac, Credential Manager on the PC
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -146,7 +145,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
     org = org || (t.okta_org_name ? `${t.okta_org_name}.${t.okta_base_url || 'okta.com'}` : null);
     idpName = idpName || t.entra_idp_name || defaultIdpName(fs.readFileSync(path.join(HERE, 'variables.tf'), 'utf8'));
     if (!org || (!idpName && !idpId)) throw new Error('no org / IdP: pass --org and --idp-name (or --idp-id), or run next to this root\'s terraform.tfvars');
-    const token = process.env.OKTA_API_TOKEN || readSecret('contoso-lab-okta-token');
+    const token = process.env.OKTA_API_TOKEN || execFileSync('security', ['find-generic-password', '-s', 'contoso-lab-okta-token', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     if (!token) throw new Error('no Okta API token (OKTA_API_TOKEN or Keychain contoso-lab-okta-token)');
     await run({ org, idpName, idpId, desired: !off, dryRun, token });
   } catch (e) { console.log(JSON.stringify({ ok: false, error: e.message })); process.exit(1); }
