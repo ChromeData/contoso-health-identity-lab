@@ -239,7 +239,7 @@ Ch19: move AWS access from the nurse package to a cloud engineer package,"Reques
 Done when: The PR has 5 green checks and a plan that adds ""IT - Cloud Engineering Apps"" and takes AWS off ""Nurse - Clinical Apps"". You approved the PR and the `prod` deployment, the apply run is green, and Entra shows the new package and a nurse package with no AWS.
 
 Runbook: demo/walkdown/19-change-access-with-code.md",High,walkdown,chapter-19,19
-Ch20: prove each scanner fails on a bad file, on every pull request,"Request: Show that Checkov and TruffleHog catch a known-bad fixture and pass its clean twin on every PR, run the Kubernetes permission check, and run the nightly drift check once on the new tenant.
+"Ch20: prove each scanner fails on a bad file, on every pull request","Request: Show that Checkov and TruffleHog catch a known-bad fixture and pass its clean twin on every PR, run the Kubernetes permission check, and run the nightly drift check once on the new tenant.
 
 Done when: A PR shows the self-test green, and `config-drift` runs green against a fresh baseline.
 

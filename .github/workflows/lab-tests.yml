@@ -118,7 +118,15 @@ jobs:
             echo "::group::$d"
             lock=()
             [ -f "$d/.terraform.lock.hcl" ] && lock=(-lockfile=readonly)
-            if ! terraform -chdir="$d" init -backend=false -input=false -no-color ${lock[@]+"${lock[@]}"}; then
+            # registry.terraform.io sometimes times out from the runners
+            # (context deadline exceeded). Retry init so one slow reply does
+            # not fail the check; a real error still fails after 3 tries.
+            ok=0
+            for try in 1 2 3; do
+              if terraform -chdir="$d" init -backend=false -input=false -no-color ${lock[@]+"${lock[@]}"}; then ok=1; break; fi
+              [ "$try" -lt 3 ] && { echo "::warning::init try $try failed in $d, retrying"; sleep $((try * 20)); }
+            done
+            if [ "$ok" -ne 1 ]; then
               echo "::error::init failed in $d"; fail=1; echo "::endgroup::"; continue
             fi
             terraform -chdir="$d" validate -no-color || { echo "::error::validate failed in $d"; fail=1; }
